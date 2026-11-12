@@ -1,0 +1,11 @@
+id: E001
+name: baseline_yolo11s
+description: >
+  Baseline. YOLO11s (COCO-pretrained) on scale-normalised 640 px tiles of the three training
+  sources (DsPCBSD+ 2x2 collages at x1.416, PKU tiles at x0.5, DeepPCB native), 15 % negative
+  tiles, default Ultralytics augmentation + vertical flips. Reference for every ablation.
+seed: 42
+data: {dataset: p1_tiles_v1, train_list: train_neg15, val_list: val_all}
+model: {arch: yolo11s.pt}
+train: {epochs: 40, imgsz: 640, batch: 16, patience: 15, workers: 8, optimizer: SGD, lr0: 0.01, momentum: 0.937, weight_decay: 0.0005, warmup_epochs: 3, close_mosaic: 10, cos_lr: false}
+aug: {fliplr: 0.5, flipud: 0.5, hsv_h: 0.015, hsv_s: 0.7, hsv_v: 0.4, mosaic: 1.0, scale: 0.5, translate: 0.1}

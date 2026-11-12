@@ -1,0 +1,373 @@
+{
+ "image": "data/raw/pcbdefect/PCB_Defect/images/pcb_defect_004.jpg",
+ "size": [
+  2302,
+  3453
+ ],
+ "scale": 0.4603,
+ "scale_mode": "given",
+ "tiles": 6,
+ "seconds": 5.89,
+ "detections": [
+  {
+   "box": [
+    785.6,
+    916.3,
+    1391.6,
+    1389.6
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.72
+  },
+  {
+   "box": [
+    137.0,
+    2062.2,
+    695.8,
+    2870.9
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.708
+  },
+  {
+   "box": [
+    491.0,
+    447.0,
+    620.2,
+    573.5
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.696
+  },
+  {
+   "box": [
+    1249.7,
+    608.5,
+    1390.2,
+    713.6
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.621
+  },
+  {
+   "box": [
+    1190.8,
+    1108.6,
+    2187.0,
+    1990.1
+   ],
+   "class": "scratch",
+   "score": 0.607
+  },
+  {
+   "box": [
+    619.2,
+    1112.0,
+    1378.1,
+    1662.4
+   ],
+   "class": "scratch",
+   "score": 0.488
+  },
+  {
+   "box": [
+    462.3,
+    1105.0,
+    616.0,
+    1389.5
+   ],
+   "class": "scratch",
+   "score": 0.438
+  },
+  {
+   "box": [
+    476.2,
+    899.1,
+    611.3,
+    1024.9
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.331
+  },
+  {
+   "box": [
+    911.5,
+    1236.0,
+    1549.5,
+    1676.8
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.328
+  },
+  {
+   "box": [
+    973.7,
+    2060.6,
+    1385.7,
+    2496.4
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.298
+  },
+  {
+   "box": [
+    484.3,
+    129.5,
+    1685.2,
+    411.4
+   ],
+   "class": "scratch",
+   "score": 0.274
+  },
+  {
+   "box": [
+    1709.7,
+    293.7,
+    2285.4,
+    1344.1
+   ],
+   "class": "scratch",
+   "score": 0.245
+  },
+  {
+   "box": [
+    1137.4,
+    539.8,
+    2026.3,
+    1387.4
+   ],
+   "class": "scratch",
+   "score": 0.234
+  },
+  {
+   "box": [
+    1110.8,
+    2634.2,
+    1718.2,
+    2781.3
+   ],
+   "class": "scratch",
+   "score": 0.186
+  },
+  {
+   "box": [
+    134.9,
+    1617.6,
+    396.6,
+    2504.2
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.13
+  },
+  {
+   "box": [
+    315.8,
+    1327.5,
+    1392.3,
+    2493.7
+   ],
+   "class": "scratch",
+   "score": 0.119
+  },
+  {
+   "box": [
+    1107.9,
+    2629.5,
+    1393.5,
+    2730.4
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.114
+  },
+  {
+   "box": [
+    298.7,
+    1107.1,
+    617.7,
+    2095.1
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.113
+  },
+  {
+   "box": [
+    1283.7,
+    2291.4,
+    2165.7,
+    3088.5
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.103
+  },
+  {
+   "box": [
+    1967.9,
+    291.8,
+    2153.0,
+    549.9
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.1
+  },
+  {
+   "box": [
+    1800.6,
+    1565.3,
+    2259.0,
+    2496.7
+   ],
+   "class": "scratch",
+   "score": 0.085
+  },
+  {
+   "box": [
+    1951.1,
+    794.1,
+    2171.9,
+    1390.1
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.077
+  },
+  {
+   "box": [
+    972.9,
+    2063.4,
+    1390.3,
+    2495.5
+   ],
+   "class": "scratch",
+   "score": 0.072
+  },
+  {
+   "box": [
+    1281.4,
+    3168.1,
+    2060.7,
+    3318.8
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.069
+  },
+  {
+   "box": [
+    913.4,
+    3130.4,
+    1843.1,
+    3253.5
+   ],
+   "class": "scratch",
+   "score": 0.056
+  },
+  {
+   "box": [
+    1026.0,
+    1639.0,
+    1390.9,
+    2120.2
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.054
+  },
+  {
+   "box": [
+    1691.2,
+    0.0,
+    2299.3,
+    124.2
+   ],
+   "class": "scratch",
+   "score": 0.033
+  },
+  {
+   "box": [
+    916.4,
+    2965.0,
+    1925.7,
+    3108.6
+   ],
+   "class": "scratch",
+   "score": 0.031
+  },
+  {
+   "box": [
+    135.6,
+    1513.6,
+    397.6,
+    2500.2
+   ],
+   "class": "scratch",
+   "score": 0.029
+  },
+  {
+   "box": [
+    1820.6,
+    1449.6,
+    1909.6,
+    1551.7
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.027
+  },
+  {
+   "box": [
+    1752.8,
+    1112.8,
+    2114.8,
+    1476.6
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.022
+  },
+  {
+   "box": [
+    1147.0,
+    240.5,
+    1684.8,
+    403.7
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.016
+  },
+  {
+   "box": [
+    2.8,
+    1113.3,
+    487.0,
+    1193.6
+   ],
+   "class": "scratch",
+   "score": 0.016
+  },
+  {
+   "box": [
+    559.3,
+    235.6,
+    1225.6,
+    289.7
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.013
+  },
+  {
+   "box": [
+    475.0,
+    133.3,
+    723.6,
+    819.0
+   ],
+   "class": "scratch",
+   "score": 0.012
+  },
+  {
+   "box": [
+    629.8,
+    1689.6,
+    755.4,
+    1772.5
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.011
+  }
+ ]
+}

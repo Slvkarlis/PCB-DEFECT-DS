@@ -1,0 +1,15 @@
+path: C:/Users/user/Desktop/pcb-detection/data/processed/p1_adapt_pcbdefect
+train: list_adapt5.txt
+val: list_dev.txt
+names:
+  0: open
+  1: short
+  2: mouse_bite
+  3: spur
+  4: spurious_copper
+  5: pin_hole
+  6: missing_hole
+  7: hole_breakout
+  8: scratch
+  9: foreign_object_conductor
+  10: foreign_object_base

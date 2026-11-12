@@ -1,0 +1,33 @@
+id: E021
+name: loso_wo_pku
+description: 'Leave-one-source-out: baseline recipe (E001) trained WITHOUT pku (train
+  and val), then tested on the pku test split and on PCB-Defect.'
+seed: 42
+data:
+  dataset: p1_tiles_v1
+  train_list: train_neg15_wo_pku
+  val_list: val_all_wo_pku
+model:
+  arch: yolo11s.pt
+train:
+  epochs: 40
+  imgsz: 640
+  batch: 16
+  patience: 15
+  workers: 8
+  optimizer: SGD
+  lr0: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  close_mosaic: 10
+  cos_lr: false
+aug:
+  fliplr: 0.5
+  flipud: 0.5
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  mosaic: 1.0
+  scale: 0.5
+  translate: 0.1

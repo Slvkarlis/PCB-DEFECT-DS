@@ -1,0 +1,126 @@
+{
+ "visa": {
+  "pcb1": {
+   "images": 1104,
+   "train_normal": 904,
+   "test_normal": 100,
+   "test_anomalous": 100,
+   "image_sizes": {
+    "1404x1070": 1104
+   },
+   "types": {
+    "bent": 15,
+    "melt": 54,
+    "scratch": 21,
+    "missing": 20
+   },
+   "defect_area_pct_median": 0.198,
+   "defect_area_pct_p10_p90": [
+    0.11,
+    2.145
+   ],
+   "regions_per_image_mean": 3.04,
+   "region_size_px_median": 18.7,
+   "region_size_px_p10": 3.7
+  },
+  "pcb2": {
+   "images": 1101,
+   "train_normal": 901,
+   "test_normal": 100,
+   "test_anomalous": 100,
+   "image_sizes": {
+    "1404x1070": 1101
+   },
+   "types": {
+    "bent": 15,
+    "melt": 55,
+    "scratch": 20,
+    "missing": 19
+   },
+   "defect_area_pct_median": 0.266,
+   "defect_area_pct_p10_p90": [
+    0.137,
+    0.623
+   ],
+   "regions_per_image_mean": 3.24,
+   "region_size_px_median": 28.6,
+   "region_size_px_p10": 6.6
+  },
+  "pcb3": {
+   "images": 1106,
+   "train_normal": 905,
+   "test_normal": 101,
+   "test_anomalous": 100,
+   "image_sizes": {
+    "1562x960": 1106
+   },
+   "types": {
+    "bent": 20,
+    "melt": 43,
+    "scratch": 25,
+    "missing": 20
+   },
+   "defect_area_pct_median": 0.238,
+   "defect_area_pct_p10_p90": [
+    0.143,
+    1.595
+   ],
+   "regions_per_image_mean": 2.8,
+   "region_size_px_median": 23.1,
+   "region_size_px_p10": 4.1
+  },
+  "pcb4": {
+   "images": 1105,
+   "train_normal": 904,
+   "test_normal": 101,
+   "test_anomalous": 100,
+   "image_sizes": {
+    "1358x1104": 1105
+   },
+   "types": {
+    "burnt": 8,
+    "scratch": 17,
+    "dirt": 42,
+    "damage": 21,
+    "extra": 30,
+    "missing": 33,
+    "wrong place": 13
+   },
+   "defect_area_pct_median": 0.93,
+   "defect_area_pct_p10_p90": [
+    0.33,
+    2.775
+   ],
+   "regions_per_image_mean": 5.03,
+   "region_size_px_median": 16.2,
+   "region_size_px_p10": 4.4
+  }
+ },
+ "spots": {
+  "images": 1095,
+  "boxes": 5367
+ },
+ "solder_cls": {
+  "train": {
+   "excessive_solder": 766,
+   "insufficient_solder": 766,
+   "normal": 1915,
+   "shifted_component": 766,
+   "short": 766
+  },
+  "val": {
+   "excessive_solder": 14,
+   "insufficient_solder": 22,
+   "normal": 410,
+   "shifted_component": 17,
+   "short": 45
+  },
+  "test": {
+   "excessive_solder": 14,
+   "insufficient_solder": 22,
+   "normal": 410,
+   "shifted_component": 17,
+   "short": 45
+  }
+ }
+}

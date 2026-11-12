@@ -1,0 +1,51 @@
+{
+ "names": [
+  "open",
+  "short",
+  "mouse_bite",
+  "spur",
+  "spurious_copper",
+  "pin_hole",
+  "missing_hole",
+  "hole_breakout",
+  "scratch",
+  "foreign_object_conductor",
+  "foreign_object_base"
+ ],
+ "source_experiment": "E013_yolo26s_negall",
+ "input": "640x640 BGR->RGB /255",
+ "training_scale_factors": {
+  "dspcbsd": 1.41593,
+  "pku": 0.5,
+  "deeppcb": 1.0
+ },
+ "target_trace_width_px": 12.0,
+ "parity": {
+  "onnx": {
+   "agn_AP50": 0.8955845077164138,
+   "agn_AP10": 0.9574859145933957
+  },
+  "torch": {
+   "agn_AP50": 0.8956021571794046,
+   "agn_AP10": 0.957460405812979
+  }
+ },
+ "cpu_timing": {
+  "dspcbsd": {
+   "s_per_image": 0.097,
+   "ms_per_tile": 97.4,
+   "tiles_per_image": 1.0
+  },
+  "pku": {
+   "s_per_image": 0.647,
+   "ms_per_tile": 107.8,
+   "tiles_per_image": 6.0
+  },
+  "deeppcb": {
+   "s_per_image": 0.106,
+   "ms_per_tile": 105.6,
+   "tiles_per_image": 1.0
+  },
+  "cpu": "CPU"
+ }
+}

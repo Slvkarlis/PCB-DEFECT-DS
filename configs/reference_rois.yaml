@@ -1,0 +1,15 @@
+# Component regions of interest on the golden images (coordinates in the 1024-px golden image,
+# experiments/E120_reference_visa/<cat>_golden.jpg). In production these come from the CAD
+# pick-and-place file; here they were drawn by hand once per board type (automatic segmentation of
+# components from colour was not reliable on VisA, see JOURNAL E120).
+pcb4:
+  usb_connector: [262, 275, 410, 465]
+  resistor_top: [540, 180, 600, 325]
+  led_1: [635, 178, 675, 250]
+  led_2: [697, 178, 737, 250]
+  resistor_small_1: [635, 262, 675, 335]
+  resistor_small_2: [697, 262, 737, 335]
+  capacitor_mid: [540, 355, 600, 500]
+  ic_soic8: [605, 350, 745, 540]
+  capacitor_right: [752, 318, 815, 455]
+  resistor_bottom: [515, 520, 600, 563]

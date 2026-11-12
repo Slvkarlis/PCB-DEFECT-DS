@@ -1,0 +1,6 @@
+{
+  "train_seconds": 203.05503511428833,
+  "epochs_run": 34,
+  "best_epoch": 14,
+  "val_top1": 0.99606
+}

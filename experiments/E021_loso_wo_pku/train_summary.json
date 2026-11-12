@@ -1,0 +1,9 @@
+{
+  "train_seconds": 1814.9130311012268,
+  "epochs_run": 40,
+  "best_epoch": 38,
+  "val_mAP50": 0.85957,
+  "val_mAP50_95": 0.56981,
+  "val_precision": 0.81405,
+  "val_recall": 0.80109
+}

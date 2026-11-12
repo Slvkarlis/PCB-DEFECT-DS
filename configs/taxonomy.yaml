@@ -1,0 +1,60 @@
+# Unified bare-PCB defect taxonomy (Part 1).
+# The ORDER of `classes` defines the YOLO class ids. Mapping verified visually with
+# reports/audit/taxonomy/*.jpg (one montage per unified class, one row per source).
+classes:
+  - open                       # 0  conductor interrupted (trace cut)                          copper deficiency
+  - short                      # 1  copper bridge between two conductors                       copper residue
+  - mouse_bite                 # 2  notch eaten into a conductor edge                          copper deficiency
+  - spur                       # 3  protrusion from a conductor edge (not reaching another)    copper residue
+  - spurious_copper            # 4  isolated copper island / residue on the laminate           copper residue
+  - pin_hole                   # 5  small void inside a copper area (DeepPCB only)             copper deficiency
+  - missing_hole               # 6  pad without its drilled hole (PKU only, synthetic)         drilling
+  - hole_breakout              # 7  drilled hole off-centre, breaking the annular ring (DsPCBSD+ only)
+  - scratch                    # 8  scratch on a conductor (DsPCBSD+ only)
+  - foreign_object_conductor   # 9  foreign material on copper (DsPCBSD+ only)
+  - foreign_object_base        # 10 foreign material on the laminate (DsPCBSD+ only)
+
+# source class name -> unified class name
+mapping:
+  dspcbsd:
+    OP: open
+    SH: short
+    MB: mouse_bite
+    SP: spur
+    SC: spurious_copper
+    HB: hole_breakout
+    CS: scratch
+    CFO: foreign_object_conductor
+    BMFO: foreign_object_base
+  pku:
+    open_circuit: open
+    short: short
+    mouse_bite: mouse_bite
+    spur: spur
+    spurious_copper: spurious_copper
+    missing_hole: missing_hole
+  deeppcb:
+    open: open
+    short: short
+    mousebite: mouse_bite
+    spur: spur
+    copper: spurious_copper
+    pin-hole: pin_hole
+  pcbdefect:              # test only
+    open_circuit: open
+    short: short
+    mouse_bite: mouse_bite
+    spur: spur
+    spurious_copper: spurious_copper
+    missing_pad: missing_pad   # NOT in the training taxonomy: evaluated class-agnostically (unseen class)
+
+# Which unified classes each source annotates. A class absent from a source is NOT evaluated on
+# that source (absence of labels != absence of defects).
+annotated_classes:
+  dspcbsd: [open, short, mouse_bite, spur, spurious_copper, hole_breakout, scratch, foreign_object_conductor, foreign_object_base]
+  pku: [open, short, mouse_bite, spur, spurious_copper, missing_hole]
+  deeppcb: [open, short, mouse_bite, spur, spurious_copper, pin_hole]
+  pcbdefect: [open, short, mouse_bite, spur, spurious_copper]   # + missing_pad (unseen, class-agnostic)
+
+# The five classes shared by all four sources: used for cross-source / leave-one-source-out metrics.
+shared_classes: [open, short, mouse_bite, spur, spurious_copper]

@@ -1,0 +1,5 @@
+split,subset,n,accuracy,balanced_accuracy,recall_excessive_solder,recall_insufficient_solder,recall_normal,recall_shifted_component,recall_short,n_normal,n_short,n_insufficient_solder,n_shifted_component,n_excessive_solder
+test,tout,508,0.9980314960629921,0.990909090909091,1.0,0.9545454545454546,1.0,1.0,1.0,410,45,22,17,14
+test,sans copies,470,0.997872340425532,0.990909090909091,1.0,0.9545454545454546,1.0,1.0,1.0,404,25,22,15,4
+val,tout,508,0.9960629921259843,0.9911111111111112,1.0,1.0,1.0,1.0,0.9555555555555556,410,45,22,17,14
+val,sans copies,467,0.9957173447537473,0.9826086956521738,1.0,1.0,1.0,1.0,0.9130434782608695,403,23,22,13,6

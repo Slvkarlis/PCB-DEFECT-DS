@@ -1,0 +1,33 @@
+aug:
+  fliplr: 0.5
+  flipud: 0.5
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  mosaic: 1.0
+  scale: 0.5
+  translate: 0.1
+data:
+  dataset: p1_tiles_v1
+  train_list: train_neg15
+  val_list: val_all
+description: 'Ablation ARCHITECTURE: RT-DETR-l (transformer detector, COCO weights).
+  Transformer recipe: AdamW lr 1e-4, wd 1e-4, batch 8 (8 GB GPU).'
+id: E009
+model:
+  arch: rtdetr-l.pt
+name: rtdetr_l
+seed: 42
+train:
+  batch: 8
+  close_mosaic: 10
+  cos_lr: false
+  epochs: 40
+  imgsz: 640
+  lr0: 0.0001
+  momentum: 0.9
+  optimizer: AdamW
+  patience: 15
+  warmup_epochs: 3
+  weight_decay: 0.0001
+  workers: 8

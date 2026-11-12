@@ -1,0 +1,8 @@
+{
+ "name": "dinov2s_knn_448",
+ "ext": "dinov2s",
+ "size": 448,
+ "ratio": 1.0,
+ "metric": "cos",
+ "score": "top1"
+}

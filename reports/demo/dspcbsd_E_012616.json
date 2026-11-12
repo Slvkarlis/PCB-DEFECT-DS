@@ -1,0 +1,73 @@
+{
+ "image": "data/raw/dspcbsd/Data_COCO/train2017/E_012616.jpg",
+ "size": [
+  226,
+  226
+ ],
+ "scale": 1.41593,
+ "scale_mode": "given",
+ "tiles": 1,
+ "seconds": 5.2,
+ "detections": [
+  {
+   "box": [
+    105.3,
+    99.2,
+    117.3,
+    114.6
+   ],
+   "class": "open",
+   "score": 0.466
+  },
+  {
+   "box": [
+    197.1,
+    0.2,
+    223.6,
+    25.9
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.025
+  },
+  {
+   "box": [
+    57.3,
+    78.7,
+    76.2,
+    91.3
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.024
+  },
+  {
+   "box": [
+    130.8,
+    61.5,
+    153.1,
+    94.2
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.015
+  },
+  {
+   "box": [
+    21.7,
+    219.4,
+    40.8,
+    225.8
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.014
+  },
+  {
+   "box": [
+    96.3,
+    138.1,
+    119.8,
+    170.2
+   ],
+   "class": "foreign_object_conductor",
+   "score": 0.013
+  }
+ ]
+}

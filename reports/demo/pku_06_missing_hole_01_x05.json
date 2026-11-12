@@ -1,0 +1,93 @@
+{
+ "image": "data/raw/pku/PCB_DATASET/images/Missing_hole/06_missing_hole_01.jpg",
+ "size": [
+  2868,
+  2316
+ ],
+ "scale": 0.5,
+ "scale_mode": "given",
+ "tiles": 9,
+ "seconds": 6.29,
+ "detections": [
+  {
+   "box": [
+    1326.3,
+    1152.1,
+    1382.0,
+    1209.9
+   ],
+   "class": "missing_hole",
+   "score": 0.82
+  },
+  {
+   "box": [
+    582.6,
+    1223.7,
+    636.7,
+    1279.5
+   ],
+   "class": "missing_hole",
+   "score": 0.812
+  },
+  {
+   "box": [
+    1065.5,
+    1418.0,
+    1119.7,
+    1469.9
+   ],
+   "class": "missing_hole",
+   "score": 0.811
+  },
+  {
+   "box": [
+    2181.1,
+    1951.7,
+    2239.3,
+    2013.7
+   ],
+   "class": "missing_hole",
+   "score": 0.802
+  },
+  {
+   "box": [
+    1785.4,
+    1377.4,
+    1836.3,
+    1430.2
+   ],
+   "class": "missing_hole",
+   "score": 0.794
+  },
+  {
+   "box": [
+    1442.6,
+    854.8,
+    1493.7,
+    905.5
+   ],
+   "class": "missing_hole",
+   "score": 0.79
+  },
+  {
+   "box": [
+    981.4,
+    1357.6,
+    1018.0,
+    1404.8
+   ],
+   "class": "open",
+   "score": 0.706
+  },
+  {
+   "box": [
+    1688.9,
+    1036.8,
+    1719.2,
+    1064.2
+   ],
+   "class": "spur",
+   "score": 0.26
+  }
+ ]
+}

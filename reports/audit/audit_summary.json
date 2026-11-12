@@ -1,0 +1,339 @@
+{
+  "label_flags": {
+    "dspcbsd": {
+      "class_conflict": 14,
+      "degenerate": 3,
+      "extreme_aspect": 41,
+      "huge": 329
+    },
+    "pcbdefect": {
+      "class_conflict": 0,
+      "degenerate": 0,
+      "extreme_aspect": 19,
+      "huge": 0
+    }
+  },
+  "scale_pku": {
+    "pku_board_01": {
+      "px_per_mm": 22.45,
+      "pitch_px": 57.0,
+      "support": 65,
+      "n_circles": 160
+    },
+    "pku_board_04": {
+      "px_per_mm": 22.44,
+      "pitch_px": 57.0,
+      "support": 100,
+      "n_circles": 181
+    },
+    "pku_board_05": {
+      "px_per_mm": 22.45,
+      "pitch_px": 57.0,
+      "support": 52,
+      "n_circles": 129
+    },
+    "pku_board_06": {
+      "px_per_mm": 22.44,
+      "pitch_px": 57.0,
+      "support": 75,
+      "n_circles": 184
+    },
+    "pku_board_07": {
+      "px_per_mm": 26.99,
+      "pitch_px": 68.6,
+      "support": 42,
+      "n_circles": 94
+    },
+    "pku_board_08": {
+      "px_per_mm": 27.17,
+      "pitch_px": 69.0,
+      "support": 131,
+      "n_circles": 220
+    },
+    "pku_board_09": {
+      "px_per_mm": 27.18,
+      "pitch_px": 69.0,
+      "support": 121,
+      "n_circles": 218
+    },
+    "pku_board_10": {
+      "px_per_mm": 39.01,
+      "pitch_px": 99.1,
+      "support": 16,
+      "n_circles": 58
+    },
+    "pku_board_11": {
+      "px_per_mm": 39.37,
+      "pitch_px": 100.0,
+      "support": 14,
+      "n_circles": 84
+    },
+    "pku_board_12": {
+      "px_per_mm": 40.55,
+      "pitch_px": 103.0,
+      "support": 67,
+      "n_circles": 162
+    }
+  },
+  "scale_pcbdefect": {
+    "pitch_px_per_mm_median": 58.07086614173228,
+    "pitch_valid_images": 92,
+    "trace_mode_px_median": 30.5,
+    "trace_mode_px_p10_p90": [
+      22.300000000000004,
+      36.5
+    ],
+    "scanner_px_per_mm": 62.99212598425197
+  },
+  "scale_dspcbsd": {
+    "assumed_px_per_mm": 60.0,
+    "trace_mode_px_by_prefix": {
+      "AAA": 18.5,
+      "E": 6.5,
+      "S": 10.5,
+      "Y": 10.5,
+      "none": 8.5
+    },
+    "hole_diameter_px_p25_p50_p75": [
+      14.800000190734863,
+      18.200000762939453,
+      19.200000762939453
+    ],
+    "n_holes": 224
+  },
+  "scale_deeppcb": {
+    "stated_px_per_mm": 48.0,
+    "trace_mode_px": 8.5
+  },
+  "per_source": {
+    "dspcbsd": {
+      "images": 10259,
+      "templates": 0,
+      "boxes": 20276,
+      "boxes_per_defect_image": 1.98,
+      "groups": null,
+      "image_sizes": {
+        "226x226": 10148,
+        "108x108": 111
+      },
+      "classes": {
+        "SP": 4584,
+        "HB": 2883,
+        "MB": 2529,
+        "CS": 2490,
+        "CFO": 1832,
+        "OP": 1770,
+        "BMFO": 1680,
+        "SC": 1593,
+        "SH": 915
+      },
+      "imbalance_ratio": 5.01,
+      "prefixes": {
+        "S": 6652,
+        "Y": 1923,
+        "none": 1284,
+        "E": 397,
+        "AAA": 3
+      }
+    },
+    "pku": {
+      "images": 703,
+      "templates": 10,
+      "boxes": 2953,
+      "boxes_per_defect_image": 4.26,
+      "groups": 10,
+      "image_sizes": {
+        "3056x2464": 121,
+        "3034x1586": 121,
+        "2868x2316": 62,
+        "2282x2248": 61,
+        "2775x2159": 61
+      },
+      "classes": {
+        "spurious_copper": 503,
+        "missing_hole": 497,
+        "mouse_bite": 492,
+        "short": 491,
+        "spur": 488,
+        "open_circuit": 482
+      },
+      "imbalance_ratio": 1.04
+    },
+    "deeppcb": {
+      "images": 3000,
+      "templates": 1500,
+      "boxes": 10013,
+      "boxes_per_defect_image": 6.68,
+      "groups": 11,
+      "image_sizes": {
+        "640x640": 3000
+      },
+      "classes": {
+        "mousebite": 1965,
+        "open": 1942,
+        "spur": 1625,
+        "short": 1506,
+        "pin-hole": 1501,
+        "copper": 1474
+      },
+      "imbalance_ratio": 1.33
+    },
+    "pcbdefect": {
+      "images": 230,
+      "templates": 0,
+      "boxes": 1704,
+      "boxes_per_defect_image": 7.41,
+      "groups": 22,
+      "image_sizes": {
+        "1540x2324": 1,
+        "1608x2422": 1,
+        "1630x2563": 1,
+        "1632x1831": 1,
+        "1637x2569": 1
+      },
+      "classes": {
+        "mouse_bite": 356,
+        "spur": 296,
+        "open_circuit": 276,
+        "missing_pad": 276,
+        "short": 254,
+        "spurious_copper": 246
+      },
+      "imbalance_ratio": 1.45
+    }
+  },
+  "dspcbsd_class_by_prefix": {
+    "AAA": {
+      "BMFO": 2,
+      "CFO": 1,
+      "CS": 0,
+      "HB": 0,
+      "MB": 0,
+      "OP": 0,
+      "SC": 0,
+      "SH": 0,
+      "SP": 0
+    },
+    "E": {
+      "BMFO": 68,
+      "CFO": 67,
+      "CS": 17,
+      "HB": 38,
+      "MB": 176,
+      "OP": 372,
+      "SC": 11,
+      "SH": 57,
+      "SP": 93
+    },
+    "S": {
+      "BMFO": 561,
+      "CFO": 1099,
+      "CS": 1925,
+      "HB": 1433,
+      "MB": 1813,
+      "OP": 1144,
+      "SC": 1302,
+      "SH": 630,
+      "SP": 3743
+    },
+    "Y": {
+      "BMFO": 793,
+      "CFO": 277,
+      "CS": 276,
+      "HB": 1200,
+      "MB": 326,
+      "OP": 103,
+      "SC": 98,
+      "SH": 4,
+      "SP": 473
+    },
+    "none": {
+      "BMFO": 256,
+      "CFO": 388,
+      "CS": 272,
+      "HB": 212,
+      "MB": 214,
+      "OP": 151,
+      "SC": 182,
+      "SH": 224,
+      "SP": 275
+    }
+  },
+  "near_duplicates": {
+    "dspcbsd": {
+      "n_images": 10259,
+      "pairs_by_distance": {
+        "0": 250,
+        "2": 684,
+        "4": 1377,
+        "6": 1900,
+        "8": 2779,
+        "10": 4485
+      },
+      "cross_orig_split_pairs_by_distance": {
+        "0": 73,
+        "2": 229,
+        "4": 495,
+        "6": 710,
+        "8": 1028,
+        "10": 1433
+      }
+    },
+    "pku": {
+      "n_images": 693,
+      "pairs_by_distance": {
+        "0": 14922,
+        "2": 11632,
+        "4": 532,
+        "6": 21,
+        "8": 7,
+        "10": 93
+      }
+    },
+    "deeppcb": {
+      "n_images": 1500,
+      "pairs_by_distance": {
+        "2": 3,
+        "4": 13,
+        "6": 19,
+        "8": 18,
+        "10": 31
+      },
+      "cross_orig_split_pairs_by_distance": {
+        "2": 1,
+        "4": 6,
+        "6": 4,
+        "8": 3,
+        "10": 7
+      }
+    },
+    "pcbdefect": {
+      "n_images": 230,
+      "pairs_by_distance": {
+        "4": 2,
+        "6": 6,
+        "8": 13,
+        "10": 25
+      }
+    }
+  },
+  "dspcbsd_coco_vs_yolo": {
+    "images": 10259,
+    "count_mismatch": 0,
+    "box_mismatch_gt2px": 0,
+    "class_mismatch": 0,
+    "max_abs_coord_err_px": 0.0,
+    "yolo_class_order": [
+      "SH",
+      "SP",
+      "SC",
+      "OP",
+      "MB",
+      "HB",
+      "CS",
+      "CFO",
+      "BMFO"
+    ]
+  },
+  "pku_xml_size_mismatch": []
+}

@@ -1,0 +1,21 @@
+.venv/
+data/
+experiments/**/weights/
+experiments/**/*.pt
+*.onnx
+__pycache__/
+*.pyc
+logs/
+runs/
+# large or regenerable artefacts (not versioned)
+*.pt
+*.npz
+*.zip
+colab/*.zip
+experiments/**/preds/
+experiments/**/eval_tmp/
+experiments/**/*.cache
+data/processed/**/*.cache
+# keep the final CPU model
+!models/final/pcb_detector.onnx
+*.egg-info/

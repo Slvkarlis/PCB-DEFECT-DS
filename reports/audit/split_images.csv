@@ -1,0 +1,11 @@
+source,split,images,templates,boxes
+deeppcb,test,598,299,1834
+deeppcb,train,1978,989,6739
+deeppcb,val,424,212,1440
+dspcbsd,test,2061,0,4032
+dspcbsd,train,7174,0,14202
+dspcbsd,val,1024,0,2032
+pcbdefect,test,230,0,1704
+pku,test,123,2,610
+pku,train,486,6,1876
+pku,val,94,2,467

@@ -1,0 +1,9 @@
+{
+ "name": "patchcore_wrn50_512",
+ "ext": "wrn50",
+ "size": 512,
+ "ratio": 0.04,
+ "metric": "l2",
+ "score": "max",
+ "subsample": 0.25
+}

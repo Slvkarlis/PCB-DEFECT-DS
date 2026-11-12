@@ -1,0 +1,11 @@
+id: E000b
+name: yolo11n_pku_tiles_noneg
+description: >
+  Same model (YOLO11n), same PKU boards, same augmentations as E000; only change = resolution:
+  photos rescaled x0.5 then cut into 640 px tiles (20 % overlap). Positive tiles only (no negatives)
+  so that the comparison with E000 isolates the "resolution collapse" effect.
+seed: 42
+data: {dataset: p1_tiles_v1, train_list: train_pku_neg00, val_list: val_pku_all}
+model: {arch: yolo11n.pt}
+train: {epochs: 80, imgsz: 640, batch: 16, patience: 25, workers: 8, optimizer: SGD, lr0: 0.01, momentum: 0.937, weight_decay: 0.0005, warmup_epochs: 3, close_mosaic: 10, cos_lr: false}
+aug: {fliplr: 0.5, flipud: 0.5}

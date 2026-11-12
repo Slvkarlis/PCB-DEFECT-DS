@@ -1,0 +1,5 @@
+path: C:/Users/user/Desktop/pcb-detection/data/processed/p2_spots
+train: list_train.txt
+val: list_val.txt
+names:
+  0: solder_joint

@@ -1,0 +1,11 @@
+id: E110
+name: visa_seg_yolo11s
+description: >
+  Part 2 supervised approach: YOLO11s-seg (COCO-pretrained) instance segmentation of anomalies on
+  VisA pcb1-4, trained on half A only (80/20 train/val + 400 extra normal boards as negatives),
+  images x0.75 cut into 640 px tiles (Part 1 pipeline). Single class "anomaly".
+seed: 42
+data: {dataset: p2_visa_seg, train_list: train, val_list: val, names: [anomaly]}
+model: {arch: yolo11s-seg.pt}
+train: {epochs: 100, imgsz: 640, batch: 16, patience: 30, workers: 8, optimizer: SGD, lr0: 0.01, momentum: 0.937, weight_decay: 0.0005, warmup_epochs: 3, close_mosaic: 10, cos_lr: false}
+aug: {fliplr: 0.5, flipud: 0.5, hsv_h: 0.015, hsv_s: 0.7, hsv_v: 0.4, mosaic: 1.0, scale: 0.5, translate: 0.1}

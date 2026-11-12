@@ -1,0 +1,10 @@
+id: E111
+name: spots_yolo11s
+description: >
+  Part 2 solder joints, block 1 (localisation): YOLO11s detects every solder joint ("spot") in AOI
+  images of hugh-98/spotsDatasets (416/832/1024 px). Split by capture session (board).
+seed: 42
+data: {dataset: p2_spots, train_list: train, val_list: val, names: [solder_joint]}
+model: {arch: yolo11s.pt}
+train: {epochs: 60, imgsz: 640, batch: 16, patience: 20, workers: 8, optimizer: SGD, lr0: 0.01, momentum: 0.937, weight_decay: 0.0005, warmup_epochs: 3, close_mosaic: 10, cos_lr: false}
+aug: {fliplr: 0.5, flipud: 0.5, hsv_h: 0.015, hsv_s: 0.7, hsv_v: 0.4, mosaic: 1.0, scale: 0.5, translate: 0.1}

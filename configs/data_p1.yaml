@@ -1,0 +1,28 @@
+# Part 1 tiled dataset definition (read by scripts/p1_03_prepare_dataset.py)
+name: p1_tiles_v1
+seed: 42
+train_sources: [dspcbsd, pku, deeppcb]
+external_test: [pcbdefect]          # never tiled, never used for training/selection
+
+# Training-time rescale factor per source, applied BEFORE tiling (JOURNAL D006).
+# Goal: comparable apparent defect sizes (median ~30 px) across sources, because physical
+# defect sizes differ ~10x between sources (audit). Not a physical px/mm normalisation.
+scale_factors:
+  dspcbsd: 1.41593     # 226 px crop -> 320 px cell (2x2 collage per 640 tile); median defect 20 -> 28 px
+  pku: 0.5             # median defect box 65 -> 32 px; ~3000 px photos -> ~1500 px
+  deeppcb: 1.0         # median defect 34 px; images are native 640x640
+
+tile: 640
+overlap: 0.2               # 20 % overlap = 128 px shared between neighbouring tiles
+min_visible: 0.4           # keep a cut box if >= 40 % of its area is inside the tile
+collage_cell: 320
+jpeg_quality: 95
+
+splits:
+  pku:      {test: [pku_board_06, pku_board_11], val: [pku_board_09, pku_board_10]}
+  deeppcb:  {test: [group12100, group50600, group90100], val: [group12000, group12300, group44000]}
+  dspcbsd:  {method: phash, phash_max_dist: 4, fractions: {train: 0.7, val: 0.1, test: 0.2}}
+
+# Fraction of NEGATIVE (defect-free) tiles in the training list. One list per value (ablation).
+negative_ratios: [0.0, 0.15, null]   # null = every available negative (~27 %: only 1965 negative tiles exist)
+default_negative_ratio: 0.15

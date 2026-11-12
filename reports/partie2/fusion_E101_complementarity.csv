@@ -1,0 +1,5 @@
+category,n_anomalous_B,n_normal_B,only_anomalie,only_reference,only_supervise,found_by_none,found_by_all
+pcb1,48,50,0,0,0,0,40
+pcb2,49,50,0,0,0,0,39
+pcb3,50,50,0,0,2,0,32
+pcb4,49,50,0,0,0,0,49

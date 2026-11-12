@@ -1,0 +1,5 @@
+path: C:/Users/user/Desktop/pcb-detection/data/processed/p2_visa_seg
+train: list_train.txt
+val: list_val.txt
+names:
+  0: anomaly

@@ -1,0 +1,15 @@
+source,deeppcb,deeppcb,deeppcb,dspcbsd,dspcbsd,dspcbsd,pcbdefect,pku,pku,pku
+split,test,train,val,test,train,val,test,test,train,val
+cls,,,,,,,,,,
+foreign_object_base,0,0,0,334,1175,169,0,0,0,0
+foreign_object_conductor,0,0,0,364,1278,186,0,0,0,0
+hole_breakout,0,0,0,571,2023,289,0,0,0,0
+missing_hole,0,0,0,0,0,0,0,101,318,78
+missing_pad,0,0,0,0,0,0,276,0,0,0
+mouse_bite,325,1370,270,505,1772,252,356,102,314,76
+open,372,1250,320,349,1246,175,276,101,300,81
+pin_hole,294,990,217,0,0,0,0,0,0,0
+scratch,0,0,0,498,1741,251,0,0,0,0
+short,289,998,219,183,640,91,254,106,310,75
+spur,284,1129,212,910,3211,461,296,99,314,75
+spurious_copper,270,1002,202,318,1116,158,246,101,320,82

@@ -1,0 +1,40 @@
+{
+ "E112_solder_cls": {
+  "n": {
+   "train": 2373,
+   "val": 508,
+   "test": 508
+  },
+  "val": {
+   "exact_copy_of_train": 41,
+   "phash_dist0": 43,
+   "phash_le4": 43,
+   "share_le4": 0.0846
+  },
+  "test": {
+   "exact_copy_of_train": 38,
+   "phash_dist0": 38,
+   "phash_le4": 38,
+   "share_le4": 0.0748
+  }
+ },
+ "E111_spots": {
+  "n": {
+   "train": 716,
+   "val": 128,
+   "test": 251
+  },
+  "val": {
+   "exact_copy_of_train": 0,
+   "phash_dist0": 3,
+   "phash_le4": 58,
+   "share_le4": 0.4531
+  },
+  "test": {
+   "exact_copy_of_train": 0,
+   "phash_dist0": 4,
+   "phash_le4": 100,
+   "share_le4": 0.3984
+  }
+ }
+}

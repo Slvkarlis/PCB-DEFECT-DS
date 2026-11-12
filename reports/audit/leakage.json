@@ -1,0 +1,25 @@
+{
+  "dspcbsd": {
+    "groups": 9605,
+    "groups_in_several_splits": 0,
+    "examples": {},
+    "cross_split_pairs_phash_le_4": 0
+  },
+  "pku": {
+    "groups": 10,
+    "groups_in_several_splits": 0,
+    "examples": {},
+    "cross_split_pairs_phash_le_4": 0
+  },
+  "deeppcb": {
+    "groups": 11,
+    "groups_in_several_splits": 0,
+    "examples": {},
+    "cross_split_pairs_phash_le_4": 0
+  },
+  "pcbdefect": {
+    "groups": 22,
+    "groups_in_several_splits": 0,
+    "examples": {}
+  }
+}

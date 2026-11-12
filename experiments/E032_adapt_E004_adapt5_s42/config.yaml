@@ -1,0 +1,37 @@
+id: E032
+name: adapt_E004_adapt5_s42
+description: 'Few-shot adaptation (protocol D015): fine-tune E004 on 5 annotated PCB-Defect
+  images (5 layouts disjoint from the test; dev = 1 other layout picks the best epoch)
+  + as many replay tiles of the original training set. Same schedule budget rule for
+  every K.'
+seed: 42
+model:
+  arch: experiments/E004_arch_yolo26s/train/weights/best.pt
+data:
+  dataset: p1_adapt_pcbdefect
+  train_list: adapt5
+  val_list: dev
+aug:
+  fliplr: 0.5
+  flipud: 0.5
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  mosaic: 1.0
+  scale: 0.5
+  translate: 0.1
+train:
+  device: 0
+  batch: 16
+  close_mosaic: 20
+  cos_lr: false
+  epochs: 200
+  imgsz: 640
+  lr0: 0.002
+  lrf: 0.1
+  momentum: 0.937
+  optimizer: SGD
+  patience: 200
+  warmup_epochs: 1
+  weight_decay: 0.0005
+  workers: 8

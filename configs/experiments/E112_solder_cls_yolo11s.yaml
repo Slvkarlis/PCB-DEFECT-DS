@@ -1,0 +1,11 @@
+id: E112
+name: solder_cls_yolo11s
+description: >
+  Part 2 solder joints, block 2 (classification): YOLO11s-cls classifies a single-joint crop into
+  normal / excessive_solder / insufficient_solder / shifted_component / short
+  (furkanulger/solder-joint-dataset, minority classes over-sampled in train only).
+seed: 42
+data: {dataset: p2_solder_cls, kind: folder}
+model: {arch: yolo11s-cls.pt}
+train: {epochs: 60, imgsz: 64, batch: 64, patience: 20, workers: 8, optimizer: SGD, lr0: 0.01, momentum: 0.937, weight_decay: 0.0005, warmup_epochs: 3}
+aug: {fliplr: 0.5, flipud: 0.5}
