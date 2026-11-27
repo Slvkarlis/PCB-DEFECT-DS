@@ -1,0 +1,355 @@
+[
+ {
+  "fichier": "01_carte_nue_deeppcb.jpg",
+  "options": {
+   "board_type": "bare",
+   "scale": "1.0"
+  },
+  "resultat": {
+   "type_de_carte": "bare",
+   "verdict": "NON CONFORME",
+   "raison": "2 défaut(s) critique(s), 8 majeur(s)",
+   "temps_s": 1.06,
+   "defauts": {
+    "short": 1,
+    "spur": 2,
+    "spurious_copper": 2,
+    "pin_hole": 3,
+    "open": 1,
+    "mouse_bite": 1
+   },
+   "defauts_haut_rappel_en_plus": 0,
+   "identification": "inconnue"
+  }
+ },
+ {
+  "fichier": "01_carte_nue_deeppcb.jpg",
+  "options": {
+   "board_type": "bare",
+   "scale": "1.0",
+   "sensitivity": "high"
+  },
+  "resultat": {
+   "type_de_carte": "bare",
+   "verdict": "NON CONFORME",
+   "raison": "2 défaut(s) critique(s), 8 majeur(s) ; mode haut rappel : 2 détection(s) supplémentaire(s) de faible confiance à contrôler",
+   "temps_s": 0.632,
+   "defauts": {
+    "short": 1,
+    "spur": 3,
+    "spurious_copper": 2,
+    "pin_hole": 3,
+    "open": 1,
+    "mouse_bite": 2
+   },
+   "defauts_haut_rappel_en_plus": 2,
+   "identification": "inconnue"
+  }
+ },
+ {
+  "fichier": "02_carte_nue_gerber_photo.jpg",
+  "options": {
+   "board_type": "bare",
+   "gerber": "(fichier)"
+  },
+  "resultat": {
+   "type_de_carte": "bare",
+   "verdict": "NON CONFORME",
+   "raison": "0 défaut(s) critique(s), 4 majeur(s); 6 écart(s) avec le Gerber (expérimental)",
+   "temps_s": 9.037,
+   "defauts": {
+    "foreign_object_base": 1,
+    "spurious_copper": 1,
+    "mouse_bite": 2,
+    "spur": 1
+   },
+   "defauts_haut_rappel_en_plus": 0,
+   "gerber": {
+    "status": "ok",
+    "ecc": 0.99,
+    "ecarts": {
+     "extra": 3,
+     "missing": 3
+    }
+   },
+   "identification": "inconnue"
+  }
+ },
+ {
+  "fichier": "03_pcba_pcb3_broches_tordues.jpg",
+  "options": {
+   "board_type": "assembled"
+  },
+  "resultat": {
+   "type_de_carte": "assembled",
+   "verdict": "À VÉRIFIER",
+   "raison": "anomalie détectée sur le produit pcb3 (score 1.67 ≥ seuil 1.04, 1 zone(s))",
+   "temps_s": 7.584,
+   "composants": {
+    "ic": 5,
+    "resistor_network": 4,
+    "transistor": 1,
+    "capacitor": 2,
+    "resistor": 1
+   },
+   "anomalies": {
+    "status": "ok",
+    "product": "pcb3",
+    "score": 1.6689,
+    "threshold": 1.0389,
+    "anomalous": true,
+    "zones": 1
+   },
+   "marquages": [
+    "3362",
+    "309H",
+    "aucun texte lisible (résolution, reflets ou marquage absent)",
+    "ALE",
+    "aucun texte lisible (résolution, reflets ou marquage absent)"
+   ],
+   "identification": "inconnue"
+  }
+ },
+ {
+  "fichier": "04_pcba_pcb4_anomalie.jpg",
+  "options": {
+   "board_type": "assembled"
+  },
+  "resultat": {
+   "type_de_carte": "assembled",
+   "verdict": "À VÉRIFIER",
+   "raison": "anomalie détectée sur le produit pcb4 (score 1.25 ≥ seuil 1.03, 2 zone(s))",
+   "temps_s": 5.393,
+   "composants": {
+    "ic": 2
+   },
+   "anomalies": {
+    "status": "ok",
+    "product": "pcb4",
+    "score": 1.2488,
+    "threshold": 1.0253,
+    "anomalous": true,
+    "zones": 2
+   },
+   "marquages": [
+    "aucun texte lisible (résolution, reflets ou marquage absent)",
+    "R400"
+   ],
+   "identification": "inconnue"
+  }
+ },
+ {
+  "fichier": "05_pcba_pcb2_normale.jpg",
+  "options": {
+   "board_type": "assembled"
+  },
+  "resultat": {
+   "type_de_carte": "assembled",
+   "verdict": "CONFORME",
+   "raison": "aucune anomalie sur le produit pcb2 (score 0.86 < seuil 0.95)",
+   "temps_s": 6.413,
+   "composants": {
+    "resistor_network": 5,
+    "resistor": 3,
+    "capacitor": 5,
+    "test_point": 2,
+    "pads": 3,
+    "ic": 4
+   },
+   "anomalies": {
+    "status": "ok",
+    "product": "pcb2",
+    "score": 0.8573,
+    "threshold": 0.9514,
+    "anomalous": false,
+    "zones": 0
+   },
+   "marquages": [
+    "NOR",
+    "TE",
+    "WE",
+    "TEEE / 00XH61 / THE"
+   ],
+   "identification": "inconnue"
+  }
+ },
+ {
+  "fichier": "06_composants_rf100.jpg",
+  "options": {
+   "board_type": "auto",
+   "bom_csv": "(fichier)"
+  },
+  "resultat": {
+   "type_de_carte": "assembled",
+   "verdict": "À VÉRIFIER",
+   "raison": "écarts entre la BOM et les composants comptés",
+   "temps_s": 5.229,
+   "composants": {
+    "capacitor": 27,
+    "resistor": 11,
+    "transistor": 2,
+    "connector": 2,
+    "ic": 12
+   },
+   "anomalies": {
+    "status": "produit inconnu",
+    "product": null,
+    "score": null,
+    "threshold": null,
+    "anomalous": null,
+    "zones": 0
+   },
+   "marquages": [
+    "BEJOLD",
+    "aucun texte lisible (résolution, reflets ou marquage absent)",
+    "boîtier trop petit sur la photo (37 px < 40 px)",
+    "boîtier trop petit sur la photo (35 px < 40 px)",
+    "boîtier trop petit sur la photo (34 px < 40 px)",
+    "boîtier trop petit sur la photo (33 px < 40 px)",
+    "boîtier trop petit sur la photo (30 px < 40 px)",
+    "boîtier trop petit sur la photo (23 px < 40 px)"
+   ],
+   "bom": {
+    "verdict": "ÉCARTS",
+    "lignes": [
+     {
+      "class": "ic",
+      "expected": 11,
+      "detected": 12,
+      "status": "en trop"
+     },
+     {
+      "class": "capacitor",
+      "expected": 23,
+      "detected": 27,
+      "status": "en trop"
+     },
+     {
+      "class": "connector",
+      "expected": 2,
+      "detected": 2,
+      "status": "OK"
+     },
+     {
+      "class": "resistor",
+      "expected": 16,
+      "detected": 11,
+      "status": "manquant"
+     },
+     {
+      "class": "transistor",
+      "expected": 0,
+      "detected": 2,
+      "status": "en trop"
+     }
+    ]
+   },
+   "identification": "inconnue"
+  }
+ },
+ {
+  "fichier": "06_composants_rf100.jpg",
+  "options": {
+   "board_type": "auto",
+   "bom_csv": "(fichier)"
+  },
+  "resultat": {
+   "type_de_carte": "assembled",
+   "verdict": "À VÉRIFIER",
+   "raison": "écarts entre la BOM et les composants comptés",
+   "temps_s": 5.351,
+   "composants": {
+    "capacitor": 27,
+    "resistor": 11,
+    "transistor": 2,
+    "connector": 2,
+    "ic": 12
+   },
+   "anomalies": {
+    "status": "produit inconnu",
+    "product": null,
+    "score": null,
+    "threshold": null,
+    "anomalous": null,
+    "zones": 0
+   },
+   "marquages": [
+    "BEJOLD",
+    "aucun texte lisible (résolution, reflets ou marquage absent)",
+    "boîtier trop petit sur la photo (37 px < 40 px)",
+    "boîtier trop petit sur la photo (35 px < 40 px)",
+    "boîtier trop petit sur la photo (34 px < 40 px)",
+    "boîtier trop petit sur la photo (33 px < 40 px)",
+    "boîtier trop petit sur la photo (30 px < 40 px)",
+    "boîtier trop petit sur la photo (23 px < 40 px)"
+   ],
+   "bom": {
+    "verdict": "ÉCARTS",
+    "lignes": [
+     {
+      "class": "ic",
+      "expected": 20,
+      "detected": 12,
+      "status": "manquant"
+     },
+     {
+      "class": "capacitor",
+      "expected": 23,
+      "detected": 27,
+      "status": "en trop"
+     },
+     {
+      "class": "connector",
+      "expected": 2,
+      "detected": 2,
+      "status": "OK"
+     },
+     {
+      "class": "resistor",
+      "expected": 17,
+      "detected": 11,
+      "status": "manquant"
+     },
+     {
+      "class": "transistor",
+      "expected": 3,
+      "detected": 2,
+      "status": "manquant"
+     }
+    ]
+   },
+   "identification": "inconnue"
+  }
+ },
+ {
+  "fichier": "07_identification_pcb3_tournee.jpg",
+  "options": {
+   "board_type": "auto"
+  },
+  "resultat": {
+   "type_de_carte": "assembled",
+   "verdict": "NON ÉVALUÉ",
+   "raison": "aucun module de contrôle applicable à cette image",
+   "temps_s": 5.977,
+   "composants": {
+    "resistor_network": 4,
+    "ic": 1,
+    "led": 2,
+    "connector": 1,
+    "capacitor": 2
+   },
+   "anomalies": {
+    "status": "produit inconnu",
+    "product": null,
+    "score": null,
+    "threshold": null,
+    "anomalous": null,
+    "zones": 0
+   },
+   "marquages": [
+    "aucun texte lisible (résolution, reflets ou marquage absent)"
+   ],
+   "identification": "Capteur IR (VisA pcb3)"
+  }
+ }
+]
