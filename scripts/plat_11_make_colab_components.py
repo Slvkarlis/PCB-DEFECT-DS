@@ -1,7 +1,7 @@
 """Generate colab/NB10_composants.ipynb: train + evaluate + export the component detector on Colab.
 
-Needs on Google Drive, folder MyDrive/pcb-detection/: data_components.zip
-(made by scripts/plat_10_components_data.py, in data/processed/).
+Data: MyDrive/pcb-detection/data_components.zip if present, otherwise rebuilt on Colab from Hugging Face
+with the embedded scripts/plat_10_components_data.py (checked: source SHA-256 + label fingerprint).
 Gives back: MyDrive/pcb-detection/retours/components_result.zip
   -> unzip its `component_detector.onnx` + `component_detector.json` into models/components/.
 
@@ -17,6 +17,15 @@ import json
 from pcbdet.common.paths import ROOT
 
 DRIVE = "/content/drive/MyDrive/pcb-detection"
+
+# The dataset preparation script, embedded so Colab can rebuild the exact same dataset from Hugging Face
+_SRC = (ROOT / "scripts/plat_10_components_data.py").read_text(encoding="utf-8")
+_IMP = "from pcbdet.common.paths import PROCESSED, RAW, REPORTS, ensure_dir"
+assert _IMP in _SRC
+PREP = _SRC.replace(_IMP, "PROCESSED, RAW, REPORTS = Path('/content/data'), Path('/content/raw'), Path('/content/reports')\n\n\n"
+                          "def ensure_dir(p):\n    p = Path(p)\n    p.mkdir(parents=True, exist_ok=True)\n    return p")
+PARQUET_SHA = json.loads((ROOT / "reports/platform/components_dataset_audit.json").read_text(encoding="utf-8"))["sha256"]
+LABELS_FP = "4146e847c86137a7bcead04948a0370dce359f875097f8dc6d5bab3993028597"  # sha256 of all label files (\r removed), PC export
 
 
 def md(t: str) -> dict:
@@ -42,17 +51,47 @@ sur le jeu **RF100 « printed-circuit-board »** (672 images, ≈ 130 000 compos
     code("!nvidia-smi"),
     md("## 2. Installer Ultralytics (même version que le projet)"),
     code("!pip -q install ultralytics==8.4.208 onnx onnxslim"),
-    md("## 3. Drive et données\n`data_components.zip` doit être dans **Mon Drive / pcb-detection/**."),
+    md("""
+## 3. Drive et données
+Si `data_components.zip` est dans **Mon Drive / pcb-detection/**, il est utilisé. Sinon, le jeu est **reconstruit ici**
+avec le même script que sur le PC (`scripts/plat_10_components_data.py`, copié ci-dessous) depuis Hugging Face (≈ 67 Mo),
+puis le zip est enregistré sur Drive pour les prochaines fois. Deux contrôles prouvent que c'est **le même jeu** :
+les SHA-256 des fichiers source et une empreinte de toutes les étiquettes, calculées sur le PC.
+"""),
+    code("PREP_SCRIPT = " + repr(PREP) + "\nprint(len(PREP_SCRIPT), 'caractères')"),
     code(f"""
-from google.colab import drive
-drive.mount('/content/drive')
-import os, zipfile, shutil, glob, json, yaml
+import os, sys, subprocess, zipfile, shutil, glob, json, hashlib, pathlib, yaml
 import numpy as np
-DRIVE = '{DRIVE}'
-assert os.path.exists(DRIVE + '/data_components.zip'), 'data_components.zip introuvable dans ' + DRIVE
+# Drive if possible (resume after a disconnection); otherwise everything stays in Colab and the result
+# zip is downloaded by the browser at the end.
+try:
+    from google.colab import drive
+    drive.mount('/content/drive', timeout_ms=90000)
+    DRIVE, ON_DRIVE = '{DRIVE}', True
+except Exception as e:
+    DRIVE, ON_DRIVE = '/content/pcb-detection', False
+    print('Drive non monté :', e, '-> résultats dans', DRIVE, '(téléchargés à la fin)')
+os.makedirs(DRIVE, exist_ok=True)
 if not os.path.exists('/content/data/components_rf100/data.yaml'):
-    zipfile.ZipFile(DRIVE + '/data_components.zip').extractall('/content/data')
+    if os.path.exists(DRIVE + '/data_components.zip'):
+        zipfile.ZipFile(DRIVE + '/data_components.zip').extractall('/content/data')
+    else:
+        open('/content/plat_10_components_data.py', 'w', encoding='utf-8').write(PREP_SCRIPT)
+        subprocess.run([sys.executable, '/content/plat_10_components_data.py'], check=True)
+        shutil.copy('/content/data/data_components.zip', DRIVE + '/data_components.zip')
+        a = json.load(open('/content/reports/platform/components_dataset_audit.json'))
+        SHA_OK = a['sha256'] == {PARQUET_SHA!r}
+        print('SHA-256 des fichiers source identiques au PC :', SHA_OK)
 SRC = '/content/data/components_rf100'
+h = hashlib.sha256()
+root = pathlib.Path(SRC)
+for p in sorted((root / 'labels').rglob('*.txt'), key=lambda p: p.relative_to(root).as_posix()):
+    h.update(p.relative_to(root).as_posix().encode()); h.update(p.read_bytes().replace(b'\\r', b''))
+DATA_FP_OK = h.hexdigest() == '{LABELS_FP}'
+print('Étiquettes identiques au jeu audité sur le PC :', DATA_FP_OK)
+if not DATA_FP_OK:
+    print('ATTENTION : le jeu diffère de celui du PC ; l\\'entraînement reste valable mais le noter dans les résultats.')
+print({{s: len(glob.glob(f'{{SRC}}/images/{{s}}/*.jpg')) for s in ['train', 'validation', 'test']}}, '(attendu : 548 / 42 / 76)')
 names = yaml.safe_load(open(SRC + '/data.yaml'))['names']
 print(len(names), 'classes :', names)
 """),
@@ -178,7 +217,7 @@ os.makedirs(out, exist_ok=True)
 shutil.copy(onnx, out + '/component_detector.onnx')
 r = RESULTS[best]
 meta = {'names': [m.names[i] for i in range(len(m.names))], 'imgsz': e['imgsz'], 'resize': 'stretch',
-        'conf': r['count_threshold_from_val'], 'max_det': 1000, 'source': best,
+        'conf': r['count_threshold_from_val'], 'max_det': 1000, 'source': best, 'data_identical_to_pc_audit': DATA_FP_OK,
         'dataset': 'RF100 printed-circuit-board (CC BY 4.0), classes Resistor/Capacitor Jumper fusionnées' if len(m.names) == NC else 'RF100 printed-circuit-board, 21 classes',
         'metrics': {k: v for k, v in r.items() if not k.endswith('per_class')}}
 json.dump(meta, open(out + '/component_detector.json', 'w'), indent=1)
@@ -190,6 +229,8 @@ for f in ['results.csv', 'confusion_matrix_normalized.png', 'BoxPR_curve.png', '
 shutil.copy(RUNS + '/evaluation.json', out + '/evaluation.json')
 shutil.make_archive(DRIVE + '/retours/components_result', 'zip', out)
 print('À récupérer :', DRIVE + '/retours/components_result.zip')
+from google.colab import files
+files.download(DRIVE + '/retours/components_result.zip')  # also saved by the browser in Downloads
 """),
 ]
 

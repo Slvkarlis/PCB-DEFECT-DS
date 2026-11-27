@@ -162,4 +162,14 @@ class Platform:
         r = self.store.get(iid)
         if r is None:
             raise KeyError(iid)
-        return self.assistant.ask(question, r)
+        img = None
+        if self.assistant.remote is not None:          # the photo is sent only when Claude is enabled
+            p = self.store.image_path(iid)
+            if p is not None:
+                im = cv2.imread(str(p))
+                if im is not None:
+                    s = 1568 / max(im.shape[:2])
+                    if s < 1:
+                        im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+                    img = cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tobytes()
+        return self.assistant.ask(question, r, img)

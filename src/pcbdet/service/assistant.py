@@ -11,9 +11,10 @@ Every answer is split into three parts so that the user can tell them apart:
 Providers:
   - LocalProvider (default, always available): deterministic, rule-based answers built from the
     context. No language model; it cannot "see" the image beyond the detector outputs.
-  - a vision-language provider (Claude API or a local VLM) plugs in through the same `answer()`
-    interface; the choice is open (user decision pending). It will receive the same context plus
-    the image, and must keep the same three-part structure.
+  - ClaudeProvider (optional, OFF by default): Claude (vision) receives the same context plus the photo
+    and must keep the same three-part structure (enforced with a JSON schema). It is used only when
+    PCB_ASSISTANT=claude is set AND the `anthropic` package and credentials are present: nothing leaves
+    the PC otherwise (D-P16). Any API failure falls back to the local answer, flagged as such.
 """
 from __future__ import annotations
 
@@ -169,16 +170,105 @@ class LocalProvider:
                 "to_verify": [x for x in check if x]}
 
 
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {"observed": {"type": "array", "items": {"type": "string"}},
+                   "interpretation": {"type": "array", "items": {"type": "string"}},
+                   "to_verify": {"type": "array", "items": {"type": "string"}}},
+    "required": ["observed", "interpretation", "to_verify"],
+    "additionalProperties": False,
+}
+
+CLAUDE_SYSTEM = """Tu es l'assistant d'une station d'inspection de cartes électroniques (PCB). Tu réponds en français,
+à UNE question sur UNE inspection, à partir de deux sources : (1) le contexte JSON produit par les détecteurs
+(défauts, composants, BOM, carte identifiée, limites), qui est la référence ; (2) la photo de la carte.
+
+Règles :
+- "observed" : uniquement ce que les détecteurs ont mesuré (cite le n° du défaut, sa confiance, sa zone) ou ce qui
+  est clairement visible sur la photo ; dans ce dernier cas commence la phrase par "Sur la photo :". N'invente
+  aucun défaut ni composant absent du contexte et non visible.
+- "interpretation" : ce que cela signifie habituellement (connaissance générale en électronique), formulé au conditionnel.
+- "to_verify" : ce que seule une vérification électrique ou visuelle par une personne peut confirmer
+  (continuité, court-circuit, valeur, polarité, référence exacte).
+- Aucune conclusion électrique n'est certaine sans mesure : ne l'affirme jamais.
+- Phrases courtes ; 1 à 5 éléments par partie."""
+
+
+class ClaudeProvider:
+    """Claude with vision. Off unless PCB_ASSISTANT=claude; see the module docstring."""
+    name = "Claude (vision) + contexte des détecteurs"
+    MODEL = "claude-opus-5-5"
+
+    def __init__(self, client=None):
+        self._client = client
+
+    @staticmethod
+    def status() -> tuple[bool, str]:
+        import importlib.util
+        import os
+        if os.environ.get("PCB_ASSISTANT", "").lower() != "claude":
+            return False, "désactivé (PCB_ASSISTANT=claude pour l'activer ; la photo est alors envoyée à l'API Claude)"
+        if importlib.util.find_spec("anthropic") is None:
+            return False, "paquet `anthropic` non installé (pip install anthropic)"
+        return True, "actif"
+
+    def client(self):
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.Anthropic()
+        return self._client
+
+    def answer(self, question: str, ctx: dict, image_jpeg: bytes | None = None) -> dict:
+        import base64
+        import json
+        content = []
+        if image_jpeg:
+            content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                                        "data": base64.standard_b64encode(image_jpeg).decode()}})
+        content.append({"type": "text", "text": "Contexte des détecteurs (JSON) :\n" + json.dumps(ctx, ensure_ascii=False)
+                        + "\n\nQuestion : " + question})
+        r = self.client().beta.messages.create(
+            model=self.MODEL, max_tokens=16000, system=CLAUDE_SYSTEM,
+            messages=[{"role": "user", "content": content}],
+            output_config={"effort": "medium", "format": {"type": "json_schema", "schema": ANSWER_SCHEMA}},
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+        )
+        if r.stop_reason == "refusal":
+            raise RuntimeError("réponse refusée par le modèle")
+        text = next(b.text for b in r.content if b.type == "text")
+        a = json.loads(text)
+        return {k: [str(x) for x in a.get(k, [])][:8] for k in ("observed", "interpretation", "to_verify")}
+
+
 class Assistant:
     def __init__(self, provider=None):
-        self.provider = provider or LocalProvider()
+        self.local = LocalProvider()
+        if provider is None:
+            ok, self.remote_status = ClaudeProvider.status()
+            provider = ClaudeProvider() if ok else None
+        else:
+            self.remote_status = "fourni"
+        self.remote = provider if not isinstance(provider, LocalProvider) else None
+
+    @property
+    def provider(self):
+        return self.remote or self.local
 
     def info(self) -> dict:
-        return {"available": True, "provider": self.provider.name,
-                "vlm": False, "note": "fournisseur VLM à choisir (API Claude ou modèle local) ; interface prête"}
+        return {"available": True, "provider": self.provider.name, "vlm": self.remote is not None,
+                "note": "Claude (vision) : " + self.remote_status}
 
-    def ask(self, question: str, insp: dict) -> dict:
+    def ask(self, question: str, insp: dict, image_jpeg: bytes | None = None) -> dict:
         ctx = build_context(insp)
-        a = self.provider.answer(question, ctx)
-        a["provider"] = self.provider.name
+        if self.remote is not None:
+            try:
+                a = self.remote.answer(question, ctx, image_jpeg)
+                a["provider"] = self.remote.name
+                return a
+            except Exception as e:  # network, quota, refusal, bad JSON -> grounded local answer
+                a = self.local.answer(question, ctx)
+                a["provider"] = f"{self.local.name} (Claude indisponible : {type(e).__name__})"
+                return a
+        a = self.local.answer(question, ctx)
+        a["provider"] = self.local.name
         return a

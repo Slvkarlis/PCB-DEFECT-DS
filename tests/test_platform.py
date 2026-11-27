@@ -95,3 +95,31 @@ def test_api_end_to_end(client):
     assert client.delete(f"/api/inspections/{iid}").json()["deleted"]
     assert client.get(f"/api/inspections/{iid}").status_code == 404
     assert client.get("/api/inspections/..%2F..%2Fetc").status_code == 404
+
+
+def test_claude_provider_fake_client_and_fallback():
+    import json
+    from types import SimpleNamespace
+    from pcbdet.service.assistant import Assistant, ClaudeProvider
+
+    class FakeMessages:
+        def __init__(self, fail=False):
+            self.fail, self.kw = fail, None
+
+        def create(self, **kw):
+            self.kw = kw
+            if self.fail:
+                raise ConnectionError("offline")
+            body = {"observed": ["Défaut n°1"], "interpretation": ["Pourrait couper la piste"], "to_verify": ["Continuité"]}
+            return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=json.dumps(body))])
+
+    insp = {"filename": "x.jpg", "image_size": [100, 100], "board_type": "bare", "verdict": {"verdict": "NON CONFORME"},
+            "modules": {"defects": {"findings": [{"id": 1, "label": "piste coupée", "class": "open", "severity": "critique",
+                                                   "score": 0.9, "center": [10, 10], "box": [5, 5, 15, 15]}]}}}
+    ok = FakeMessages()
+    a = Assistant(ClaudeProvider(SimpleNamespace(beta=SimpleNamespace(messages=ok)))).ask("défaut 1 ?", insp, b"\xff\xd8jpg")
+    assert a["observed"] == ["Défaut n°1"] and a["provider"].startswith("Claude")
+    assert ok.kw["model"] == "claude-opus-5-5" and ok.kw["messages"][0]["content"][0]["type"] == "image"
+    bad = Assistant(ClaudeProvider(SimpleNamespace(beta=SimpleNamespace(messages=FakeMessages(fail=True))))).ask("défaut 1 ?", insp)
+    assert "indisponible" in bad["provider"] and bad["observed"]          # grounded local answer instead
+    assert Assistant().remote is None                                       # off by default: nothing is sent
