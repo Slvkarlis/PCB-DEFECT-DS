@@ -289,7 +289,25 @@ Données reconstruites sur Colab, **identiques** à l'audit du PC (SHA-256 des f
 * **Correctif trouvé pendant l'intégration** : la BOM ne comptait que les détections ≥ 0,5 alors que le seuil choisi sur la validation est 0,2 (0 résistance comptée sur l'image de test au lieu de 29) ; elle utilise désormais le même comptage que le module composants (D-P17).
 
 ### 9.8 Anomalies de cartes assemblées (Colab NB11 ; `reports/platform/pcba/`)
-⟨PCBA_RESULTS⟩
+Moitié B du test VisA (jamais utilisée pour régler), 4 produits ; seuil choisi sur la moitié A (≈ 5 % de fausses alarmes
+sur les cartes normales de A). I-AUROC : 1 = parfait, 0,5 = hasard.
+
+| Méthode | pcb1 | pcb2 | pcb3 | pcb4 | Moyenne | Rappel au seuil | Fausses alarmes au seuil |
+|---|---|---|---|---|---|---|---|
+| PatchCore 10 % (référence) | 0,961 | 0,927 | 0,955 | 0,995 | 0,959 | 85 % | 8,5 % |
+| **PatchCore 1 % (déployé)** | **0,968** | **0,931** | **0,960** | **0,995** | **0,963** | **83 %** | **7,5 %** |
+| PaDiM | 0,843 | 0,865 | 0,849 | 0,991 | 0,887 | 57 % | 6 % |
+| EfficientAD-S (anomalib) | {{EFFAD}} |
+
+- Partie 2 (référence E100, PatchCore 10 %) : 0,964 → résultat reproduit.
+- **Parité CPU** : 16 images, écart relatif maximal entre PyTorch (GPU, Colab) et ONNX (CPU, ce PC) : **0,01 %**.
+- **Reconnaissance du produit** : 4 photos complètes sur 4 attribuées au bon produit. Une carte synthétique quelconque est
+  rejetée (« produit inconnu ») — testé dans `tests/test_new_modules.py`.
+- **Temps sur ce PC** : ≈ 1,1 s pour une image 256 px, ≈ 2,5 s pour une photo complète (reconnaissance comprise).
+- Photo de démonstration pcb1 : score 1,03 sous le seuil 1,10 → **manquée** (le rappel au seuil n'est que 69 % sur pcb1).
+- Coreset : 10 % = ≈ 92 000 patchs par produit (≈ 4 min 30 de calcul glouton sur T4), 1 % = ≈ 9 200 patchs (début de la même sélection). Banque 1 % : 19 Mo par produit (float16) ; réseau ONNX 106 Mo.
+- **Essai de bout en bout** (photo pcb3 avec broches tordues, interface) : produit pcb3 reconnu, score 1,67 pour un seuil 1,04, zone A1 sur les broches, verdict « À VÉRIFIER », 13 composants, 6,1 s au total. L'OCR, lancé sur les circuits intégrés de cette vraie photo, a lu « 3362 » (juste, potentiomètre) mais « 309H » au lieu de « LM393 » : exemple réel de la limite de l'OCR (§ 9.11).
+- Figures : `reports/platform/pcba/demo_pcb1..4.jpg`, `reports/platform/guide/annotee_pcba_anomalie.jpg`. Données : `summary.json`, `cpu_parity.json`, `onnx_check.json`.
 
 ### 9.9 Mode haut rappel (cartes nues)
 * Mesuré en validation (`models/final/pcb_detector_thresholds.json`, colonne `max_recall`) : rappel maximal atteignable par classe de 84 % (rayure) à 100 % (trou manquant, trou décentré), contre ≈ 90 % au seuil standard.

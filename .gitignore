@@ -22,3 +22,6 @@ data/processed/**/*.cache
 
 # platform runtime data (history, uploaded photos, board library)
 /var/
+
+# PCBA anomaly memory banks (19 MB each) and backbone: reinstall from pcba_result.zip (scripts/plat_23_install_pcba.py)
+models/pcba/**/*.npy

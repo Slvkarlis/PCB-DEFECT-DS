@@ -509,8 +509,25 @@ la reconnaissance du produit et produire `reports/platform/pcba/demo_pcbX.jpg`.
 :::
 
 :::resultat
-{{PCBA_TABLE}}
+Moitié B du test VisA (jamais utilisée pour régler), 4 produits ; seuil choisi sur la moitié A (≈ 5 % de fausses alarmes
+sur les cartes normales de A). I-AUROC : 1 = parfait, 0,5 = hasard.
+
+| Méthode | pcb1 | pcb2 | pcb3 | pcb4 | Moyenne | Rappel au seuil | Fausses alarmes au seuil |
+|---|---|---|---|---|---|---|---|
+| PatchCore 10 % (référence) | 0,961 | 0,927 | 0,955 | 0,995 | 0,959 | 85 % | 8,5 % |
+| **PatchCore 1 % (déployé)** | **0,968** | **0,931** | **0,960** | **0,995** | **0,963** | **83 %** | **7,5 %** |
+| PaDiM | 0,843 | 0,865 | 0,849 | 0,991 | 0,887 | 57 % | 6 % |
+| EfficientAD-S (anomalib) | {{EFFAD}} |
+
+- Partie 2 (référence E100, PatchCore 10 %) : 0,964 → résultat reproduit.
+- **Parité CPU** : 16 images, écart relatif maximal entre PyTorch (GPU, Colab) et ONNX (CPU, ce PC) : **0,01 %**.
+- **Reconnaissance du produit** : 4 photos complètes sur 4 attribuées au bon produit. Une carte synthétique quelconque est
+  rejetée (« produit inconnu ») — testé dans `tests/test_new_modules.py`.
+- **Temps sur ce PC** : ≈ 1,1 s pour une image 256 px, ≈ 2,5 s pour une photo complète (reconnaissance comprise).
+- Photo de démonstration pcb1 : score 1,03 sous le seuil 1,10 → **manquée** (le rappel au seuil n'est que 69 % sur pcb1).
 :::
+
+![Inspection complète d'une carte pcb3 : produit reconnu, zone A1 (broches tordues) et carte de chaleur](reports/platform/guide/annotee_pcba_anomalie.jpg)
 
 ## Étape 4.4 — Reconnaître le produit
 
@@ -799,7 +816,7 @@ Le champ du fichier image s'appelle `image`. Que renvoie l'API si on l'appelle `
 | Composants (C02) | implémenté, comptage indicatif | mAP50 test 0,447 ; erreur de comptage 56 % ; 2,2 s / photo | `reports/platform/components_cpu_check.json` |
 | BOM | implémenté | dépend du comptage | — |
 | Identification | implémenté | 24/24 reconnues, 24/24 inconnues rejetées | `reports/platform/identify_eval_pku.json` |
-| Anomalies PCBA | implémenté (4 produits VisA) | {{PCBA_SHORT}} | `reports/platform/pcba/` |
+| Anomalies PCBA | implémenté (4 produits VisA) | I-AUROC 0,963 (moitié B, 4 produits) ; 83 % des anomalies au seuil, 7,5 % de fausses alarmes ; parité CPU 0,01 % | `reports/platform/pcba/` |
 | Gerber | expérimental | synthétique : écarts ≥ 0,25 mm trouvés à 91–100 %, petits 0–7 % ; 0 à 2,4 fausses alarmes / carte | `reports/platform/gerber/` |
 | OCR marquages | expérimental | synthétique : 78 % des caractères (simples), 38 % (difficiles) ; non testé sur de vraies puces | `reports/platform/ocr/` |
 | Assistant local | implémenté | — | `tests/test_platform.py` |
@@ -868,7 +885,7 @@ Ne poussez pas (`git push`) avant d'avoir relu ; ne versionnez jamais de clé d'
 | 1.3 (2) | Les photos PKU d'une carte sont la même prise de vue : le modèle « reconnaîtrait » l'image au lieu de détecter le défaut, et le score de test serait trop optimiste (fuite). |
 | 2.4 | Un défaut raté part chez le client (panne, retour, risque) ; une fausse alarme coûte quelques secondes de vérification par un opérateur. |
 | 4.1 (1) | Un défaut occupe souvent un seul petit patch : la moyenne le noierait parmi un millier de patchs normaux, le maximum le fait ressortir. |
-| 4.1 (2) | Une banque plus petite représente moins bien la variabilité normale : quelques patchs normaux rares deviennent « loin » de la banque (fausses alarmes). Ici, P01 donne le même I-AUROC que P10 à ± 0,01 près (voir les résultats). |
+| 4.1 (2) | Une banque plus petite représente moins bien la variabilité normale : quelques patchs normaux rares deviennent « loin » de la banque (fausses alarmes). Ici, P01 donne le même I-AUROC que P10 (0,963 contre 0,959 : l'écart est dans le bruit de mesure). |
 | 4.4 (1) | La banque de pcb1 ne contient que des patchs de pcb1 : sur pcb3, **tous** les patchs seraient loin, le score serait énorme et la carte serait toujours « anormale ». C'est pourquoi on reconnaît le produit d'abord. |
 | 4.4 (2) | Elle montre **où** la photo diffère des cartes normales apprises. Elle ne dit pas **quel** défaut c'est, ni s'il est grave : un reflet ou une poussière peuvent aussi chauffer la carte. |
 | 6.2 | Une petite tolérance réduit la bande « neutre » autour des pistes : les petits manques deviennent visibles, mais les petites erreurs d'alignement, le flou des bords et la sérigraphie dépassent aussi la bande. |

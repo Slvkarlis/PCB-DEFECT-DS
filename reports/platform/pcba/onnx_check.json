@@ -1,0 +1,5 @@
+{
+ "torch_vs_export_module": 0.0,
+ "torch_vs_onnx": 1.169741153717041e-06,
+ "feature_abs_mean": 0.06374886631965637
+}

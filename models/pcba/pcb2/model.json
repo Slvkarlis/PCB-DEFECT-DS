@@ -1,0 +1,58 @@
+{
+ "category": "pcb2",
+ "method": "PatchCore WRN50 layer2+3, 256 px, coreset 1 %",
+ "input": 256,
+ "feat_hw": [
+  32,
+  32
+ ],
+ "sigma": 4.0,
+ "image_score": "max patch NN distance",
+ "threshold": 0.951366662979126,
+ "threshold_rule": "5 % of half-A normal images above (chosen on half A)",
+ "threshold_recall95": 0.9431106448173523,
+ "normal_score_median_A": 0.8865545988082886,
+ "patch_median_normal_A": [
+  0.7294152081012726,
+  0.7454530000686646,
+  0.7537939548492432
+ ],
+ "patch_median_other_products_min": {
+  "pcb1": 0.9725971817970276,
+  "pcb3": 1.5175987482070923,
+  "pcb4": 1.0050687789916992
+ },
+ "patch_median_anomaly_A": [
+  0.7444378733634949,
+  0.7684162855148315,
+  0.9164946675300598
+ ],
+ "metrics": {
+  "official_test": {
+   "I_AUROC": 0.9528,
+   "P_AUROC": 0.9851560544625281,
+   "PRO": 0.8787688725249958,
+   "n": 200,
+   "n_anom": 100
+  },
+  "half_B": {
+   "I_AUROC": 0.9310204081632653,
+   "P_AUROC": 0.9804246308943448,
+   "PRO": 0.8622791313767694,
+   "n": 99,
+   "n_anom": 49
+  },
+  "B_at_fpr5_on_A_normals": {
+   "threshold": 0.951366662979126,
+   "recall": 0.8571428571428571,
+   "fpr": 0.1
+  },
+  "B_at_recall95_on_A": {
+   "threshold": 0.9431106448173523,
+   "recall": 0.8775510204081632,
+   "fpr": 0.12
+  },
+  "bank_size": 9226,
+  "test_s_per_img_gpu": 0.086
+ }
+}
