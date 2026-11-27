@@ -1,0 +1,371 @@
+{
+ "n_boards": 30,
+ "tol_mm": 0.05,
+ "min_area_mm2": 0.01,
+ "recall": {
+  "extra_grand_difficile": 1.0,
+  "extra_grand_simple": 0.9333,
+  "extra_petit_difficile": 0.2667,
+  "extra_petit_simple": 0.1667,
+  "missing_grand_difficile": 1.0,
+  "missing_grand_simple": 0.9111,
+  "missing_petit_difficile": 0.3667,
+  "missing_petit_simple": 0.3333
+ },
+ "injected": {
+  "extra_grand_difficile": 45,
+  "extra_grand_simple": 45,
+  "extra_petit_difficile": 30,
+  "extra_petit_simple": 30,
+  "missing_grand_difficile": 45,
+  "missing_grand_simple": 45,
+  "missing_petit_difficile": 30,
+  "missing_petit_simple": 30
+ },
+ "false_findings_per_board": {
+  "simple": 0.0,
+  "difficile": 2.733
+ },
+ "defect_sizes_mm": {
+  "grand": "coupure 0,25-0,5 mm ; \u00eelot de cuivre \u00d8 0,5-0,9 mm",
+  "petit": "morsure r = 0,12-0,18 mm ; \u00e9peron 0,15-0,2 mm"
+ },
+ "difficile": "s\u00e9rigraphie blanche (texte, cadres), flou \u03c3 1,6 px, bruit \u03c3 8, photo tourn\u00e9e de 90\u00b0 ou 180\u00b0 une fois sur deux",
+ "ecc_median": 0.994,
+ "ecc_min": 0.989,
+ "aligned_ok": 30,
+ "seconds_median": 1.61,
+ "boards": [
+  {
+   "board": 0,
+   "hard": false,
+   "ecc": 0.99,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 0,
+   "seconds": 1.22
+  },
+  {
+   "board": 1,
+   "hard": true,
+   "ecc": 0.995,
+   "rotation": 270,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 2,
+   "seconds": 2.22
+  },
+  {
+   "board": 2,
+   "hard": false,
+   "ecc": 0.994,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 6,
+   "false_findings": 0,
+   "seconds": 1.36
+  },
+  {
+   "board": 3,
+   "hard": true,
+   "ecc": 0.99,
+   "rotation": 270,
+   "status": "ok",
+   "injected": 10,
+   "found": 8,
+   "false_findings": 4,
+   "seconds": 1.53
+  },
+  {
+   "board": 4,
+   "hard": false,
+   "ecc": 1.0,
+   "rotation": 180,
+   "status": "ok",
+   "injected": 10,
+   "found": 0,
+   "false_findings": 0,
+   "seconds": 1.48
+  },
+  {
+   "board": 5,
+   "hard": true,
+   "ecc": 0.996,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 3,
+   "seconds": 2.52
+  },
+  {
+   "board": 6,
+   "hard": false,
+   "ecc": 0.997,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 6,
+   "false_findings": 0,
+   "seconds": 3.23
+  },
+  {
+   "board": 7,
+   "hard": true,
+   "ecc": 0.991,
+   "rotation": 180,
+   "status": "ok",
+   "injected": 10,
+   "found": 6,
+   "false_findings": 4,
+   "seconds": 2.0
+  },
+  {
+   "board": 8,
+   "hard": false,
+   "ecc": 0.993,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 0,
+   "seconds": 1.22
+  },
+  {
+   "board": 9,
+   "hard": true,
+   "ecc": 0.995,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 5,
+   "seconds": 2.08
+  },
+  {
+   "board": 10,
+   "hard": false,
+   "ecc": 0.993,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 0,
+   "seconds": 1.13
+  },
+  {
+   "board": 11,
+   "hard": true,
+   "ecc": 0.989,
+   "rotation": 180,
+   "status": "ok",
+   "injected": 10,
+   "found": 9,
+   "false_findings": 3,
+   "seconds": 1.18
+  },
+  {
+   "board": 12,
+   "hard": false,
+   "ecc": 0.991,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 0,
+   "seconds": 0.93
+  },
+  {
+   "board": 13,
+   "hard": true,
+   "ecc": 0.996,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 8,
+   "false_findings": 0,
+   "seconds": 1.93
+  },
+  {
+   "board": 14,
+   "hard": false,
+   "ecc": 0.992,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 0,
+   "seconds": 1.14
+  },
+  {
+   "board": 15,
+   "hard": true,
+   "ecc": 0.995,
+   "rotation": 270,
+   "status": "ok",
+   "injected": 10,
+   "found": 6,
+   "false_findings": 4,
+   "seconds": 2.49
+  },
+  {
+   "board": 16,
+   "hard": false,
+   "ecc": 0.995,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 8,
+   "false_findings": 0,
+   "seconds": 1.71
+  },
+  {
+   "board": 17,
+   "hard": true,
+   "ecc": 0.996,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 1,
+   "seconds": 2.52
+  },
+  {
+   "board": 18,
+   "hard": false,
+   "ecc": 0.993,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 0,
+   "seconds": 2.41
+  },
+  {
+   "board": 19,
+   "hard": true,
+   "ecc": 0.993,
+   "rotation": 180,
+   "status": "ok",
+   "injected": 10,
+   "found": 9,
+   "false_findings": 2,
+   "seconds": 1.46
+  },
+  {
+   "board": 20,
+   "hard": false,
+   "ecc": 0.994,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 8,
+   "false_findings": 0,
+   "seconds": 1.46
+  },
+  {
+   "board": 21,
+   "hard": true,
+   "ecc": 0.994,
+   "rotation": 270,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 2,
+   "seconds": 2.35
+  },
+  {
+   "board": 22,
+   "hard": false,
+   "ecc": 0.996,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 0,
+   "seconds": 2.25
+  },
+  {
+   "board": 23,
+   "hard": true,
+   "ecc": 0.993,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 6,
+   "false_findings": 3,
+   "seconds": 1.41
+  },
+  {
+   "board": 24,
+   "hard": false,
+   "ecc": 0.994,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 8,
+   "false_findings": 0,
+   "seconds": 1.08
+  },
+  {
+   "board": 25,
+   "hard": true,
+   "ecc": 0.997,
+   "rotation": 180,
+   "status": "ok",
+   "injected": 10,
+   "found": 8,
+   "false_findings": 2,
+   "seconds": 1.46
+  },
+  {
+   "board": 26,
+   "hard": false,
+   "ecc": 0.992,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 0,
+   "seconds": 1.5
+  },
+  {
+   "board": 27,
+   "hard": true,
+   "ecc": 0.992,
+   "rotation": 180,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 4,
+   "seconds": 1.92
+  },
+  {
+   "board": 28,
+   "hard": false,
+   "ecc": 0.996,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 6,
+   "false_findings": 0,
+   "seconds": 1.76
+  },
+  {
+   "board": 29,
+   "hard": true,
+   "ecc": 0.994,
+   "rotation": 0,
+   "status": "ok",
+   "injected": 10,
+   "found": 7,
+   "false_findings": 2,
+   "seconds": 1.68
+  }
+ ],
+ "note": "planches SYNTH\u00c9TIQUES (optimiste) : aucune donn\u00e9e r\u00e9elle Gerber + photo disponible"
+}

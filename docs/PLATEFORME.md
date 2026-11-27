@@ -110,6 +110,7 @@ Voir l'en-tête de `app/server.py` (liste complète). Documentation interactive 
 * **Ajouts** : gravité, « à confirmer », verdict, position, taille.
 * **Gravité** (`service/severity.py`, règle métier explicite, **pas** une mesure) : *critique* = coupe ou relie un conducteur (piste coupée, court-circuit, trou manquant) ; *majeur* = réduit un conducteur ou un trou (morsure, éperon, cuivre en trop, trou d'épingle, trou décentré) ; *mineur* = cosmétique ou à nettoyer (rayure, corps étrangers). Une détection de confiance < 0,5 est marquée « à confirmer » mais **garde sa gravité** : le verdict ne cache jamais un défaut critique possible.
 * **Verdict** : NON CONFORME (≥ 1 critique ou majeur) · À VÉRIFIER (mineurs seulement) · CONFORME (rien trouvé) — avec l'avertissement « conforme = aucun défaut trouvé, pas carte garantie ».
+* **Mode haut rappel** (D-P21) : option « Sensibilité » (`sensitivity=high`). Toutes les détections du modèle (score ≥ 0,01) sont gardées ; celles sous le seuil standard sont marquées « haut rappel » (pointillés), toujours « à confirmer », et ne peuvent donner au plus que « À VÉRIFIER ». Mesuré : rappel maximal de validation par classe (84 % rayure … 100 % trous). **Non mesuré** : la précision de ces détections supplémentaires (§ 9.9).
 
 ### E — Identification de carte ✅
 * **Méthode** : points ORB de la photo appariés à ceux de chaque carte de référence, puis vérification géométrique RANSAC (même principe que `reference/registration.py`). Même dessin de carte → des centaines de correspondances cohérentes ; autre dessin → une dizaine au plus.
@@ -134,8 +135,24 @@ Voir l'en-tête de `app/server.py` (liste complète). Documentation interactive 
 * **Fournisseur actuel** : `LocalProvider`, à base de règles, sans modèle de langage (résumé, explication d'un défaut, localisation, composants, BOM, carte). Il ne « voit » rien d'autre que les sorties des détecteurs.
 * **Claude (vision)** : `ClaudeProvider` (modèle `claude-opus-5-5`) reçoit le même contexte **plus la photo** (≤ 1568 px) ; un schéma JSON impose les trois parties ; le repli serveur `fallbacks` est activé. **Désactivé par défaut** : il ne s'active qu'avec `PCB_ASSISTANT=claude`, le paquet `anthropic` et des identifiants Anthropic (D-P16). Toute erreur (réseau, quota, refus) renvoie la réponse locale, signalée comme telle. Testé avec un faux client (pas d'appel réel : pas de clé sur ce PC).
 
-### D — Plan (Gerber) vs carte réelle 🧪 ⏳
-Planifié en dernier, explicitement expérimental. Piste : rendu de la couche cuivre avec `gerbonara` ou `pygerber`, recalage avec le code existant (ORB + ECC), différence. Risque connu : la comparaison à une carte de référence **photographiée** déclenchait déjà 69 % d'alarmes sur les cartes normales (rapport partie 2) ; comparer un **dessin** à une photo est plus difficile.
+### D — Plan (Gerber) vs carte réelle 🧪 (expérimental, validé sur cartes synthétiques seulement)
+* **Lecture du Gerber** (`service/gerber.py`, écrit pour le projet, sans bibliothèque externe — D-P22) : RS-274X, ouvertures C/R/O/P, G01/G02/G03 (+ G75), flashs D03, régions G36/G37, polarité LPD/LPC, unités MM/IN. Non pris en charge (signalé) : macros d'ouverture (AM), step-and-repeat.
+* **Cuivre sur la photo** : Otsu **à deux niveaux** (fond / substrat / cuivre) sur 3 canaux et 2 polarités ; le candidat qui s'aligne le mieux est gardé.
+* **Recalage** : ECC + homographie, du grossier au fin, 4 rotations essayées ; initialisation par la boîte englobante du cuivre.
+* **Différence** avec tolérance (0,10 mm par défaut) : *cuivre manquant* (coupure, morsure) et *cuivre en trop* (court-circuit, éperon), zones G1, G2… sur l'image, position en mm sur le plan.
+* **Résultats** (§ 9.10) : sur 30 cartes synthétiques, écarts ≥ 0,25 mm trouvés à 91–100 %, petits écarts (0,12–0,2 mm) à 0–7 % ; 0 fausse alarme sur cartes propres, 2,4 avec sérigraphie. **Aucune donnée réelle** (Gerber + photo de la même carte) n'a pu être testée.
+* Dans la plateforme : fichier Gerber optionnel à l'inspection, carte nue seulement ; un écart donne au plus « À VÉRIFIER ».
+
+### G — Anomalies de cartes assemblées (PCBA) ✅ (4 produits VisA)
+* **Méthode** : PatchCore (WideResNet50 couches 2+3, 256 px, banque mémoire = coreset **1 %**) — D-P20. Réseau en ONNX (`models/pcba/pcba_backbone.onnx`, la réduction de canaux 1536→1024 est remplacée par sa matrice exacte), une banque par produit (`models/pcba/pcbX/bank.npy`). Pas de PyTorch sur le poste.
+* **Reconnaissance du produit** : distance médiane des patchs à chaque banque, comparée à une limite mesurée sur Colab (mi-chemin entre les cartes normales du produit et les photos des autres produits). Produit inconnu → pas de verdict d'anomalie.
+* **Sortie** : score / seuil (seuil choisi sur la moitié A pour ≈ 5 % de fausses alarmes), carte de chaleur, zones A1, A2… ; verdict « À VÉRIFIER » si anomalie (méthode non supervisée : elle dit *où*, pas *quoi*).
+* Comparaison PatchCore 10 % / 1 %, PaDiM et EfficientAD : § 9.8.
+
+### H — Lecture des marquages (OCR) 🧪 (expérimental)
+* **Modèles** : PP-OCRv3 (détection) + CRNN anglais (lecture), model zoo OpenCV (Apache-2.0), exécutés par OpenCV DNN (`service/ocr.py`, D-P23). Décodage CTC fait par nous pour obtenir une confiance.
+* **Pipeline** : boîtes « circuit intégré » du détecteur de composants → recadrage → 4 orientations essayées, celle de plus grande confiance gardée. Boîtier < 40 px : « trop petit », pas de lecture.
+* **Résultats** (§ 9.11) : puces synthétiques seulement (aucun jeu libre de marquages réels) — 78 % des caractères justes (cas simples), 38 % (cas difficiles). Sur les photos RF100 (640 px), les circuits intégrés sont trop petits pour être lus.
 
 ### Plateforme ✅
 Interface (inspection, superposition des boîtes, tableau cliquable, assistant, BOM), historique, tableau de bord (verdicts, taux de non-conformité, défauts par type et par jour, composants, par carte), rapport PDF, export CSV par inspection et de tout l'historique.
@@ -150,7 +167,9 @@ Interface (inspection, superposition des boîtes, tableau cliquable, assistant, 
 | Composants | YOLO11s C02 (1280 px, 19 classes) | RF100 printed-circuit-board | carte HF « cc » ; RF100 diffusé en CC BY 4.0 (à confirmer sur la page Roboflow) | `models/components/` |
 | Identification | ORB + RANSAC (OpenCV) | 1 photo de référence par carte | — | `var/boards/` |
 | Assistant | règles + contexte (VLM à choisir) | — | — | `service/assistant.py` |
-| Anomalies PCBA | PatchCore, YOLO11s-seg (poids absents) | VisA pcb1–4 | CC BY 4.0 | à réentraîner |
+| Anomalies PCBA | PatchCore 1 % (WideResNet50, ONNX + banques numpy) | VisA pcb1–4 | CC BY 4.0 | `models/pcba/` |
+| OCR marquages | PP-OCRv3 + CRNN EN (OpenCV DNN) | modèles pré-entraînés (OpenCV zoo) | Apache-2.0 | `models/ocr/` |
+| Gerber | lecteur RS-274X + ECC (OpenCV) | — | — | `service/gerber.py` |
 
 Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 images de 31 cartes, ≈ 77 000 composants, téléchargement après inscription sur Trust-Hub) ; **FPIC** (successeur, segmentation, inscription) ; **ICText** (marquages de circuits intégrés, 10 000 images, accès sous NDA) ; petits jeux Roboflow Universe (licences variables).
 
@@ -179,6 +198,11 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | D-P17 | La **BOM utilise le seuil de comptage choisi sur la validation** (0,20), le même que le module composants. | Un seuil fixe de 0,5 sous-comptait fortement les petits CMS (trouvé en test de bout en bout). |
 | D-P18 | **C03 (21 classes) non exécuté** ; C02 retenu sur la validation. | Sans Drive monté, une coupure de la session Colab aurait tout perdu ; C02 suffisait pour intégrer le module. La fusion reste justifiée par la planche d'exemples ; l'ablation est à refaire (R1). |
 | D-P19 | Sur Colab, le jeu de composants est **reconstruit depuis Hugging Face** quand le zip n'est pas sur Drive, avec contrôle d'identité. | L'envoi de 126 Mo depuis le PC n'était pas nécessaire ; l'empreinte des étiquettes prouve que c'est le même jeu. |
+| D-P20 | Anomalies PCBA : **PatchCore 1 %** déployé (pas 10 %) ; réseau en ONNX, banques en numpy ; reconnaissance du produit avant tout verdict. | Banque 10× plus petite (≈ 9 000 × 1 024 par produit) : calcul rapide sur un CPU à 2 cœurs, sans PyTorch. Le coreset glouton étant séquentiel, la banque 1 % est exactement le début de la sélection 10 % ; les deux sont mesurés (§ 9.8). Un modèle non supervisé n'a de sens que pour le produit appris. |
+| D-P21 | **Mode haut rappel** = toutes les sorties du modèle (≥ 0,01) au lieu de RT-DETR ou d'une autre échelle. | Les prédictions de validation ne sont pas sur ce PC : impossible de régler et de mesurer un nouveau seuil honnêtement. Ce mode ne promet que ce qui est mesuré (rappel maximal de validation) et l'écrit ; les détections supplémentaires ne peuvent pas rendre une carte « NON CONFORME ». |
+| D-P22 | Gerber : **lecteur RS-274X écrit pour le projet** plutôt que `gerbonara`/`pygerber`. | Pas de dépendance nouvelle (règle : ne pas installer de paquets inconnus) ; le sous-ensemble utile est petit et testé par l'aller-retour écriture → lecture des cartes synthétiques. |
+| D-P23 | OCR : **modèles du zoo OpenCV** exécutés par OpenCV DNN, pas Tesseract / PaddleOCR / EasyOCR. | Rien à installer (OpenCV déjà présent), modèles officiels sous Apache-2.0, ≈ 36 Mo. Remplace D-P13 (« reporté ») ; reste expérimental faute de données réelles. |
+| D-P24 | Évaluations **synthétiques** pour Gerber et OCR, présentées comme telles. | Aucun jeu public adapté (Gerber + photos ; marquages libres). Le synthétique sert à trouver les bogues et à mesurer les limites (taille des défauts, rotation, sérigraphie), pas à promettre une performance réelle. |
 
 ---
 
@@ -196,7 +220,11 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | 4e — Assistant | contexte + fournisseur local + Claude vision optionnel | ✅ |
 | 4f — Composants | données, Colab NB10, intégration, contrôle CPU | ✅ (comptage indicatif) |
 | 5 — Évaluation | parité, test de fumée, latence, identification | ✅ partiel (§ 9) |
-| Suite | anomalies PCBA, haut rappel, PaDiM/EfficientAD, OCR, Gerber | ⏳ |
+| 4g — Anomalies PCBA | Colab NB11, PatchCore / PaDiM / EfficientAD, intégration CPU | ✅ (§ 9.8) |
+| 4h — Haut rappel | option de sensibilité | ✅ (précision non mesurée) |
+| 4i — Gerber | lecteur + recalage + différence | 🧪 synthétique |
+| 4j — OCR | marquages des circuits intégrés | 🧪 synthétique |
+| 6 — Guide | `docs/guide/GUIDE_TP_PCB_Intelligence.pdf` (refaire tout le projet pas à pas) | ✅ |
 
 ---
 
@@ -260,6 +288,36 @@ Données reconstruites sur Colab, **identiques** à l'audit du PC (SHA-256 des f
 * Figure : `reports/platform/components_example_test.jpg` (annotations à gauche, détections à droite).
 * **Correctif trouvé pendant l'intégration** : la BOM ne comptait que les détections ≥ 0,5 alors que le seuil choisi sur la validation est 0,2 (0 résistance comptée sur l'image de test au lieu de 29) ; elle utilise désormais le même comptage que le module composants (D-P17).
 
+### 9.8 Anomalies de cartes assemblées (Colab NB11 ; `reports/platform/pcba/`)
+⟨PCBA_RESULTS⟩
+
+### 9.9 Mode haut rappel (cartes nues)
+* Mesuré en validation (`models/final/pcb_detector_thresholds.json`, colonne `max_recall`) : rappel maximal atteignable par classe de 84 % (rayure) à 100 % (trou manquant, trou décentré), contre ≈ 90 % au seuil standard.
+* Essai de fonctionnement sur **une** photo DeepPCB (groupe 00041, 10 défauts annotés, téléchargée depuis le dépôt public) : standard 10/10 défauts trouvés, 0 fausse alarme ; haut rappel 10/10 et **2 détections supplémentaires, toutes deux fausses**. Une seule image : ce n'est pas une mesure de précision.
+
+### 9.10 Gerber contre photo — cartes synthétiques (`scripts/plat_30_gerber_synthetic.py`, `reports/platform/gerber/`)
+30 cartes (une sur deux « difficile » : sérigraphie blanche, flou σ 1,6, bruit σ 8, photo tournée de 90° ou 180°), 10 défauts injectés par carte (3 coupures, 3 îlots de cuivre, 2 morsures, 2 éperons).
+
+| Défauts | Tolérance 0,10 mm (défaut) | Tolérance 0,05 mm |
+|---|---|---|
+| coupures 0,25–0,5 mm (simples / difficiles) | 91 % / 100 % | 91 % / 100 % |
+| îlots Ø 0,5–0,9 mm (simples / difficiles) | 93 % / 100 % | 93 % / 100 % |
+| morsures r 0,12–0,18 mm (simples / difficiles) | 7 % / 7 % | 33 % / 37 % |
+| éperons 0,15–0,2 mm (simples / difficiles) | 0 % / 0 % | 17 % / 27 % |
+| fausses alarmes par carte (simples / difficiles) | 0 / 2,4 | 0 / 2,7 |
+
+Alignement correct sur les 30 cartes (ECC ≥ 0,99), y compris les photos tournées ; ≈ 1,5 s par carte sur ce PC. Les fausses alarmes viennent de la sérigraphie (blanche, prise pour du cuivre). Deux bogues corrigés pendant l'évaluation : un seuil d'Otsu unique séparait le fond de la carte au lieu du cuivre (alignement raté sur 5 cartes sur 6) ; un affinage raté effaçait un bon alignement grossier.
+
+### 9.11 OCR des marquages — puces synthétiques (`scripts/plat_31_ocr_check.py`, `reports/platform/ocr/`)
+60 puces (références du type LM358, ATMEGA328P + code date + lot), une sur deux « difficile » (encre grise peu contrastée, reflet, flou, boîtier de 40 à 90 px de haut), orientation au hasard.
+
+| | Caractères justes | Lignes exactes | Puces droites | Puces tournées |
+|---|---|---|---|---|
+| simples | 78 % | 77 % | 100 % | 76 % |
+| difficiles | 38 % | 23 % | 58 % | 33 % |
+
+Sans la recherche d'orientation (première version), les puces tournées tombaient à 30 % de caractères justes. Sur la carte de démonstration RF100 (640 px), les 2 circuits intégrés détectés sont trop petits (24 px) ou illisibles : la plateforme l'indique au lieu d'inventer une référence.
+
 ---
 
 ## 10. Limites et problèmes ouverts
@@ -267,13 +325,14 @@ Données reconstruites sur Colab, **identiques** à l'audit du PC (SHA-256 des f
 1. **Nouvelle station = adaptation nécessaire** (2 % des défauts trouvés sans adaptation, 71 % avec 10 images annotées, 84 % avec 53). La plateforme ne change rien à ce point ; le détecteur de composants aura probablement le même problème.
 2. **Petits défauts (< 16 px)** : 50 % trouvés seulement (rapport partie 1).
 3. **Code de préparation des données** : restauré (D-P15) dans sa version du 9 nov. ; les scripts `p1_00`–`p1_04`, `p1_12` peuvent de nouveau tourner, à condition de retélécharger les jeux bruts dans `data/raw/`.
-4. **Partie 2 non disponible** sur cette machine (A2).
+4. **Anomalies PCBA** : 4 produits seulement (VisA pcb1–pcb4) ; une nouvelle carte demande ≈ 100 à 900 photos normales et un passage sur Colab. Le modèle supervisé YOLO-seg de la partie 2 n'est pas réintégré (il apprenait les défauts de VisA, pas une carte quelconque).
 5. **Composants** : précision modeste (mAP50 test 0,45) et **comptage approximatif** (≈ 56 % d'erreur relative par type) ; petits CMS et réseaux de résistances souvent manqués ; un seul jeu de données ; jamais testé sur de vraies photos de station (R2).
 6. **BOM** : ne vérifie que des **nombres par type**, pas les valeurs, les références ni la polarité.
 7. **Assistant local** : réponses à base de règles ; pas de compréhension de l'image au-delà des détecteurs.
 8. **Échelle auto** peu fiable sur certaines photos (A5).
-9. **Sécurité** : serveur prévu pour un poste local (127.0.0.1), sans authentification. À ajouter avant toute exposition réseau.
-10. **Licences** : PKU et certains jeux de soudure n'ont pas de licence explicite ; la licence exacte de RF100 « printed-circuit-board » est à confirmer sur Roboflow avant un usage commercial.
+9. **Gerber et OCR** : validés sur données synthétiques seulement ; la sérigraphie crée de fausses alarmes Gerber ; l'OCR ne lit que lettres et chiffres et rate souvent les marquages peu contrastés.
+10. **Sécurité** : serveur prévu pour un poste local (127.0.0.1), sans authentification. À ajouter avant toute exposition réseau.
+11. **Licences** : PKU et certains jeux de soudure n'ont pas de licence explicite ; la licence exacte de RF100 « printed-circuit-board » est à confirmer sur Roboflow avant un usage commercial.
 
 ---
 
@@ -284,10 +343,10 @@ Données reconstruites sur Colab, **identiques** à l'audit du PC (SHA-256 des f
 | R1 | ~~Exécuter NB10, intégrer l'ONNX, mesurer la latence CPU~~ — **fait** (§ 9.7) ; reste : C03 (effet de la fusion) et un modèle plus grand ou des tuiles pour les petits CMS | Colab |
 | R2 | Tester composants + BOM sur de vraies photos de cartes assemblées (prises au téléphone) | quelques photos + leurs BOM |
 | R3 | ~~Brancher un VLM~~ — Claude vision prêt (D-P16) ; reste : l'activer (clé API, accord pour envoyer les photos) et l'évaluer sur des questions réelles | clé API |
-| R4 | Réentraîner les modèles de la **partie 2** (PatchCore, YOLO-seg) et les brancher comme module « anomalies PCBA » | VisA + Colab |
-| R5 | Mode **haut rappel** (RT-DETR E009 ou tuiles à ×0,75) mesuré sur le même test ; PaDiM / EfficientAD contre PatchCore | jeux P1 / VisA + Colab |
-| R6 | **OCR** sur recadrages de circuits intégrés (essai sur quelques images avant toute intégration) | photos haute résolution |
-| R7 | **Gerber** : rendu + recalage + différence, marqué expérimental | fichiers Gerber + photos de la même carte |
+| R4 | ~~Anomalies PCBA~~ — **fait** (PatchCore 1 %, § 9.8) ; reste : ajouter un produit à partir de photos de la station | photos normales d'une carte |
+| R5 | ~~Haut rappel, PaDiM / EfficientAD~~ — **faits** (§ 9.8, § 9.9) ; reste : mesurer la précision du haut rappel sur les prédictions de validation | tuiles P1 + Colab |
+| R6 | ~~OCR~~ — **expérimental fait** (§ 9.11) ; reste : l'évaluer sur de vraies photos haute résolution de circuits intégrés | photos de puces |
+| R7 | ~~Gerber~~ — **expérimental fait** (§ 9.10) ; reste : le tester sur de vraies cartes nues avec leur Gerber, masquer la sérigraphie | Gerber + photos de la même carte |
 | R8 | ~~Réécrire les modules de préparation de données perdus~~ — fait par restauration (D-P15) | — |
 | R9 | Authentification, multi-postes, PostgreSQL si la plateforme sort du poste local | — |
 

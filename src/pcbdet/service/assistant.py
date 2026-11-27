@@ -74,6 +74,12 @@ def build_context(insp: dict) -> dict:
         "components": comp.get("counts", {}),
         "bom": {k: m["bom"][k] for k in ("overall", "rows")} if m.get("bom", {}).get("rows") else None,
         "board": (m.get("identification") or {}).get("identified"),
+        "markings": [{"component": it["component_id"], "text": it["text"]} for it in m.get("markings", {}).get("items", []) if it.get("readable")],
+        "pcba_anomaly": ({k: m["pcba_anomaly"].get(k) for k in ("product", "score", "threshold", "anomalous")}
+                         | {"zones": [{"id": f"A{z['id']}", "region": region([(z['box'][0] + z['box'][2]) / 2, (z['box'][1] + z['box'][3]) / 2], size),
+                                       "intensity_x_threshold": round(z["peak"] / m["pcba_anomaly"]["threshold"], 2)}
+                                      for z in m["pcba_anomaly"].get("regions", [])]}
+                         if m.get("pcba_anomaly", {}).get("status") == "ok" else None),
         "limits": ["détecteur de défauts : ~85 % des défauts trouvés sur stations connues, beaucoup moins sur une "
                    "caméra inconnue sans adaptation", "aucune mesure électrique n'a été faite"],
     }
@@ -116,6 +122,11 @@ class LocalProvider:
             low = [f for f in defects if f["confidence"] < 0.5]
             if low:
                 obs.append(f"{len(low)} détection(s) de confiance < 0,5 : à confirmer.")
+        an = ctx.get("pcba_anomaly")
+        if an:
+            obs.append(f"Anomalies (produit {an['product']}) : score {an['score']:.2f} pour un seuil de {an['threshold']:.2f} → "
+                       + (f"{len(an['zones'])} zone(s) anormale(s) : " + ", ".join(f"{z['id']} ({z['region']})" for z in an["zones"]) + "."
+                          if an["anomalous"] else "rien d'anormal."))
         if ctx["components"]:
             obs.append("Composants comptés : " + ", ".join(f"{n} × {CATALOG.get(c, (c,))[0]}" for c, n in ctx["components"].items()) + ".")
         interp = [EFFECT[c] [0].upper() + EFFECT[c][1:] + f" ({LABELS_FR[c]})." for c in
@@ -125,6 +136,10 @@ class LocalProvider:
             groups.setdefault(f["class"], []).append(f)
         check = [f"Défaut{'s' if len(fs) > 1 else ''} n°{', '.join(str(f['id']) for f in fs)} ({fs[0]['type']}) : "
                  f"{CHECK.get(c, 'contrôle visuel')}." for c, fs in groups.items()]
+        if an and an["anomalous"]:
+            interp.append("Une zone anormale diffère des cartes normales du même produit (composant manquant, déplacé, abîmé, "
+                          "brûlure, rayure…) : le modèle non supervisé ne dit pas lequel.")
+            check.append("Regarder les zones " + ", ".join(z["id"] for z in an["zones"]) + " sur l'image (cadres rouges) et comparer à une carte bonne.")
         return self._fmt(obs, interp or ["Aucun défaut critique détecté."], check or ["Rien de particulier signalé par les modèles."])
 
     def _one_defect(self, k: int, defects: list[dict]) -> dict:
@@ -144,6 +159,8 @@ class LocalProvider:
         lines = [f"{n} × {CATALOG.get(c, (c,))[0]}" for c, n in ctx["components"].items()]
         roles = [f"{CATALOG[c][0].capitalize()} : {CATALOG[c][2]}" for c in ctx["components"] if c in CATALOG]
         return self._fmt(["Composants détectés : " + ", ".join(lines) + "."], roles,
+                         ([f"Marquages lus (expérimental, à vérifier) : " + ", ".join(f"n°{x['component']} « {x['text']} »" for x in ctx.get("markings") or []) + "."]
+                          if ctx.get("markings") else []) +
                          ["La fonction exacte d'un circuit intégré dépend de sa référence (marquage) : à lire sur le boîtier ou dans la BOM.",
                           "Les valeurs (ohms, farads) ne se voient pas sur l'image."])
 

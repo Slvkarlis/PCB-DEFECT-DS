@@ -63,7 +63,12 @@ class BareDefectAnalyzer:
             return MULTI, "multi-échelle"
         return float(np.clip(float(scale), 0.05, 4.0)), "facteur donné"
 
-    def __call__(self, img: np.ndarray, scale: str | float = "auto", conf: float | None = None) -> dict:
+    def __call__(self, img: np.ndarray, scale: str | float = "auto", conf: float | None = None, sensitivity: str = "standard") -> dict:
+        """sensitivity "standard": per-class thresholds chosen for ~90 % recall on validation (precision 79–97 %).
+        "high" (mode haut rappel): every detection the model outputs (score >= 0.01) is kept; the extra ones
+        (below the standard threshold) are marked "haut_rappel" and can only make the verdict "À VÉRIFIER".
+        Measured on validation: recall goes up to the class "max_recall" (0.84–1.0); the precision of the extra
+        detections was NOT measured (no validation predictions cached) -> expect many more false alarms."""
         if not self.available:
             return {"status": "indisponible", **self.info()}
         from pcbdet.infer.thresholds import apply_thresholds
@@ -75,7 +80,14 @@ class BareDefectAnalyzer:
             det = pred(img, factor)
             n_tiles = pred.last_n_tiles
         t2 = time.perf_counter()
-        keep = det.scores >= conf if conf is not None else apply_thresholds(det.scores, det.classes, self.names, self.thresholds)
+        std = apply_thresholds(det.scores, det.classes, self.names, self.thresholds)
+        if conf is not None:
+            keep = det.scores >= conf
+        elif sensitivity == "high":
+            keep = det.scores >= 0.01
+        else:
+            keep = std
+        extra = (keep & ~std)[keep]
         det = det.filter(keep)
         findings = []
         for k, (b, s, c) in enumerate(zip(det.boxes, det.scores, det.classes)):
@@ -86,11 +98,22 @@ class BareDefectAnalyzer:
                 "box": [round(x1, 1), round(y1, 1), round(x2, 1), round(y2, 1)],
                 "center": [round((x1 + x2) / 2, 1), round((y1 + y2) / 2, 1)],
                 "size_px": [round(x2 - x1, 1), round(y2 - y1, 1)],
-                "severity": severity_of(cls), "to_confirm": bool(s < CONFIRM_BELOW),
+                "severity": severity_of(cls), "to_confirm": bool(s < CONFIRM_BELOW or extra[k]),
+                "haut_rappel": bool(extra[k]),
             })
+        std_f = [f for f in findings if not f["haut_rappel"]]
+        v = verdict(std_f)
+        n_extra = len(findings) - len(std_f)
+        if n_extra:
+            v["reason"] += f" ; mode haut rappel : {n_extra} détection(s) supplémentaire(s) de faible confiance à contrôler"
+            if v["verdict"] == "CONFORME":
+                v["verdict"] = "À VÉRIFIER"
+            v["caveat"] = ("Mode haut rappel : les détections sous le seuil standard sont affichées (marquées « haut rappel ») ; "
+                           "rappel maximal mesuré en validation " + ", ".join(f"{LABELS_FR.get(k, k)} {t['max_recall']:.0%}" for k, t in self.thresholds.items())
+                           + " ; leur précision n'a pas été mesurée : beaucoup sont de fausses alarmes.")
         return {
             "status": "ok", "model": self.meta.get("source_experiment"),
             "scale": factor if isinstance(factor, list) else round(factor, 4), "scale_mode": how,
-            "tiles": n_tiles, "findings": findings, "verdict": verdict(findings),
+            "tiles": n_tiles, "findings": findings, "verdict": v, "sensitivity": sensitivity,
             "timing_s": {"scale": round(t1 - t0, 3), "detect": round(t2 - t1, 3), "total": round(t2 - t0, 3)},
         }

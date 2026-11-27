@@ -9,7 +9,8 @@
 - `src/pcbdet/data/` n'avait jamais été versionné (`.gitignore`) : **restauré en entier** depuis `pcb_code.zip` (Drive, 9 nov.), parité vérifiée (D-P15). `data_p1_tiles.zip` et `data_p2.zip` sont aussi sur Drive (tuiles P1 et jeux P2 prêts pour Colab).
 - **Composants (2026-11-27 soir)** : NB10 exécuté sur Colab ; C02 (YOLO11s 1280 px) intégré dans `models/components/` : mAP50 test 0,447, erreur de comptage ≈ 56 % (comptage indicatif), 2,2 s/photo sur ce PC. Détails : `docs/PLATEFORME.md` § 9.7.
 - Assistant : Claude vision optionnel (`PCB_ASSISTANT=claude` + `pip install anthropic` + clé), désactivé par défaut.
-- Suite possible : C03 (ablation de la fusion), modèles PCBA de la partie 2 (`data_p2.zip` sur Drive), mode haut rappel, essai sur vraies photos de cartes assemblées.
+- **Nuit du 27/11** : anomalies PCBA (Colab NB11 : PatchCore 10 % / 1 %, PaDiM, EfficientAD ; PatchCore 1 % intégré en ONNX dans `models/pcba/`), mode haut rappel, Gerber expérimental (`service/gerber.py`), OCR expérimental (`service/ocr.py`, modèles OpenCV zoo dans `models/ocr/`), C03 (`colab/NB10b_composants_C03.ipynb`), tests (`tests/test_new_modules.py`), guide TP PDF (`docs/guide/`). Résultats : `docs/PLATEFORME.md` § 9.8–9.11.
+- Suite possible : essai sur vraies photos (cartes assemblées, cartes nues + Gerber, puces en gros plan) ; mesurer la précision du haut rappel sur les prédictions de validation ; ajouter un produit PCBA à partir de photos de station.
 
 ## Où en est-on ? (dernière mise à jour : 2026-11-12, midi)
 - **Les 15 étapes du plan sont faites.** Il n'y a plus de travail obligatoire en attente.

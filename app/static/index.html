@@ -123,8 +123,15 @@ tr.click{cursor:pointer} tr.click:hover,tr.sel{background:var(--hover)}
       <option value="custom">Autre facteur…</option>
     </select>
     <input type="number" id="scalev" step="0.05" min="0.05" max="4" value="0.5" style="display:none;margin-top:6px">
+    <label class="f">Sensibilité (cartes nues)</label>
+    <select id="sens">
+      <option value="standard">Standard (≈ 90 % des défauts, peu de fausses alarmes)</option>
+      <option value="high">Haut rappel (tout ce que voit le modèle, à trier)</option>
+    </select>
     <label class="f">BOM (optionnel, CSV)</label>
     <input type="file" id="bom" accept=".csv,.txt,text/csv">
+    <label class="f">Gerber cuivre (carte nue, expérimental)</label>
+    <input type="file" id="gbr" accept=".gbr,.gtl,.gbl,.ger,.art,.pho,.txt">
     <label class="f" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ident" checked> Identifier la carte (bibliothèque)</label>
     <button class="b p" id="go" disabled style="margin-top:12px">Analyser</button>
     <div class="err" id="err"></div>
@@ -202,7 +209,7 @@ function show(p) {
 // ---------------------------------------------------------------- info
 async function loadInfo() {
   INFO = await api("/api/info");
-  const m = INFO.modules, names = {defects:"Défauts (nu)", components:"Composants", identification:"Identification", assistant:"Assistant", pcba_anomaly:"Anomalies PCBA"};
+  const m = INFO.modules, names = {defects:"Défauts (nu)", components:"Composants", identification:"Identification", assistant:"Assistant", pcba_anomaly:"Anomalies PCBA", markings:"OCR", design_compare:"Gerber"};
   $("#status").innerHTML = Object.entries(names).map(([k, n]) =>
     `<span class="pill ${m[k].available ? "on" : "off"}" title="${esc(m[k].reason || "")}">${m[k].available ? "●" : "○"} ${n}</span>`).join("");
 }
@@ -213,9 +220,10 @@ function renderModules() {
     ["Composants", m.components, "YOLO entraîné à part (RF100 printed-circuit-board), ONNX"],
     ["Vérification BOM", m.bom, "comptage par type vs BOM (CSV)"],
     ["Identification de carte", m.identification, "correspondances ORB + vérification géométrique RANSAC"],
-    ["Anomalies PCBA", m.pcba_anomaly, "PatchCore + YOLO-seg (partie 2)"],
+    ["Anomalies PCBA", m.pcba_anomaly, "PatchCore non supervisé (WideResNet50, coreset 1 %), par produit connu (VisA pcb1–pcb4)"],
+    ["Lecture des marquages (OCR)", m.markings, "PP-OCRv3 + CRNN (OpenCV DNN) sur les circuits intégrés détectés, 4 orientations — expérimental"],
     ["Assistant", m.assistant, "réponses fondées sur les résultats des modèles"],
-    ["Comparaison plan / carte (Gerber)", m.design_compare, "expérimental"]];
+    ["Comparaison plan / carte (Gerber)", m.design_compare, "Gerber RS-274X rendu par nos soins, alignement ECC (homographie), différence avec tolérance — expérimental"]];
   $("#modules").innerHTML = `<h2>Modules de la plateforme</h2><table><tr><th>Module</th><th>État</th><th>Méthode</th><th>Détail</th></tr>${
     rows.map(([n, x, how]) => `<tr><td><b>${n}</b></td><td>${x.available ? '<span class="st-OK">disponible</span>' : '<span class="st-non">indisponible</span>'}</td><td>${how}</td><td class="small muted">${esc(x.reason || x.provider || (x.boards != null ? x.boards + " carte(s) en bibliothèque" : "") || x.model || "")}</td></tr>`).join("")}</table>`;
 }
@@ -237,7 +245,9 @@ $("#go").onclick = async () => {
   fd.append("board_type", $("#btype").value);
   fd.append("scale", $("#scale").value === "custom" ? $("#scalev").value : $("#scale").value);
   fd.append("identify", $("#ident").checked);
+  fd.append("sensitivity", $("#sens").value);
   if ($("#bom").files[0]) fd.append("bom", $("#bom").files[0]);
+  if ($("#gbr").files[0]) fd.append("gerber", $("#gbr").files[0]);
   $("#go").disabled = true; $("#err").textContent = "";
   $("#go").innerHTML = '<span class="spin"></span>Analyse en cours…';
   try { await openInspection(await api("/api/analyze", {method:"POST", body:fd})); }
@@ -280,13 +290,14 @@ function renderResult() {
       <label><input type="checkbox" id="showD" checked> défauts</label>
       <label><input type="checkbox" id="showC" checked> composants</label>
       <label><input type="checkbox" id="showL" checked> étiquettes</label>
+      <label><input type="checkbox" id="showA" checked> anomalies</label>
       <span class="small muted">${d.status === "ok" ? `échelle : ${esc(d.scale_mode)} · ${d.tiles} tuiles` : ""}</span></div>
       <div id="stage"><canvas id="cv"></canvas></div></div>`;
 
   h += `<div class="two">`;
   if (d.status === "ok") {
     h += `<div class="card"><h2>Défauts du circuit nu</h2>${d.findings.length ? `<table><tr><th>N°</th><th>Type</th><th>Gravité</th><th>Confiance</th><th>Taille</th></tr>${
-      d.findings.map(f => `<tr class="click" data-id="${f.id}"><td>${f.id}</td><td>${esc(f.label)}</td><td><span class="sev sev-${f.severity}">${f.severity}</span></td><td>${fmt(f.score)}${f.to_confirm ? ' <span class="small muted">à confirmer</span>' : ""}</td><td>${Math.round(f.size_px[0])}×${Math.round(f.size_px[1])}</td></tr>`).join("")}</table>`
+      d.findings.map(f => `<tr class="click" data-id="${f.id}"><td>${f.id}</td><td>${esc(f.label)}</td><td><span class="sev sev-${f.severity}">${f.severity}</span></td><td>${fmt(f.score)}${f.haut_rappel ? ' <span class="small muted">haut rappel</span>' : f.to_confirm ? ' <span class="small muted">à confirmer</span>' : ""}</td><td>${Math.round(f.size_px[0])}×${Math.round(f.size_px[1])}</td></tr>`).join("")}</table>`
       : '<div class="muted">Aucun défaut détecté.</div>'}
       <div class="note">Gravité = règle métier selon le type (critique : coupe ou relie un conducteur ; majeur : réduit un conducteur ou un trou ; mineur : cosmétique / à nettoyer). Confiance = score du modèle.</div></div>`;
   } else if (d.status) {
@@ -297,6 +308,32 @@ function renderResult() {
       Object.entries(c.counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<tr><td>${esc(c.catalog[k]?.label || k)}</td><td>${n}</td><td class="small">${esc(c.catalog[k]?.role || "")}</td></tr>`).join("")}</table></div>`;
   } else if (c.status) {
     h += `<div class="card"><h2>Composants</h2><div class="muted">${esc(c.reason || c.status)}</div></div>`;
+  }
+  const mk = m.markings;
+  if (mk && mk.status === "ok") {
+    h += `<div class="card"><h2>Marquages des circuits intégrés <span class="small muted">(expérimental)</span></h2>
+      <table><tr><th>Composant</th><th>Texte lu</th><th>Confiance</th></tr>${mk.items.map(it => `<tr><td>n°${it.component_id}</td><td>${it.readable ? `<b>${esc(it.text)}</b>` : `<span class="muted">${esc(it.reason || "illisible")}</span>`}</td><td>${it.lines.length ? fmt(Math.min(...it.lines.map(l => l.conf))) : ""}</td></tr>`).join("")}</table>
+      <div class="note">${esc(mk.caveat)}. Alphabet : lettres et chiffres seulement.</div></div>`;
+  } else if (mk) {
+    h += `<div class="card"><h2>Marquages des circuits intégrés</h2><div class="muted">${esc(mk.status)}</div></div>`;
+  }
+  const gd = m.design_compare;
+  if (gd) {
+    h += `<div class="card"><h2>Comparaison au Gerber <span class="small muted">(expérimental)</span></h2>${
+      gd.findings ? `<div>Alignement : ECC <b>${fmt(gd.alignment.ecc, 3)}</b> (${esc(gd.status)}), rotation ${gd.alignment.rotation}°, accord ${fmt(100 * gd.alignment.pixel_agreement, 1)} %</div>
+        ${gd.findings.length ? `<table style="margin-top:8px"><tr><th>N°</th><th>Écart</th><th>Surface</th><th>Position plan (mm)</th></tr>${gd.findings.map(f => `<tr><td>G${f.id}</td><td>${esc(f.label)}</td><td>${fmt(f.area_mm2, 3)} mm²</td><td>${f.design_xy_mm.join(", ")}</td></tr>`).join("")}</table>` : '<div class="muted">Aucun écart au-delà de la tolérance.</div>'}
+        <div class="note">Validé seulement sur des cartes synthétiques : trouve les écarts ≥ 0,25 mm, rate les plus petits ; la sérigraphie peut créer de fausses alarmes.</div>`
+      : `<div class="muted">${esc(gd.reason || gd.error || gd.status)}</div>`}</div>`;
+  }
+  const a = m.pcba_anomaly;
+  if (a) {
+    h += `<div class="card"><h2>Anomalies (carte assemblée)</h2>${
+      a.status === "ok" ? `<div>Produit reconnu : <b>${esc(a.product)}</b> · score <b>${fmt(a.score)}</b> / seuil ${fmt(a.threshold)} →
+        <b class="${a.anomalous ? "st-manquant" : "st-OK"}">${a.anomalous ? "anomalie" : "normale"}</b></div>
+        ${a.regions?.length ? `<table style="margin-top:8px"><tr><th>Zone</th><th>Intensité</th><th>Surface</th></tr>${a.regions.map(z => `<tr><td>A${z.id}</td><td>${fmt(z.peak / a.threshold)} × seuil</td><td>${fmt(z.area_pct, 1)} %</td></tr>`).join("")}</table>` : ""}
+        <div class="note">Méthode non supervisée : la carte est comparée aux cartes normales du même produit. La carte de chaleur montre <i>où</i> la photo diffère, pas <i>quel</i> défaut. ${esc(a.threshold_rule || "")}.</div>`
+      : `<div class="muted">${esc(a.reason || a.status)}</div>`}
+      ${a.match?.candidates?.length ? `<div class="small muted" style="margin-top:6px">Reconnaissance du produit (distance médiane / limite) : ${a.match.candidates.map(x => `${esc(x.product)} ${fmt(x.median_patch_distance)}/${fmt(x.limit)}`).join(" · ")}</div>` : ""}</div>`;
   }
   if (id) {
     const best = id.identified;
@@ -321,7 +358,7 @@ function renderResult() {
   document.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { SEL = +tr.dataset.id; document.querySelectorAll("tr.click").forEach(x => x.classList.toggle("sel", x === tr)); draw(); });
   // dense assembled boards (hundreds of parts): labels would hide the image, so they start unchecked
   if ((c.items || []).length > 60) $("#showL").checked = false;
-  ["showD", "showC", "showL"].forEach(i => $("#" + i).onchange = draw);
+  ["showD", "showC", "showL", "showA"].forEach(i => $("#" + i).onchange = draw);
   document.querySelectorAll(".sugg button").forEach(bt => bt.onclick = () => ask(bt.textContent));
   $("#ask").onclick = () => ask($("#q").value);
   $("#q").onkeydown = e => { if (e.key === "Enter") ask($("#q").value); };
@@ -350,15 +387,33 @@ function draw() {
   g.drawImage(IMG, 0, 0, cv.width, cv.height);
   const lw = Math.max(2, cv.width / 700), fs = Math.max(12, cv.width / 70);
   g.font = `600 ${fs}px system-ui`;
-  const m = CUR.modules;
+  const m = CUR.modules, an = m.pcba_anomaly;
+  if ($("#showA")?.checked && an?.status === "ok" && an.map) {
+    const n = an.map.length, cw = cv.width / n, ch = cv.height / n;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const v = an.map[y][x]; if (v < 0.7) continue;
+      g.fillStyle = `rgba(255,${Math.round(200 * Math.max(0, 1.4 - v))},0,${Math.min(0.55, (v - 0.7) * 1.2)})`;
+      g.fillRect(x * cw, y * ch, cw + 1, ch + 1);
+    }
+    for (const z of (an.regions || [])) {
+      g.strokeStyle = "#E0242B"; g.lineWidth = lw * 1.3;
+      g.strokeRect(z.box[0] * s, z.box[1] * s, (z.box[2] - z.box[0]) * s, (z.box[3] - z.box[1]) * s);
+      g.fillStyle = "#E0242B"; g.fillText("A" + z.id, z.box[0] * s + 3, z.box[1] * s + fs);
+    }
+  }
   if ($("#showC")?.checked) for (const it of (m.components?.items || [])) {
     g.strokeStyle = "#2878C8"; g.lineWidth = lw * .8;
     g.strokeRect(it.box[0] * s, it.box[1] * s, (it.box[2] - it.box[0]) * s, (it.box[3] - it.box[1]) * s);
     if ($("#showL").checked) { g.fillStyle = "#2878C8"; g.fillText(it.label, it.box[0] * s, it.box[1] * s - 3); }
   }
+  if ($("#showD")?.checked) for (const f of (m.design_compare?.findings || [])) {
+    g.strokeStyle = f.kind === "extra" ? "#C800C8" : "#0078FF"; g.lineWidth = lw;
+    g.strokeRect(f.box[0] * s - 4, f.box[1] * s - 4, (f.box[2] - f.box[0]) * s + 8, (f.box[3] - f.box[1]) * s + 8);
+    g.fillStyle = g.strokeStyle; g.fillText("G" + f.id, f.box[0] * s, f.box[1] * s - 6);
+  }
   if ($("#showD")?.checked) for (const f of (m.defects?.findings || [])) {
     const p = 4 * lw, x = f.box[0] * s - p, y = f.box[1] * s - p, w = (f.box[2] - f.box[0]) * s + 2 * p, h = (f.box[3] - f.box[1]) * s + 2 * p;
-    g.strokeStyle = SEV[f.severity]; g.lineWidth = SEL === f.id ? lw * 2.2 : lw;
+    g.strokeStyle = SEV[f.severity]; g.lineWidth = SEL === f.id ? lw * 2.2 : lw; g.setLineDash(f.haut_rappel ? [6, 4] : []);
     if (SEL && SEL !== f.id) g.globalAlpha = .45;
     g.strokeRect(x, y, w, h);
     if ($("#showL").checked) {

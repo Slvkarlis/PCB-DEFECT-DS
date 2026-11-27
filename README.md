@@ -7,8 +7,12 @@ Projet de bout en bout :
 ## Plateforme « PCB Intelligence » (branche `platform`)
 
 Une couche d'application autour de ces modèles : interface web, API, historique, tableau de bord, rapports PDF / CSV,
-identification de carte, vérification de BOM, assistant, détection de composants (à entraîner sur Colab).
+identification de carte, vérification de BOM, assistant, détection de composants (C02), anomalies de cartes assemblées
+(PatchCore, 4 produits VisA), mode haut rappel ; **expérimental** : comparaison au Gerber et lecture des marquages (OCR).
 Le détecteur de défauts E013 est utilisé **sans modification**.
+
+**Guide pas à pas pour tout refaire** (style TP) : `docs/guide/GUIDE_TP_PCB_Intelligence.pdf`
+(source `docs/guide/GUIDE_TP.md`, régénéré par `scripts/make_guide_pdf.py`).
 
 ```bash
 ./.venv/Scripts/python.exe -m pip install -r requirements-platform.txt && ./.venv/Scripts/python.exe -m pip install -e . --no-deps

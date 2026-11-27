@@ -1,0 +1,200 @@
+{
+ "n_chips": 60,
+ "note": "puces SYNTH\u00c9TIQUES : aucun jeu libre de marquages r\u00e9els de circuits int\u00e9gr\u00e9s",
+ "simple": {
+  "char_accuracy": 0.781,
+  "exact_line_rate": 0.77,
+  "rotated_char_accuracy": 0.756,
+  "upright_char_accuracy": 1.0
+ },
+ "difficile": {
+  "char_accuracy": 0.384,
+  "exact_line_rate": 0.234,
+  "rotated_char_accuracy": 0.326,
+  "upright_char_accuracy": 0.577
+ },
+ "difficile_def": "encre grise peu contrast\u00e9e, reflet, flou \u03c3 1,2, bruit \u03c3 7, bo\u00eetier de 25-45 % de la taille (\u2248 40-90 px de haut)",
+ "examples": [
+  {
+   "hard": false,
+   "rotation": 270,
+   "truth": [
+    "W25Q32"
+   ],
+   "read": [
+    "W25032"
+   ],
+   "char_acc": 0.833,
+   "exact_lines": 0,
+   "n_lines": 1,
+   "px_height": 302
+  },
+  {
+   "hard": true,
+   "rotation": 180,
+   "truth": [
+    "ATMEGA328P",
+    "2125",
+    "YSZNW"
+   ],
+   "read": [
+    "2125",
+    "YSZNW"
+   ],
+   "char_acc": 0.7,
+   "exact_lines": 2,
+   "n_lines": 3,
+   "px_height": 130
+  },
+  {
+   "hard": false,
+   "rotation": 180,
+   "truth": [
+    "SN75176",
+    "1705"
+   ],
+   "read": [
+    "SN75176",
+    "1705"
+   ],
+   "char_acc": 1.0,
+   "exact_lines": 2,
+   "n_lines": 2,
+   "px_height": 141
+  },
+  {
+   "hard": true,
+   "rotation": 270,
+   "truth": [
+    "ULN2003"
+   ],
+   "read": [
+    "ULN2003"
+   ],
+   "char_acc": 1.0,
+   "exact_lines": 1,
+   "n_lines": 1,
+   "px_height": 170
+  },
+  {
+   "hard": false,
+   "rotation": 0,
+   "truth": [
+    "SN75176",
+    "1840",
+    "GWSJA"
+   ],
+   "read": [
+    "SN75176",
+    "1840",
+    "GWSJA"
+   ],
+   "char_acc": 1.0,
+   "exact_lines": 3,
+   "n_lines": 3,
+   "px_height": 200
+  },
+  {
+   "hard": true,
+   "rotation": 180,
+   "truth": [
+    "MCP2515",
+    "1239",
+    "37W17"
+   ],
+   "read": [
+    "CEMES"
+   ],
+   "char_acc": 0.048,
+   "exact_lines": 0,
+   "n_lines": 3,
+   "px_height": 87
+  },
+  {
+   "hard": false,
+   "rotation": 0,
+   "truth": [
+    "LM358",
+    "2447",
+    "XZD3L"
+   ],
+   "read": [
+    "LM358",
+    "2447",
+    "XZD3L"
+   ],
+   "char_acc": 1.0,
+   "exact_lines": 3,
+   "n_lines": 3,
+   "px_height": 248
+  },
+  {
+   "hard": true,
+   "rotation": 0,
+   "truth": [
+    "SN75176",
+    "1102",
+    "11XMH"
+   ],
+   "read": [],
+   "char_acc": 0.0,
+   "exact_lines": 0,
+   "n_lines": 3,
+   "px_height": 89
+  },
+  {
+   "hard": false,
+   "rotation": 180,
+   "truth": [
+    "ESP32"
+   ],
+   "read": [
+    "ZEDSA"
+   ],
+   "char_acc": 0.0,
+   "exact_lines": 0,
+   "n_lines": 1,
+   "px_height": 131
+  },
+  {
+   "hard": true,
+   "rotation": 270,
+   "truth": [
+    "SN75176",
+    "2042"
+   ],
+   "read": [],
+   "char_acc": 0.0,
+   "exact_lines": 0,
+   "n_lines": 2,
+   "px_height": 123
+  },
+  {
+   "hard": false,
+   "rotation": 270,
+   "truth": [
+    "AMS1117"
+   ],
+   "read": [
+    "LITTSWV"
+   ],
+   "char_acc": 0.0,
+   "exact_lines": 0,
+   "n_lines": 1,
+   "px_height": 219
+  },
+  {
+   "hard": true,
+   "rotation": 90,
+   "truth": [
+    "PIC16F877",
+    "1823"
+   ],
+   "read": [],
+   "char_acc": 0.0,
+   "exact_lines": 0,
+   "n_lines": 2,
+   "px_height": 113
+  }
+ ]
+}

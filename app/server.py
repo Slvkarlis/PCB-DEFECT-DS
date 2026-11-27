@@ -6,7 +6,7 @@ Run from the project root:
 
 API (JSON):
     GET    /api/info                         modules and their availability
-    POST   /api/analyze                      multipart: image, board_type, scale, bom (file, optional), identify
+    POST   /api/analyze                      multipart: image, board_type, scale, bom (file, optional), identify, sensitivity, gerber (file, optional)
     GET    /api/inspections                  history (summary)
     GET    /api/inspections/{id}             full result
     DELETE /api/inspections/{id}
@@ -84,9 +84,12 @@ def create_app(platform: Platform | None = None) -> FastAPI:
 
     @app.post("/api/analyze")
     async def analyze(image: UploadFile = File(...), board_type: str = Form("auto"), scale: str = Form("auto"),
-                      identify: bool = Form(True), bom: UploadFile | None = File(None)):
+                      identify: bool = Form(True), bom: UploadFile | None = File(None), sensitivity: str = Form("standard"),
+                      gerber: UploadFile | None = File(None)):
         if board_type not in ("auto", "bare", "assembled"):
             raise HTTPException(400, "board_type : auto | bare | assembled")
+        if sensitivity not in ("standard", "high"):
+            raise HTTPException(400, "sensitivity : standard | high")
         if scale not in ("auto", "multi"):
             try:
                 float(scale)
@@ -94,8 +97,9 @@ def create_app(platform: Platform | None = None) -> FastAPI:
                 raise HTTPException(400, "scale : auto | multi | nombre")
         data = await read(image)
         bom_csv = (await read(bom, 2 * 1024 * 1024)).decode("utf-8-sig", errors="replace") if bom and bom.filename else None
+        gtxt = (await read(gerber, 20 * 1024 * 1024)).decode("ascii", errors="replace") if gerber and gerber.filename else None
         try:
-            return await run_in_threadpool(P.analyze, data, image.filename or "", board_type, scale, bom_csv, identify)
+            return await run_in_threadpool(P.analyze, data, image.filename or "", board_type, scale, bom_csv, identify, sensitivity, gtxt)
         except ValueError as e:
             raise HTTPException(400, str(e))
 

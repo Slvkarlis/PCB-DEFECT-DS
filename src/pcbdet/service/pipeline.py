@@ -3,9 +3,9 @@
     photo ──► identification (library of known boards, optional)
           ──► board type: "bare" | "assembled" | "auto"
                 bare      → bare-PCB defect detector (E013, unchanged)
-                assembled → component detector (+ BOM check) ; PCBA anomaly models when installed
+                assembled → component detector (+ BOM check) + PCBA anomaly model of the matching product
                 auto      → component detector decides (>= AUTO_MIN_COMPONENTS confident parts → assembled)
-          ──► overall verdict = worst of (defect verdict, BOM verdict)
+          ──► overall verdict = worst of (defect verdict, PCBA anomaly verdict, BOM verdict)
 
 Routing matters: the defect detector only learned BARE copper boards; on an assembled board its output
 is meaningless (docs/PLATEFORME.md, D-P04).
@@ -22,6 +22,8 @@ from pcbdet.service.assistant import Assistant
 from pcbdet.service.components import ComponentAnalyzer
 from pcbdet.service.defects import BareDefectAnalyzer
 from pcbdet.service.identify import BoardLibrary
+from pcbdet.service.ocr import MarkingReader
+from pcbdet.service.pcba import PcbaAnomalyAnalyzer
 from pcbdet.service.storage import Store
 
 AUTO_MIN_COMPONENTS = 3
@@ -40,6 +42,8 @@ class Platform:
     def __init__(self, store: Store | None = None, library: BoardLibrary | None = None):
         self.defects = BareDefectAnalyzer()
         self.components = ComponentAnalyzer()
+        self.pcba = PcbaAnomalyAnalyzer()
+        self.ocr = MarkingReader()
         self.library = library or BoardLibrary()
         self.store = store or Store()
         self.assistant = Assistant()
@@ -51,15 +55,18 @@ class Platform:
                 "components": self.components.info(),
                 "bom": {"available": True, "needs": "détecteur de composants" if not self.components.available else None},
                 "identification": {"available": True, "boards": len(self.library.boards())},
-                "pcba_anomaly": {"available": False, "reason": "poids PatchCore / YOLO-seg absents de cette machine (à réentraîner sur Colab)"},
+                "pcba_anomaly": self.pcba.info(),
+                "markings": self.ocr.info(),
                 "assistant": self.assistant.info(),
-                "design_compare": {"available": False, "reason": "phase 8 (expérimental) : non implémenté"},
+                "design_compare": {"available": True, "experimental": True,
+                                   "reason": "expérimental : Gerber cuivre vs photo de carte nue, validé seulement sur cartes synthétiques"},
             }
         }
 
     # ------------------------------------------------------------------------------------------
     def analyze(self, data: bytes, filename: str = "", board_type: str = "auto", scale: str = "auto",
-                bom_csv: str | None = None, identify: bool = True) -> dict:
+                bom_csv: str | None = None, identify: bool = True, sensitivity: str = "standard",
+                gerber: str | None = None) -> dict:
         t0 = time.perf_counter()
         img = decode(data)
         iid = self.store.new_id()
@@ -97,11 +104,27 @@ class Platform:
             mods["components"] = self.components(img)  # returns "indisponible"
 
         if routed == "bare":
-            mods["defects"] = self.defects(img, scale=scale)
+            mods["defects"] = self.defects(img, scale=scale, sensitivity=sensitivity)
         else:
             mods["defects"] = {"status": "non applicable",
-                               "reason": "carte assemblée : le détecteur de défauts a appris sur des cartes nues ; "
-                                         "les modèles d'anomalies PCBA ne sont pas installés"}
+                               "reason": "carte assemblée : le détecteur de défauts a appris sur des cartes nues "
+                                         "(les anomalies des cartes assemblées sont traitées par le module PCBA)"}
+            if self.pcba.available:
+                mods["pcba_anomaly"] = self.pcba(img)
+            if self.ocr.available and (mods.get("components") or {}).get("status") == "ok":
+                mods["markings"] = self.ocr(img, mods["components"], max_ics=8)
+
+        if gerber:
+            if routed == "bare":
+                from pcbdet.service.gerber import compare
+                try:
+                    dc = compare(img, gerber)
+                    dc.pop("_debug", None)
+                except ValueError as e:
+                    dc = {"status": "erreur", "error": str(e)}
+            else:
+                dc = {"status": "non applicable", "reason": "la comparaison au Gerber cuivre ne concerne que les cartes nues"}
+            mods["design_compare"] = dc
 
         if bom_csv:
             mods["bom"] = self._bom(bom_csv, mods.get("components"))
@@ -142,6 +165,13 @@ class Platform:
         d = mods.get("defects", {})
         if d.get("status") == "ok":
             parts.append(d["verdict"])
+        g = mods.get("design_compare", {})
+        if g.get("status") == "ok" and g.get("n_findings"):
+            parts.append({"verdict": "À VÉRIFIER", "reason": f"{g['n_findings']} écart(s) avec le Gerber (expérimental)",
+                          "counts": {}, "caveat": "comparaison au plan expérimentale : à confirmer visuellement"})
+        a = mods.get("pcba_anomaly", {})
+        if a.get("status") == "ok" and a.get("verdict"):
+            parts.append(a["verdict"])
         b = mods.get("bom", {})
         if b.get("overall") == "ÉCARTS":
             parts.append({"verdict": "À VÉRIFIER", "reason": "écarts entre la BOM et les composants comptés",

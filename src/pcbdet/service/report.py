@@ -73,7 +73,8 @@ def pdf_report(result: dict, img: np.ndarray | None) -> bytes:
         wmax, hmax = 180 * mm, 120 * mm
         r = min(wmax / vis.shape[1], hmax / vis.shape[0])
         story += [Image(jpg, width=vis.shape[1] * r, height=vis.shape[0] * r),
-                  Paragraph("Cadres : rouge = critique, orange = majeur, jaune = mineur (numéro = n° du défaut) ; bleu = composant.", S)]
+                  Paragraph("Cadres : rouge = critique, orange = majeur, jaune = mineur (numéro = n° du défaut) ; bleu = composant ; "
+                            "zones colorées « A » = anomalies de carte assemblée.", S)]
 
     ident = m.get("identification") or {}
     if ident.get("status") == "ok":
@@ -101,6 +102,43 @@ def pdf_report(result: dict, img: np.ndarray | None) -> bytes:
         rows = [["Type", "Nombre", "Rôle habituel"]] + [[c["catalog"].get(k, {}).get("label", k), n, Paragraph(c["catalog"].get(k, {}).get("role", ""), S)]
                                                         for k, n in sorted(c["counts"].items(), key=lambda kv: -kv[1])]
         story.append(table(rows, [45 * mm, 18 * mm, 117 * mm]))
+
+    mk = m.get("markings", {})
+    if mk.get("status") == "ok":
+        story.append(Paragraph(f"Marquages des circuits intégrés — EXPÉRIMENTAL ({mk['n_read']} lu(s) sur {len(mk['items'])})", H2))
+        rows = [["Composant", "Texte lu", "Confiance"]] + [
+            [f"n°{it['component_id']}", it.get("text") or it.get("reason", "illisible"),
+             f"{min(l['conf'] for l in it['lines']):.2f}" if it["lines"] else ""] for it in mk["items"]]
+        story.append(table(rows, [25 * mm, 120 * mm, 25 * mm]))
+        story.append(Paragraph(mk.get("caveat", ""), S))
+
+    g = m.get("design_compare", {})
+    if g.get("status") in ("ok", "alignement douteux"):
+        story.append(Paragraph(f"Comparaison au Gerber cuivre — EXPÉRIMENTAL ({g['n_findings']} écart(s))", H2))
+        al = g["alignment"]
+        story.append(Paragraph(f"Alignement : corrélation ECC {al['ecc']:.3f} ({g['status']}), rotation {al['rotation']}°, "
+                               f"canal {al['copper_channel']}, accord pixel {al['pixel_agreement']:.1%} · tolérance {g['tolerance_mm']} mm", S))
+        if g["findings"]:
+            rows = [["N°", "Écart", "Surface (mm²)", "Position sur le plan (mm)"]] + [
+                [f"G{f['id']}", f["label"], f"{f['area_mm2']:.3f}", f"{f['design_xy_mm'][0]:.2f}, {f['design_xy_mm'][1]:.2f}"] for f in g["findings"]]
+            story.append(table(rows, [14 * mm, 80 * mm, 28 * mm, 58 * mm]))
+        story.append(Paragraph("Méthode validée uniquement sur des cartes synthétiques : à confirmer visuellement.", S))
+    elif g:
+        story += [Paragraph("Comparaison au Gerber", H2), Paragraph(g.get("reason", g.get("error", g.get("status", ""))), S)]
+
+    a = m.get("pcba_anomaly", {})
+    if a.get("status") == "ok":
+        story.append(Paragraph("Anomalies de la carte assemblée (PatchCore, non supervisé)", H2))
+        story.append(Paragraph(f"Produit reconnu : <b>{a['product']}</b> · score {a['score']:.2f} / seuil {a['threshold']:.2f} → "
+                               f"<b>{'anomalie' if a['anomalous'] else 'normale'}</b>. {a.get('threshold_rule', '')}.", P))
+        if a.get("regions"):
+            rows = [["Zone", "Intensité (× seuil)", "Surface (% image)", "Boîte (px)"]] + [
+                [f"A{z['id']}", f"{z['peak'] / a['threshold']:.2f}", f"{z['area_pct']:.1f}", ", ".join(f"{v:.0f}" for v in z["box"])] for z in a["regions"]]
+            story.append(table(rows, [18 * mm, 35 * mm, 35 * mm, 92 * mm]))
+        story.append(Paragraph("La carte de chaleur indique où la photo diffère des cartes normales du même produit ; "
+                               "la nature du défaut doit être confirmée visuellement.", S))
+    elif a:
+        story += [Paragraph("Anomalies de la carte assemblée", H2), Paragraph(a.get("reason", a.get("status", "")), S)]
 
     bom = m.get("bom", {})
     if bom.get("rows"):

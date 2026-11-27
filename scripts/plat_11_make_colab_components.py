@@ -235,7 +235,46 @@ files.download(DRIVE + '/retours/components_result.zip')  # also saved by the br
 ]
 
 
+def c03_only(cells: list[dict]) -> list[dict]:
+    """NB10b: the same notebook reduced to the C03 ablation (original 21 classes), for a separate Colab session.
+    C01/C02 are already trained (results in reports/platform/components_training/); C03 is evaluated with exactly the
+    same code (its 21 classes are remapped to the 19 merged ones for counting) and exported only if it is better on
+    VALIDATION than C02 (val counting error of C02: read from component_detector.json)."""
+    out = []
+    for c in cells:
+        src = "".join(c["source"])
+        if c["cell_type"] == "code" and src.strip() in ("train('C01_y11s_640_merged')", "train('C02_y11s_1280_merged')"):
+            continue
+        if c["cell_type"] == "markdown" and src.startswith("### Facultatif"):
+            c = dict(c, source=["### C03 : effet de la fusion des classes (≈ 1 h)"])
+        src = src.replace("""    'C01_y11s_640_merged':   dict(data=DST + '/data.yaml', imgsz=640,  batch=16),
+    'C02_y11s_1280_merged':  dict(data=DST + '/data.yaml', imgsz=1280, batch=8),
+""", "")
+        src = src.replace("best = min(RESULTS, key=lambda k: RESULTS[k]['val_counting']['total_rel_error'])",
+                          f"C02_VAL = {C02_VAL!r}  # validation counting error of the installed C02\n"
+                          "best = 'C03_y11s_1280_orig21'\n"
+                          "print('C03 val', RESULTS[best]['val_counting']['total_rel_error'], 'vs C02 val', C02_VAL)")
+        src = src.replace("components_result", "components_C03_result")
+        out.append(dict(c, source=src.splitlines(True)) if c["cell_type"] == "code" else c)
+    return out
+
+
+C02_VAL = None
+
+
 def main() -> None:
+    import sys
+    global C02_VAL
+    if "--c03" in sys.argv:
+        meta = json.loads((ROOT / "models/components/component_detector.json").read_text(encoding="utf-8"))
+        C02_VAL = meta["metrics"]["val_counting"]["total_rel_error"]
+        nb = {"cells": c03_only(CELLS), "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4", "provenance": []},
+                                                    "kernelspec": {"display_name": "Python 3", "name": "python3"}},
+              "nbformat": 4, "nbformat_minor": 0}
+        p = ROOT / "colab/NB10b_composants_C03.ipynb"
+        p.write_text(json.dumps(nb, indent=1, ensure_ascii=False), encoding="utf-8")
+        print("->", p)
+        return
     nb = {"cells": CELLS, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4", "provenance": []},
                                        "kernelspec": {"display_name": "Python 3", "name": "python3"}},
           "nbformat": 4, "nbformat_minor": 0}
