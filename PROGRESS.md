@@ -6,7 +6,7 @@
 ## Plateforme PCB Intelligence (2026-11-27, branche `platform`)
 - Suivi complet dans **`docs/PLATEFORME.md`** (document vivant : audit, décisions D-P01…, résultats, feuille de route).
 - Machine actuelle : Ryzen 3 3200U, 2 cœurs, 10 Go, **sans GPU**, Python 3.14 (`.venv` recréé). Entraînements : **Colab**.
-- `src/pcbdet/data/` n'avait jamais été versionné (`.gitignore`) : `tiling.py` et `scale.py` reconstruits, parité vérifiée ; les autres modules de données sont perdus.
+- `src/pcbdet/data/` n'avait jamais été versionné (`.gitignore`) : **restauré en entier** depuis `pcb_code.zip` (Drive, 9 nov.), parité vérifiée (D-P15). `data_p1_tiles.zip` et `data_p2.zip` sont aussi sur Drive (tuiles P1 et jeux P2 prêts pour Colab).
 - Prochaine action : exécuter `colab/NB10_composants.ipynb` (déposer `data/processed/data_components.zip` dans Mon Drive / pcb-detection/), puis copier `component_detector.onnx` + `.json` dans `models/components/`.
 
 ## Où en est-on ? (dernière mise à jour : 2026-11-12, midi)

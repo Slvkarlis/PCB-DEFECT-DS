@@ -36,7 +36,7 @@ Principe directeur : **ambitieux mais démontrable**. Chaque module est une couc
 ### 2.2 Problèmes trouvés à l'audit
 | # | Problème | Gravité | Traitement |
 |---|---|---|---|
-| A1 | **Le sous-paquet `src/pcbdet/data/` n'a jamais été versionné** : la règle `data/` du `.gitignore` l'excluait aussi. Un clone neuf ne pouvait même pas lancer `scripts/demo.py` (import de `pcbdet.data.tiling`). | bloquant | Règle corrigée en `/data/` ; `tiling.py` et `scale.py` **reconstruits** (D-P02) ; parité vérifiée (§ 9.1). Les modules de préparation des données (taxonomy, records, sources, cleaning, splits, audit, leakage, export_yolo) restent **perdus** : les scripts `p1_00`–`p1_04`, `p1_12` ne peuvent pas être relancés tant qu'ils ne sont pas réécrits. |
+| A1 | **Le sous-paquet `src/pcbdet/data/` n'a jamais été versionné** : la règle `data/` du `.gitignore` l'excluait aussi. Un clone neuf ne pouvait même pas lancer `scripts/demo.py` (import de `pcbdet.data.tiling`). | bloquant | Règle corrigée en `/data/`. D'abord `tiling.py` et `scale.py` reconstruits ; puis **le paquet original complet (15 fichiers) a été retrouvé** dans `pcb_code.zip` (archive Colab du 9 nov.) et restauré (D-P15). Parité vérifiée (§ 9.1). |
 | A2 | Seul le modèle final P1 est sur cette machine : **aucun poids de la partie 2** (PatchCore, YOLO-seg), aucun jeu de données. | fort | Le module « anomalies PCBA » est affiché « indisponible » ; réentraînement prévu sur Colab (feuille de route). |
 | A3 | Machine actuelle : **Ryzen 3 3200U, 2 cœurs, 10 Go de RAM, sans GPU NVIDIA**, Python 3.14 seulement. Le projet a été entraîné sur un Ryzen 7 2700 + RTX 4060 Ti. | fort | Tout l'entraînement passe par Colab ; la plateforme tourne en CPU pur, sans PyTorch (D-P11). Inférence ≈ 4× plus lente qu'annoncé dans le rapport (§ 9.3). |
 | A4 | `OnnxBackend` importait PyTorch même quand le modèle n'en a pas besoin. | moyen | Import paresseux + NMS en numpy, résultats identiques (D-P11). |
@@ -161,7 +161,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | ID | Décision | Justification |
 |---|---|---|
 | D-P01 | La plateforme est une **couche autour** des modèles existants ; E013 n'est ni réentraîné ni modifié. | Garder valides les résultats publiés ; risque nul sur le cœur. |
-| D-P02 | `pcbdet.data.tiling` et `.scale` **reconstruits** ; `.gitignore` corrigé (`/data/`). | Le code n'avait jamais été versionné (A1). Reconstruit depuis les appelants, les tests et la copie autonome de la webapp ; parité exacte vérifiée (§ 9.1). |
+| D-P02 | `pcbdet.data.tiling` et `.scale` **reconstruits** ; `.gitignore` corrigé (`/data/`). *Remplacée par D-P15.* | Le code n'avait jamais été versionné (A1). Reconstruit depuis les appelants, les tests et la copie autonome de la webapp ; parité exacte vérifiée (§ 9.1). |
 | D-P03 | **Modèles séparés** pour défauts (carte nue) et composants (carte assemblée). | Domaines d'images différents ; un réseau unique ferait concourir les classes et dégraderait le détecteur de défauts. |
 | D-P04 | **Routage** par type de carte avant toute détection. | E013 n'a appris que des cartes nues : sur une carte assemblée, sa sortie n'a pas de sens. |
 | D-P05 | **FastAPI** + page **HTML/JS sans build** + **SQLite**. | FastAPI : validation, envoi de fichiers, documentation `/docs`, calcul dans un pool de threads. Pas de Node ni de build sur un PC faible. SQLite : un fichier, aucun serveur ; suffisant pour une station. |
@@ -174,6 +174,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | D-P12 | Environnement Python **3.14** sur cette machine (3.12 à l'origine). | Seul Python présent ; parité vérifiée, tests verts. |
 | D-P13 | **OCR reporté.** | ICText (le jeu de référence) est sous NDA ; aucun jeu libre trouvé ; les marquages gravés au laser sont illisibles à la résolution d'une photo de carte entière. À reprendre sur des recadrages haute résolution des circuits intégrés, une fois le détecteur de composants entraîné, après un essai sur quelques images. |
 | D-P14 | Gerber : **expérimental, en dernier.** | Pas de paires Gerber + photo publiques connues ; résultat incertain (voir § 5 D). |
+| D-P15 | **Restauration de `src/pcbdet/data/` d'origine** depuis `pcb_code.zip` (Drive, 9 nov.) ; seuls ces fichiers sont repris, le reste du code garde la version git (plus récente : correctif de fusion du 11 nov., E013 du 12 nov.). | Code original plutôt qu'une reconstruction. Contrôles : les 94 imports `pcbdet.data` de tous les scripts (y compris ceux écrits après le 9 nov.) se résolvent ; 19 tests verts ; parité inchangée. Le `tiling.py` d'origine garde en plus les fragments coupés « encore grands » (≥ 24 px, ≥ 15 % visibles) : cela ne touche que la création des tuiles d'entraînement, pas l'inférence. Limite : si un fichier de données a été modifié après le 9 nov., cette modification n'est pas récupérable. |
 
 ---
 
@@ -184,7 +185,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | 1 — Audit | § 2 | ✅ |
 | 2 — Priorisation | § 3 | ✅ |
 | 3 — Architecture | § 4 | ✅ |
-| 4a — Socle | reconstruction `pcbdet.data`, environnement CPU, API, interface, stockage, PDF, CSV, tableau de bord | ✅ |
+| 4a — Socle | restauration `pcbdet.data` (D-P15), environnement CPU, API, interface, stockage, PDF, CSV, tableau de bord | ✅ |
 | 4b — Défauts | service E013 + gravité + verdict | ✅ |
 | 4c — Identification | bibliothèque + ORB/RANSAC | ✅ |
 | 4d — BOM | analyse CSV + comparaison | ✅ (attend le modèle de composants) |
@@ -198,7 +199,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 ## 9. Résultats mesurés
 
 ### 9.1 Parité du pipeline reconstruit (2026-11-27)
-Pipeline `pcbdet` reconstruit **contre** la copie autonome de la webapp qui a servi aux résultats publiés : 8 photos PKU × 2 échelles (×0,5 et auto) = 16 cas. **Mêmes nombres de détections, mêmes scores (écart 0,0000), boîtes à ≤ 0,3 px** (arrondi du facteur d'échelle).
+Pipeline `pcbdet` (d'abord reconstruit, puis avec le `pcbdet.data` original restauré — même résultat) **contre** la copie autonome de la webapp qui a servi aux résultats publiés : 8 photos PKU × 2 échelles (×0,5 et auto) = 16 cas. **Mêmes nombres de détections, mêmes scores (écart 0,0000), boîtes à ≤ 0,3 px** (arrondi du facteur d'échelle).
 
 ### 9.2 Test de fumée du service (`scripts/plat_01_eval_folder.py`, `reports/platform/eval_pku_exemples_x05.json`)
 10 photos PKU annotées, échelle ×0,5. **Ce n'est pas un benchmark** : 9 des 10 cartes ont servi à l'entraînement.
@@ -247,7 +248,7 @@ Limite : sur PKU, les photos d'une même carte sont la **même prise de vue** av
 
 1. **Nouvelle station = adaptation nécessaire** (2 % des défauts trouvés sans adaptation, 71 % avec 10 images annotées, 84 % avec 53). La plateforme ne change rien à ce point ; le détecteur de composants aura probablement le même problème.
 2. **Petits défauts (< 16 px)** : 50 % trouvés seulement (rapport partie 1).
-3. **Code de préparation des données perdu** (A1) : les scripts `p1_00`–`p1_04`, `p1_12` ne tournent plus tant qu'il n'est pas réécrit.
+3. **Code de préparation des données** : restauré (D-P15) dans sa version du 9 nov. ; les scripts `p1_00`–`p1_04`, `p1_12` peuvent de nouveau tourner, à condition de retélécharger les jeux bruts dans `data/raw/`.
 4. **Partie 2 non disponible** sur cette machine (A2).
 5. **Composants** : annotations RF100 incomplètes, composants minuscules à 640 px, un seul jeu de données (cartes très variées mais peu nombreuses).
 6. **BOM** : ne vérifie que des **nombres par type**, pas les valeurs, les références ni la polarité.
@@ -269,7 +270,7 @@ Limite : sur PKU, les photos d'une même carte sont la **même prise de vue** av
 | R5 | Mode **haut rappel** (RT-DETR E009 ou tuiles à ×0,75) mesuré sur le même test ; PaDiM / EfficientAD contre PatchCore | jeux P1 / VisA + Colab |
 | R6 | **OCR** sur recadrages de circuits intégrés (essai sur quelques images avant toute intégration) | photos haute résolution |
 | R7 | **Gerber** : rendu + recalage + différence, marqué expérimental | fichiers Gerber + photos de la même carte |
-| R8 | Réécrire les modules de préparation de données perdus (A1) | — |
+| R8 | ~~Réécrire les modules de préparation de données perdus~~ — fait par restauration (D-P15) | — |
 | R9 | Authentification, multi-postes, PostgreSQL si la plateforme sort du poste local | — |
 
 ---

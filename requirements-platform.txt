@@ -8,6 +8,9 @@ fastapi==0.165.0
 uvicorn[standard]==0.54.0
 python-multipart==0.0.34
 reportlab==5.1.2
+# original data-preparation code (src/pcbdet/data: leakage, splits, scale)
+ImageHash==4.3.2
+scipy==1.18.1
 # component dataset preparation (scripts/plat_10_components_data.py)
 pyarrow==26.0.1
 # tests
