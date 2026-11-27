@@ -7,7 +7,7 @@ Lancer la plateforme : `./.venv/Scripts/python.exe -I app/server.py` puis http:/
 
 | # | Fichier(s) | Réglages dans l'interface | Résultat attendu | Ce que ça teste |
 |---|---|---|---|---|
-| 1 | `01_carte_nue_deeppcb.jpg` (vérité : `01_carte_nue_deeppcb_verite.txt`) | Type **Carte nue**, Échelle **×1**, Sensibilité **Standard** | **NON CONFORME**, 10 défauts : 1 court-circuit, 1 coupure, 1 morsure, 2 éperons, 2 cuivre en trop, 3 trous d'épingle — **exactement** les 10 défauts annotés | détecteur de défauts E013, gravité, verdict |
+| 1 | `01_carte_nue_deeppcb.jpg` (vérité : `01_carte_nue_deeppcb_verite.txt`) | Type **Carte nue**, Échelle **×1**, Sensibilité **Standard** | **NON CONFORME**, 10 défauts : 1 court-circuit, 1 coupure, 1 morsure, 2 éperons, 2 cuivre en trop, 3 trous d'épingle — **exactement** les 10 défauts annotés | détecteur de défauts E013, gravité, verdict. ⚠ DeepPCB a servi à l'entraînement (≈ 66 % des groupes) : impossible de vérifier sur ce PC si le groupe 00041 était en train ou en test → **démonstration, pas une mesure** |
 | 1b | même photo | Sensibilité **Haut rappel** | 12 détections : les 10 mêmes + **2 en pointillés** (« haut rappel ») qui sont de **fausses** alarmes | mode haut rappel |
 | 2 | `02_carte_nue_gerber_photo.jpg` + Gerber `02_carte_nue_gerber.gbr` | Carte nue, champ **Gerber** | NON CONFORME ; alignement ECC 0,99 ; **6 écarts** au plan (3 cuivre manquant, 3 cuivre en trop) = les 6 défauts injectés | comparaison Gerber (expérimental, carte synthétique) |
 | 3 | `03_pcba_pcb3_broches_tordues.jpg` | Type **Carte assemblée** | **À VÉRIFIER** ; produit **pcb3** reconnu ; score 1,67 > seuil 1,04 ; **zone A1 sur les broches tordues** ; carte de chaleur (case « anomalies ») | anomalies PatchCore |
