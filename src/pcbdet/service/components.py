@@ -121,7 +121,8 @@ class ComponentAnalyzer:
         t0 = time.perf_counter()
         if self.resize == "stretch":  # RF100 images were stretched to a square: do the same
             h, w = img.shape[:2]
-            x = cv2.resize(img, (self.imgsz, self.imgsz), interpolation=cv2.INTER_AREA)
+            shrink = max(h, w) > self.imgsz  # same interpolation choice as Ultralytics (linear when enlarging)
+            x = cv2.resize(img, (self.imgsz, self.imgsz), interpolation=cv2.INTER_AREA if shrink else cv2.INTER_LINEAR)
             rx, ry, left, top = self.imgsz / w, self.imgsz / h, 0, 0
         else:
             x, r, (left, top) = letterbox(img, self.imgsz)

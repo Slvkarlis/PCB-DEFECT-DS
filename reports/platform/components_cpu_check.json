@@ -1,0 +1,109 @@
+{
+ "model": "C02_y11s_1280_merged",
+ "imgsz": 1280,
+ "conf_from_validation": 0.2,
+ "test_images": 76,
+ "cpu": "this PC (Ryzen 3 3200U, 2 cores), onnxruntime CPU",
+ "seconds_per_image_mean": 2.221,
+ "seconds_per_image_p90": 2.381,
+ "total_rel_count_error": 0.5667,
+ "per_class": {
+  "button": {
+   "annotated": 58,
+   "detected": 38,
+   "rel_abs_error": 0.3448
+  },
+  "capacitor": {
+   "annotated": 7163,
+   "detected": 8905,
+   "rel_abs_error": 0.5031
+  },
+  "clock": {
+   "annotated": 6,
+   "detected": 36,
+   "rel_abs_error": 5.0
+  },
+  "connector": {
+   "annotated": 644,
+   "detected": 629,
+   "rel_abs_error": 0.5481
+  },
+  "diode": {
+   "annotated": 22,
+   "detected": 10,
+   "rel_abs_error": 0.7273
+  },
+  "electrolytic_capacitor": {
+   "annotated": 162,
+   "detected": 151,
+   "rel_abs_error": 0.142
+  },
+  "em": {
+   "annotated": 38,
+   "detected": 20,
+   "rel_abs_error": 0.4737
+  },
+  "ferrite_bead": {
+   "annotated": 2,
+   "detected": 12,
+   "rel_abs_error": 7.0
+  },
+  "ic": {
+   "annotated": 1017,
+   "detected": 1471,
+   "rel_abs_error": 0.5192
+  },
+  "inductor": {
+   "annotated": 42,
+   "detected": 23,
+   "rel_abs_error": 0.881
+  },
+  "jumper": {
+   "annotated": 46,
+   "detected": 54,
+   "rel_abs_error": 0.5652
+  },
+  "led": {
+   "annotated": 112,
+   "detected": 65,
+   "rel_abs_error": 0.5804
+  },
+  "pads": {
+   "annotated": 88,
+   "detected": 154,
+   "rel_abs_error": 1.25
+  },
+  "pins": {
+   "annotated": 126,
+   "detected": 43,
+   "rel_abs_error": 0.7063
+  },
+  "resistor": {
+   "annotated": 7149,
+   "detected": 6355,
+   "rel_abs_error": 0.5413
+  },
+  "resistor_network": {
+   "annotated": 593,
+   "detected": 72,
+   "rel_abs_error": 0.9865
+  },
+  "switch": {
+   "annotated": 44,
+   "detected": 38,
+   "rel_abs_error": 0.1364
+  },
+  "test_point": {
+   "annotated": 48,
+   "detected": 66,
+   "rel_abs_error": 1.125
+  },
+  "transistor": {
+   "annotated": 748,
+   "detected": 998,
+   "rel_abs_error": 1.0882
+  }
+ },
+ "colab_test_counting": 0.5600839407996465,
+ "note": "RF100 labels are incomplete: part of the 'extra' detections are real unlabelled parts (error is pessimistic)"
+}

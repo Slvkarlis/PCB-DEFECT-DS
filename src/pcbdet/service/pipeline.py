@@ -123,13 +123,17 @@ class Platform:
             return {"status": "non vérifiable", "overall": "NON VÉRIFIABLE", "expected": parsed["expected"],
                     "reason": "aucun comptage de composants (carte nue ou détecteur absent)", "rows": [],
                     "unrecognised_lines": parsed["unrecognised"]}
-        conf = AUTO_MIN_SCORE
-        counts: dict[str, int] = {}
-        for it in comp["items"]:
-            if it["score"] >= conf:
-                counts[it["class"]] = counts.get(it["class"], 0) + 1
+        # the BOM uses the detector's own counting threshold (chosen on VALIDATION to minimise the counting
+        # error, component_detector.json "conf"); a stricter 0.5 cut under-counted small parts badly
+        conf = self.components.conf
+        counts = dict(comp["counts"])
         res = bom_mod.verify(parsed, counts, supported=set(self.components.names))
         res.update(status="ok", expected=parsed["expected"], count_threshold=conf)
+        err = self.components.meta.get("metrics", {}).get("test_counting", {}).get("total_rel_error")
+        if err is not None:  # the measured reliability of the counts, shown next to every BOM result
+            res["caveat"] = (res.get("caveat", "") + f" Fiabilité mesurée du comptage : erreur relative ≈ {err:.0%} "
+                             "par type sur le jeu de test RF100 (annotations incomplètes, donc pessimiste) — "
+                             "comptage indicatif, à confirmer visuellement.").strip()
         return res
 
     @staticmethod

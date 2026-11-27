@@ -1,7 +1,7 @@
 # PCB Intelligence — document vivant de la plateforme
 
 > Ce document suit l'évolution du projet : vision, état réel, architecture, décisions, résultats mesurés, limites et feuille de route.
-> **Il est mis à jour à chaque décision ou avancée importante.** Dernière mise à jour : **2026-11-27** (branche `platform`).
+> **Il est mis à jour à chaque décision ou avancée importante.** Dernière mise à jour : **2026-11-27, soir** (branche `platform`).
 >
 > Légende des statuts : ✅ implémenté et testé · 🧪 expérimental · 🟡 code prêt, modèle à entraîner · ⏳ planifié.
 > Aucun chiffre de ce document n'est estimé ou inventé : chaque résultat renvoie au script et au fichier qui l'ont produit.
@@ -56,7 +56,7 @@ Notes de 1 (faible) à 5 (fort). « Compatibilité » = réutilisation de l'exis
 |---|---|---|---|---|---|---|
 | Plateforme (API, interface, historique, PDF, CSV, tableau de bord) | 2 | aucune nécessaire | 5 | 1–2 j | 5 | **P1** ✅ |
 | E. Identification de carte | 2 | 1 photo de référence par modèle | 4 | 1 j | 5 (recalage ORB existant) | **P1** ✅ |
-| A. Détection de composants | 3 | RF100 (672 images, CC BY 4.0, annotations incomplètes) ; FICS-PCB (inscription) | 5 | 1 j + Colab | 4 (nouveau modèle séparé) | **P2** 🟡 |
+| A. Détection de composants | 3 | RF100 (672 images, CC BY 4.0, annotations incomplètes) ; FICS-PCB (inscription) | 5 | 1 j + Colab | 4 (nouveau modèle séparé) | **P2** ✅ (modeste, § 9.7) |
 | B. Vérification BOM | 2 (logique) | dépend de A | 5 | 1 j | 5 | **P2** ✅ logique, dépend de A |
 | C. Assistant | 3 | contexte des modèles | 4 | 1–2 j | 4 | **P3** ✅ local, VLM ⏳ (choix du fournisseur) |
 | F. Défauts avancés : gravité | 1 | — | 4 | 0,5 j | 5 | **P1** ✅ |
@@ -116,23 +116,23 @@ Voir l'en-tête de `app/server.py` (liste complète). Documentation interactive 
 * **Règle** : identifiée si ≥ 40 correspondances et ≥ 1,5× la deuxième carte ; sinon « inconnue » avec les candidats.
 * **Bibliothèque** : onglet « Cartes » (photo de référence, nom, révision, type, BOM optionnelle). Une carte reconnue apporte sa BOM à l'inspection.
 
-### A — Détection de composants 🟡
+### A — Détection de composants ✅ (expérimental : comptage indicatif)
 * **Données** : RF100 « printed-circuit-board » (Roboflow 100, miroir Hugging Face `Francesco/printed-circuit-board`, sommes SHA-256 vérifiées). Audit : § 9.5.
 * **Modèle** : YOLO11s séparé du détecteur de défauts (D-P03), entraîné sur Colab (`colab/NB10_composants.ipynb`), exporté en ONNX.
-* **Plan d'expériences** : C01 (640 px) / C02 (1280 px) / C03 (1280 px, 21 classes d'origine). Choix **sur la validation** par l'erreur de comptage (ce qui sert à la BOM) ; test lu une fois.
+* **Plan d'expériences** : C01 (640 px) / C02 (1280 px) / C03 (1280 px, 21 classes d'origine, **non exécuté**, D-P18). Choix **sur la validation** par l'erreur de comptage (ce qui sert à la BOM) ; test lu une fois. **Retenu : C02** (§ 9.7).
 * **Information sur chaque composant** : rôle habituel de chaque type (`components.CATALOG`) — connaissance générale, pas une sortie de modèle.
-* **État** : code d'inférence, routage, affichage et notebook prêts ; **le modèle n'est pas encore entraîné** (le module s'affiche « indisponible »).
+* **État** : modèle C02 intégré (`models/components/`), ONNX sur CPU, 2,2 s par photo sur ce PC. Le comptage reste **approximatif** (erreur relative ≈ 56 % par type sur le test) : la BOM l'affiche à côté de chaque résultat.
 
 ### B — Vérification BOM ✅ (logique) / dépend de A
 * **Entrée** : CSV (virgule, point-virgule ou tabulation) ; colonnes reconnues en français et en anglais (Designator/Référence, Quantity/Qté, Type, Comment/Valeur…). Plages « R5-R7 » développées. Type déduit du texte, sinon du préfixe du repère (R → résistance, C → condensateur, U → circuit intégré…).
 * **Sortie** : par type, attendu / détecté / écart / statut (OK, manquant, en trop, non vérifiable) et un verdict CONFORME / ÉCARTS / NON VÉRIFIABLE.
 * **Honnêteté** : un écart n'est pas une preuve (composant caché, mal éclairé ou non appris) ; les **valeurs**, les **références exactes** et la **polarité** sont listées comme « non vérifiables sur image ».
 
-### C — Assistant ✅ (local) / VLM ⏳
+### C — Assistant ✅ (local) / Claude vision ✅ optionnel, désactivé par défaut
 * **Architecture** : `build_context()` résume l'inspection (défauts avec gravité, confiance et zone ; composants ; BOM ; carte identifiée ; limites) → un **fournisseur** répond.
 * **Réponse en trois parties**, toujours : *observé par les modèles* / *interprétation* (connaissance générale) / *à vérifier* (contrôle électrique ou visuel proposé).
 * **Fournisseur actuel** : `LocalProvider`, à base de règles, sans modèle de langage (résumé, explication d'un défaut, localisation, composants, BOM, carte). Il ne « voit » rien d'autre que les sorties des détecteurs.
-* **VLM** : l'interface est prête ; le choix (API Claude ou modèle local) est **en attente de décision**. Ce PC ne peut pas faire tourner un VLM utile.
+* **Claude (vision)** : `ClaudeProvider` (modèle `claude-opus-5-5`) reçoit le même contexte **plus la photo** (≤ 1568 px) ; un schéma JSON impose les trois parties ; le repli serveur `fallbacks` est activé. **Désactivé par défaut** : il ne s'active qu'avec `PCB_ASSISTANT=claude`, le paquet `anthropic` et des identifiants Anthropic (D-P16). Toute erreur (réseau, quota, refus) renvoie la réponse locale, signalée comme telle. Testé avec un faux client (pas d'appel réel : pas de clé sur ce PC).
 
 ### D — Plan (Gerber) vs carte réelle 🧪 ⏳
 Planifié en dernier, explicitement expérimental. Piste : rendu de la couche cuivre avec `gerbonara` ou `pygerber`, recalage avec le code existant (ORB + ECC), différence. Risque connu : la comparaison à une carte de référence **photographiée** déclenchait déjà 69 % d'alarmes sur les cartes normales (rapport partie 2) ; comparer un **dessin** à une photo est plus difficile.
@@ -147,7 +147,7 @@ Interface (inspection, superposition des boîtes, tableau cliquable, assistant, 
 | Usage | Modèle / algorithme | Données | Licence | Où |
 |---|---|---|---|---|
 | Défauts carte nue | YOLO26s E013, tuiles 640 px, ONNX | DsPCBSD+, PKU, DeepPCB (test PCB-Defect) | CC BY 4.0 / sans licence explicite / MIT | `models/final/` |
-| Composants | YOLO11s (à entraîner) | RF100 printed-circuit-board | carte HF « cc » ; RF100 diffusé en CC BY 4.0 (à confirmer sur la page Roboflow) | `models/components/` |
+| Composants | YOLO11s C02 (1280 px, 19 classes) | RF100 printed-circuit-board | carte HF « cc » ; RF100 diffusé en CC BY 4.0 (à confirmer sur la page Roboflow) | `models/components/` |
 | Identification | ORB + RANSAC (OpenCV) | 1 photo de référence par carte | — | `var/boards/` |
 | Assistant | règles + contexte (VLM à choisir) | — | — | `service/assistant.py` |
 | Anomalies PCBA | PatchCore, YOLO11s-seg (poids absents) | VisA pcb1–4 | CC BY 4.0 | à réentraîner |
@@ -175,6 +175,10 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | D-P13 | **OCR reporté.** | ICText (le jeu de référence) est sous NDA ; aucun jeu libre trouvé ; les marquages gravés au laser sont illisibles à la résolution d'une photo de carte entière. À reprendre sur des recadrages haute résolution des circuits intégrés, une fois le détecteur de composants entraîné, après un essai sur quelques images. |
 | D-P14 | Gerber : **expérimental, en dernier.** | Pas de paires Gerber + photo publiques connues ; résultat incertain (voir § 5 D). |
 | D-P15 | **Restauration de `src/pcbdet/data/` d'origine** depuis `pcb_code.zip` (Drive, 9 nov.) ; seuls ces fichiers sont repris, le reste du code garde la version git (plus récente : correctif de fusion du 11 nov., E013 du 12 nov.). | Code original plutôt qu'une reconstruction. Contrôles : les 94 imports `pcbdet.data` de tous les scripts (y compris ceux écrits après le 9 nov.) se résolvent ; 19 tests verts ; parité inchangée. Le `tiling.py` d'origine garde en plus les fragments coupés « encore grands » (≥ 24 px, ≥ 15 % visibles) : cela ne touche que la création des tuiles d'entraînement, pas l'inférence. Limite : si un fichier de données a été modifié après le 9 nov., cette modification n'est pas récupérable. |
+| D-P16 | Assistant : **Claude vision optionnel, désactivé par défaut** (`PCB_ASSISTANT=claude`), repli automatique sur la réponse locale. | La photo d'une carte peut être confidentielle : rien ne quitte le PC sans un choix explicite. Le modèle reçoit le contexte des détecteurs (source de vérité) et doit garder les trois parties (schéma JSON). |
+| D-P17 | La **BOM utilise le seuil de comptage choisi sur la validation** (0,20), le même que le module composants. | Un seuil fixe de 0,5 sous-comptait fortement les petits CMS (trouvé en test de bout en bout). |
+| D-P18 | **C03 (21 classes) non exécuté** ; C02 retenu sur la validation. | Sans Drive monté, une coupure de la session Colab aurait tout perdu ; C02 suffisait pour intégrer le module. La fusion reste justifiée par la planche d'exemples ; l'ablation est à refaire (R1). |
+| D-P19 | Sur Colab, le jeu de composants est **reconstruit depuis Hugging Face** quand le zip n'est pas sur Drive, avec contrôle d'identité. | L'envoi de 126 Mo depuis le PC n'était pas nécessaire ; l'empreinte des étiquettes prouve que c'est le même jeu. |
 
 ---
 
@@ -189,8 +193,8 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | 4b — Défauts | service E013 + gravité + verdict | ✅ |
 | 4c — Identification | bibliothèque + ORB/RANSAC | ✅ |
 | 4d — BOM | analyse CSV + comparaison | ✅ (attend le modèle de composants) |
-| 4e — Assistant | contexte + fournisseur local | ✅ ; VLM ⏳ décision |
-| 4f — Composants | données + audit + notebook Colab NB10 | 🟡 entraînement à lancer |
+| 4e — Assistant | contexte + fournisseur local + Claude vision optionnel | ✅ |
+| 4f — Composants | données, Colab NB10, intégration, contrôle CPU | ✅ (comptage indicatif) |
 | 5 — Évaluation | parité, test de fumée, latence, identification | ✅ partiel (§ 9) |
 | Suite | anomalies PCBA, haut rappel, PaDiM/EfficientAD, OCR, Gerber | ⏳ |
 
@@ -237,10 +241,24 @@ Limite : sur PKU, les photos d'une même carte sont la **même prise de vue** av
 * **Annotations incomplètes** (planche `reports/platform/components_rf100_labels_example.jpg`) : précision et erreur de comptage mesurées seront pessimistes.
 
 ### 9.6 Tests automatiques
-`pytest` : **19 tests verts** (11 d'origine, dont le tuilage reconstruit ; 8 nouveaux : BOM, verdict, identification sur cartes synthétiques, API de bout en bout avec PDF, CSV, assistant, bibliothèque et suppression).
+`pytest` : **20 tests verts** (11 d'origine ; 9 nouveaux : BOM, verdict, identification sur cartes synthétiques, API de bout en bout avec PDF, CSV, assistant, bibliothèque et suppression, fournisseur Claude avec faux client et repli local).
 
-### 9.7 Détecteur de composants
-**Pas encore entraîné.** Les métriques (mAP50, rappel, erreur de comptage par classe sur validation et test, latence CPU) seront ajoutées ici après l'exécution de NB10.
+### 9.7 Détecteur de composants (Colab NB10, 2026-11-27 ; `reports/platform/components_training/`, `reports/platform/components_cpu_check.json`)
+Données reconstruites sur Colab, **identiques** à l'audit du PC (SHA-256 des fichiers source et empreinte des étiquettes vérifiées). Classes « Resistor/Capacitor Jumper » fusionnées (19 classes). GPU T4.
+
+| Expérience | Entraînement | mAP50 val | mAP50 test | mAP50-95 test | Rappel test | Seuil de comptage (val) | Erreur de comptage val | Erreur de comptage test |
+|---|---|---|---|---|---|---|---|---|
+| C01 YOLO11s 640 px | 79 époques (meilleure 49), 17 min | 0,411 | 0,370 | 0,223 | 0,399 | 0,10 | 62,8 % | 58,2 % |
+| **C02 YOLO11s 1280 px** (retenu) | 68 époques (meilleure 38), 1 h | **0,438** | **0,447** | **0,289** | 0,495 | 0,20 | **53,2 %** | **56,0 %** |
+| C03 (21 classes) | non exécuté (D-P18) | — | — | — | — | — | — | — |
+
+*Erreur de comptage* = Σ |compté − annoté| / Σ annoté, par image et par type. Les annotations RF100 étant incomplètes, une partie des « en trop » sont de vrais composants : les deux mesures sont pessimistes, mais **elles disent clairement que le comptage n'est pas fiable composant par composant.**
+
+* **1280 px aide** (+7,7 points de mAP50 au test, erreur de comptage −2 points) : cohérent avec la taille médiane de 8 px.
+* **Bien reconnus** (test, erreur relative) : condensateurs électrolytiques 14 %, interrupteurs 14 %, boutons 34 %. **Mal reconnus** : réseaux de résistances (72 détectés pour 593 annotés), transistors, quartz et ferrites (très peu d'exemples).
+* **Contrôle sur ce PC** (ONNX + pré/post-traitement de la plateforme, CPU) : erreur de comptage **56,7 %** contre 56,0 % sur Colab → l'intégration est fidèle. **Latence : 2,2 s par photo** (p90 2,4 s) sur le Ryzen 3 3200U.
+* Figure : `reports/platform/components_example_test.jpg` (annotations à gauche, détections à droite).
+* **Correctif trouvé pendant l'intégration** : la BOM ne comptait que les détections ≥ 0,5 alors que le seuil choisi sur la validation est 0,2 (0 résistance comptée sur l'image de test au lieu de 29) ; elle utilise désormais le même comptage que le module composants (D-P17).
 
 ---
 
@@ -250,7 +268,7 @@ Limite : sur PKU, les photos d'une même carte sont la **même prise de vue** av
 2. **Petits défauts (< 16 px)** : 50 % trouvés seulement (rapport partie 1).
 3. **Code de préparation des données** : restauré (D-P15) dans sa version du 9 nov. ; les scripts `p1_00`–`p1_04`, `p1_12` peuvent de nouveau tourner, à condition de retélécharger les jeux bruts dans `data/raw/`.
 4. **Partie 2 non disponible** sur cette machine (A2).
-5. **Composants** : annotations RF100 incomplètes, composants minuscules à 640 px, un seul jeu de données (cartes très variées mais peu nombreuses).
+5. **Composants** : précision modeste (mAP50 test 0,45) et **comptage approximatif** (≈ 56 % d'erreur relative par type) ; petits CMS et réseaux de résistances souvent manqués ; un seul jeu de données ; jamais testé sur de vraies photos de station (R2).
 6. **BOM** : ne vérifie que des **nombres par type**, pas les valeurs, les références ni la polarité.
 7. **Assistant local** : réponses à base de règles ; pas de compréhension de l'image au-delà des détecteurs.
 8. **Échelle auto** peu fiable sur certaines photos (A5).
@@ -263,9 +281,9 @@ Limite : sur PKU, les photos d'une même carte sont la **même prise de vue** av
 
 | Étape | Contenu | Besoin |
 |---|---|---|
-| R1 | Exécuter **NB10** (composants), intégrer l'ONNX, mesurer la latence CPU, mettre à jour § 9.7 | Colab (≈ 1 h 30–2 h 30) |
+| R1 | ~~Exécuter NB10, intégrer l'ONNX, mesurer la latence CPU~~ — **fait** (§ 9.7) ; reste : C03 (effet de la fusion) et un modèle plus grand ou des tuiles pour les petits CMS | Colab |
 | R2 | Tester composants + BOM sur de vraies photos de cartes assemblées (prises au téléphone) | quelques photos + leurs BOM |
-| R3 | Choisir le **fournisseur VLM** ; brancher l'image + le contexte ; garder les trois parties | décision (API Claude : clé + envoi des images hors du PC) |
+| R3 | ~~Brancher un VLM~~ — Claude vision prêt (D-P16) ; reste : l'activer (clé API, accord pour envoyer les photos) et l'évaluer sur des questions réelles | clé API |
 | R4 | Réentraîner les modèles de la **partie 2** (PatchCore, YOLO-seg) et les brancher comme module « anomalies PCBA » | VisA + Colab |
 | R5 | Mode **haut rappel** (RT-DETR E009 ou tuiles à ×0,75) mesuré sur le même test ; PaDiM / EfficientAD contre PatchCore | jeux P1 / VisA + Colab |
 | R6 | **OCR** sur recadrages de circuits intégrés (essai sur quelques images avant toute intégration) | photos haute résolution |

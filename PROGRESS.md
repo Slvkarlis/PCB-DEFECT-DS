@@ -7,7 +7,9 @@
 - Suivi complet dans **`docs/PLATEFORME.md`** (document vivant : audit, décisions D-P01…, résultats, feuille de route).
 - Machine actuelle : Ryzen 3 3200U, 2 cœurs, 10 Go, **sans GPU**, Python 3.14 (`.venv` recréé). Entraînements : **Colab**.
 - `src/pcbdet/data/` n'avait jamais été versionné (`.gitignore`) : **restauré en entier** depuis `pcb_code.zip` (Drive, 9 nov.), parité vérifiée (D-P15). `data_p1_tiles.zip` et `data_p2.zip` sont aussi sur Drive (tuiles P1 et jeux P2 prêts pour Colab).
-- Prochaine action : exécuter `colab/NB10_composants.ipynb` (déposer `data/processed/data_components.zip` dans Mon Drive / pcb-detection/), puis copier `component_detector.onnx` + `.json` dans `models/components/`.
+- **Composants (2026-11-27 soir)** : NB10 exécuté sur Colab ; C02 (YOLO11s 1280 px) intégré dans `models/components/` : mAP50 test 0,447, erreur de comptage ≈ 56 % (comptage indicatif), 2,2 s/photo sur ce PC. Détails : `docs/PLATEFORME.md` § 9.7.
+- Assistant : Claude vision optionnel (`PCB_ASSISTANT=claude` + `pip install anthropic` + clé), désactivé par défaut.
+- Suite possible : C03 (ablation de la fusion), modèles PCBA de la partie 2 (`data_p2.zip` sur Drive), mode haut rappel, essai sur vraies photos de cartes assemblées.
 
 ## Où en est-on ? (dernière mise à jour : 2026-11-12, midi)
 - **Les 15 étapes du plan sont faites.** Il n'y a plus de travail obligatoire en attente.

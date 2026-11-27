@@ -319,6 +319,8 @@ function renderResult() {
 
   $("#res").innerHTML = h;
   document.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { SEL = +tr.dataset.id; document.querySelectorAll("tr.click").forEach(x => x.classList.toggle("sel", x === tr)); draw(); });
+  // dense assembled boards (hundreds of parts): labels would hide the image, so they start unchecked
+  if ((c.items || []).length > 60) $("#showL").checked = false;
   ["showD", "showC", "showL"].forEach(i => $("#" + i).onchange = draw);
   document.querySelectorAll(".sugg button").forEach(bt => bt.onclick = () => ask(bt.textContent));
   $("#ask").onclick = () => ask($("#q").value);
