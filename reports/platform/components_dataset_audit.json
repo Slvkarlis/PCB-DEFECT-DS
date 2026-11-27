@@ -1,0 +1,132 @@
+{
+ "sha256": {
+  "train": "e0520548b8ad4ae0d8e29020cabc48e18127d4cc226d85c61d1933b067e7fb05",
+  "validation": "4e4ca213c8e15b7c75a8c1dc3f8ebbeb4a81e3f91bff28d34a38fbff3fb1575e",
+  "test": "d1a9a7d57d70616ea0ae626c03b73f59f4c2613499535c7f9d54e7bc90c2c7fb"
+ },
+ "images": {
+  "train": 548,
+  "validation": 44,
+  "test": 80
+ },
+ "image_sizes": [
+  [
+   "640x640",
+   672
+  ]
+ ],
+ "objects_per_class": {
+  "train": {
+   "Resistor Jumper": 31169,
+   "Capacitor Jumper": 26901,
+   "Capacitor": 13415,
+   "Resistor": 10961,
+   "IC": 5992,
+   "Resistor Network": 3591,
+   "Connector": 3470,
+   "Transistor": 3229,
+   "Test Point": 1195,
+   "Pins": 970,
+   "Pads": 912,
+   "Electrolytic Capacitor": 672,
+   "Led": 606,
+   "Jumper": 268,
+   "Diode": 224,
+   "Button": 193,
+   "Inductor": 175,
+   "Switch": 135,
+   "Clock": 124,
+   "EM": 120,
+   "Ferrite Bead": 92
+  },
+  "validation": {
+   "Resistor Jumper": 2033,
+   "Capacitor": 1916,
+   "Capacitor Jumper": 1893,
+   "Resistor": 1606,
+   "IC": 574,
+   "Resistor Network": 439,
+   "Connector": 374,
+   "Transistor": 296,
+   "Pads": 164,
+   "Led": 58,
+   "Pins": 42,
+   "Test Point": 42,
+   "Diode": 34,
+   "Button": 24,
+   "Inductor": 18,
+   "Electrolytic Capacitor": 18,
+   "Ferrite Bead": 14,
+   "Clock": 12,
+   "Jumper": 10,
+   "Switch": 10,
+   "EM": 4
+  },
+  "test": {
+   "Resistor Jumper": 3852,
+   "Capacitor": 3615,
+   "Capacitor Jumper": 3582,
+   "Resistor": 3310,
+   "IC": 1031,
+   "Transistor": 748,
+   "Connector": 714,
+   "Resistor Network": 596,
+   "Pins": 200,
+   "Electrolytic Capacitor": 166,
+   "Led": 120,
+   "Pads": 100,
+   "Button": 60,
+   "Test Point": 52,
+   "Jumper": 46,
+   "Switch": 44,
+   "Inductor": 42,
+   "EM": 38,
+   "Diode": 26,
+   "Clock": 10,
+   "Ferrite Bead": 2
+  }
+ },
+ "objects_per_image_median": 171.0,
+ "box_side_px_quantiles": {
+  "0.05": 3.605551275463989,
+  "0.25": 5.656854249492381,
+  "0.5": 8.12403840463596,
+  "0.75": 13.275918047351754,
+  "0.95": 42.924352062669506
+ },
+ "near_duplicates_of_train": {
+  "validation": 2,
+  "test": 4
+ },
+ "train_identical_dhash_groups": 2,
+ "classes_final": [
+  "Button",
+  "Capacitor",
+  "Capacitor Jumper",
+  "Clock",
+  "Connector",
+  "Diode",
+  "EM",
+  "Electrolytic Capacitor",
+  "Ferrite Bead",
+  "IC",
+  "Inductor",
+  "Jumper",
+  "Led",
+  "Pads",
+  "Pins",
+  "Resistor",
+  "Resistor Jumper",
+  "Resistor Network",
+  "Switch",
+  "Test Point",
+  "Transistor"
+ ],
+ "dropped": [
+  "Unknown Unlabeled",
+  "printed-circuit-board"
+ ],
+ "merged": {
+  "iC": "IC"
+ }
+}

@@ -3,6 +3,12 @@
 > Ce fichier permet de reprendre le travail exactement où il s'est arrêté (nouvelle session, contexte perdu).
 > Les décisions et résultats détaillés sont dans `JOURNAL.md`. Mise à jour à chaque étape.
 
+## Plateforme PCB Intelligence (2026-11-27, branche `platform`)
+- Suivi complet dans **`docs/PLATEFORME.md`** (document vivant : audit, décisions D-P01…, résultats, feuille de route).
+- Machine actuelle : Ryzen 3 3200U, 2 cœurs, 10 Go, **sans GPU**, Python 3.14 (`.venv` recréé). Entraînements : **Colab**.
+- `src/pcbdet/data/` n'avait jamais été versionné (`.gitignore`) : `tiling.py` et `scale.py` reconstruits, parité vérifiée ; les autres modules de données sont perdus.
+- Prochaine action : exécuter `colab/NB10_composants.ipynb` (déposer `data/processed/data_components.zip` dans Mon Drive / pcb-detection/), puis copier `component_detector.onnx` + `.json` dans `models/components/`.
+
 ## Où en est-on ? (dernière mise à jour : 2026-11-12, midi)
 - **Les 15 étapes du plan sont faites.** Il n'y a plus de travail obligatoire en attente.
 - **Modèle final P1 : E013** (YOLO26s + tous les négatifs, nouvelle fusion), exporté en ONNX dans `models/final/`. Démo relancée sur l'ONNX : `reports/demo/`.

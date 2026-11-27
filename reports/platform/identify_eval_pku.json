@@ -1,0 +1,505 @@
+{
+ "summary": {
+  "library_boards": [
+   "01",
+   "04",
+   "07",
+   "08"
+  ],
+  "unknown_boards": [
+   "11",
+   "12"
+  ],
+  "known_queries": 24,
+  "known_correct": 24,
+  "unknown_queries": 24,
+  "unknown_correctly_rejected": 24,
+  "wrong_board_given": 0,
+  "seconds_per_query": 0.97,
+  "min_inliers_correct": 678,
+  "max_best_inliers_unknown": 11,
+  "warning": "PKU: photos of one board share the same shot (defects pasted), see docstring"
+ },
+ "rows": [
+  {
+   "query": "01_open_circuit_12.jpg",
+   "variant": "original",
+   "truth": "01",
+   "got": "01",
+   "ok": true,
+   "best": 3728,
+   "second": 5,
+   "seconds": 1.61
+  },
+  {
+   "query": "01_open_circuit_12.jpg",
+   "variant": "rot8_x0.7",
+   "truth": "01",
+   "got": "01",
+   "ok": true,
+   "best": 1421,
+   "second": 7,
+   "seconds": 0.87
+  },
+  {
+   "query": "01_open_circuit_12.jpg",
+   "variant": "rot180",
+   "truth": "01",
+   "got": "01",
+   "ok": true,
+   "best": 2923,
+   "second": 6,
+   "seconds": 0.89
+  },
+  {
+   "query": "01_open_circuit_12.jpg",
+   "variant": "x0.35",
+   "truth": "01",
+   "got": "01",
+   "ok": true,
+   "best": 3237,
+   "second": 4,
+   "seconds": 0.88
+  },
+  {
+   "query": "01_open_circuit_12.jpg",
+   "variant": "crop70",
+   "truth": "01",
+   "got": "01",
+   "ok": true,
+   "best": 678,
+   "second": 4,
+   "seconds": 0.89
+  },
+  {
+   "query": "01_open_circuit_12.jpg",
+   "variant": "dark_blur",
+   "truth": "01",
+   "got": "01",
+   "ok": true,
+   "best": 3147,
+   "second": 5,
+   "seconds": 0.87
+  },
+  {
+   "query": "08_open_circuit_01.jpg",
+   "variant": "original",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 3864,
+   "second": 6,
+   "seconds": 0.94
+  },
+  {
+   "query": "08_open_circuit_01.jpg",
+   "variant": "rot8_x0.7",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 1325,
+   "second": 6,
+   "seconds": 0.97
+  },
+  {
+   "query": "08_open_circuit_01.jpg",
+   "variant": "rot180",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 2592,
+   "second": 5,
+   "seconds": 0.97
+  },
+  {
+   "query": "08_open_circuit_01.jpg",
+   "variant": "x0.35",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 2770,
+   "second": 5,
+   "seconds": 0.95
+  },
+  {
+   "query": "08_open_circuit_01.jpg",
+   "variant": "crop70",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 1244,
+   "second": 5,
+   "seconds": 1.06
+  },
+  {
+   "query": "08_open_circuit_01.jpg",
+   "variant": "dark_blur",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 3447,
+   "second": 6,
+   "seconds": 0.95
+  },
+  {
+   "query": "08_short_01.jpg",
+   "variant": "original",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 3867,
+   "second": 5,
+   "seconds": 0.95
+  },
+  {
+   "query": "08_short_01.jpg",
+   "variant": "rot8_x0.7",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 1351,
+   "second": 7,
+   "seconds": 0.97
+  },
+  {
+   "query": "08_short_01.jpg",
+   "variant": "rot180",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 2429,
+   "second": 6,
+   "seconds": 0.96
+  },
+  {
+   "query": "08_short_01.jpg",
+   "variant": "x0.35",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 2767,
+   "second": 4,
+   "seconds": 0.95
+  },
+  {
+   "query": "08_short_01.jpg",
+   "variant": "crop70",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 1201,
+   "second": 4,
+   "seconds": 0.92
+  },
+  {
+   "query": "08_short_01.jpg",
+   "variant": "dark_blur",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 3452,
+   "second": 5,
+   "seconds": 0.98
+  },
+  {
+   "query": "08_spur_01.jpg",
+   "variant": "original",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 3861,
+   "second": 5,
+   "seconds": 0.98
+  },
+  {
+   "query": "08_spur_01.jpg",
+   "variant": "rot8_x0.7",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 1324,
+   "second": 5,
+   "seconds": 0.97
+  },
+  {
+   "query": "08_spur_01.jpg",
+   "variant": "rot180",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 2540,
+   "second": 5,
+   "seconds": 1.04
+  },
+  {
+   "query": "08_spur_01.jpg",
+   "variant": "x0.35",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 2766,
+   "second": 3,
+   "seconds": 0.97
+  },
+  {
+   "query": "08_spur_01.jpg",
+   "variant": "crop70",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 1243,
+   "second": 5,
+   "seconds": 0.95
+  },
+  {
+   "query": "08_spur_01.jpg",
+   "variant": "dark_blur",
+   "truth": "08",
+   "got": "08",
+   "ok": true,
+   "best": 3446,
+   "second": 5,
+   "seconds": 0.95
+  },
+  {
+   "query": "11_spurious_copper_01.jpg",
+   "variant": "original",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 6,
+   "second": 4,
+   "seconds": 0.96
+  },
+  {
+   "query": "11_spurious_copper_01.jpg",
+   "variant": "rot8_x0.7",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 5,
+   "second": 5,
+   "seconds": 0.97
+  },
+  {
+   "query": "11_spurious_copper_01.jpg",
+   "variant": "rot180",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 5,
+   "second": 5,
+   "seconds": 0.96
+  },
+  {
+   "query": "11_spurious_copper_01.jpg",
+   "variant": "x0.35",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 4,
+   "second": 4,
+   "seconds": 0.95
+  },
+  {
+   "query": "11_spurious_copper_01.jpg",
+   "variant": "crop70",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 4,
+   "second": 4,
+   "seconds": 0.95
+  },
+  {
+   "query": "11_spurious_copper_01.jpg",
+   "variant": "dark_blur",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 4,
+   "second": 4,
+   "seconds": 0.69
+  },
+  {
+   "query": "12_missing_hole_01.jpg",
+   "variant": "original",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 7,
+   "second": 6,
+   "seconds": 0.95
+  },
+  {
+   "query": "12_missing_hole_01.jpg",
+   "variant": "rot8_x0.7",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 7,
+   "second": 6,
+   "seconds": 0.97
+  },
+  {
+   "query": "12_missing_hole_01.jpg",
+   "variant": "rot180",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 8,
+   "second": 5,
+   "seconds": 1.1
+  },
+  {
+   "query": "12_missing_hole_01.jpg",
+   "variant": "x0.35",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 4,
+   "second": 4,
+   "seconds": 0.95
+  },
+  {
+   "query": "12_missing_hole_01.jpg",
+   "variant": "crop70",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 7,
+   "second": 5,
+   "seconds": 0.99
+  },
+  {
+   "query": "12_missing_hole_01.jpg",
+   "variant": "dark_blur",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 6,
+   "second": 6,
+   "seconds": 0.96
+  },
+  {
+   "query": "12_mouse_bite_01.jpg",
+   "variant": "original",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 10,
+   "second": 5,
+   "seconds": 0.97
+  },
+  {
+   "query": "12_mouse_bite_01.jpg",
+   "variant": "rot8_x0.7",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 8,
+   "second": 6,
+   "seconds": 0.96
+  },
+  {
+   "query": "12_mouse_bite_01.jpg",
+   "variant": "rot180",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 8,
+   "second": 6,
+   "seconds": 0.99
+  },
+  {
+   "query": "12_mouse_bite_01.jpg",
+   "variant": "x0.35",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 4,
+   "second": 4,
+   "seconds": 0.98
+  },
+  {
+   "query": "12_mouse_bite_01.jpg",
+   "variant": "crop70",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 9,
+   "second": 5,
+   "seconds": 0.98
+  },
+  {
+   "query": "12_mouse_bite_01.jpg",
+   "variant": "dark_blur",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 7,
+   "second": 6,
+   "seconds": 0.95
+  },
+  {
+   "query": "12_spurious_copper_01.jpg",
+   "variant": "original",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 11,
+   "second": 5,
+   "seconds": 1.09
+  },
+  {
+   "query": "12_spurious_copper_01.jpg",
+   "variant": "rot8_x0.7",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 10,
+   "second": 6,
+   "seconds": 1.0
+  },
+  {
+   "query": "12_spurious_copper_01.jpg",
+   "variant": "rot180",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 9,
+   "second": 5,
+   "seconds": 0.97
+  },
+  {
+   "query": "12_spurious_copper_01.jpg",
+   "variant": "x0.35",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 5,
+   "second": 4,
+   "seconds": 0.98
+  },
+  {
+   "query": "12_spurious_copper_01.jpg",
+   "variant": "crop70",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 11,
+   "second": 5,
+   "seconds": 0.98
+  },
+  {
+   "query": "12_spurious_copper_01.jpg",
+   "variant": "dark_blur",
+   "truth": null,
+   "got": null,
+   "ok": true,
+   "best": 6,
+   "second": 5,
+   "seconds": 0.96
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 .venv/
-data/
+/data/
 experiments/**/weights/
 experiments/**/*.pt
 *.onnx
@@ -19,3 +19,6 @@ data/processed/**/*.cache
 # keep the final CPU model
 !models/final/pcb_detector.onnx
 *.egg-info/
+
+# platform runtime data (history, uploaded photos, board library)
+/var/

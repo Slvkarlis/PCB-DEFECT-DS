@@ -4,6 +4,18 @@ Projet de bout en bout :
 - **Partie 1** : détecteur de défauts de PCB nus qui fonctionne quelle que soit la taille de l'image (tuiles + normalisation d'échelle), généralise à des cartes jamais vues, privilégie le rappel et tourne sur CPU (ONNX).
 - **Partie 2** : cartes assemblées (PCBA) avec trois approches comparées puis combinées : détection supervisée, détection d'anomalies non supervisée (PatchCore, DINOv2) et comparaison à une carte de référence (recalage).
 
+## Plateforme « PCB Intelligence » (branche `platform`)
+
+Une couche d'application autour de ces modèles : interface web, API, historique, tableau de bord, rapports PDF / CSV,
+identification de carte, vérification de BOM, assistant, détection de composants (à entraîner sur Colab).
+Le détecteur de défauts E013 est utilisé **sans modification**.
+
+```bash
+./.venv/Scripts/python.exe -m pip install -r requirements-platform.txt && ./.venv/Scripts/python.exe -m pip install -e . --no-deps
+./.venv/Scripts/python.exe -I app/server.py        # http://127.0.0.1:8000
+```
+Tout est décrit (audit, architecture, décisions, résultats mesurés, limites, feuille de route) dans **`docs/PLATEFORME.md`**.
+
 Documents à lire :
 - `cours/00_sommaire.md` : le **cours complet** en français, qui explique le projet depuis zéro.
 - `reports/rapport_partie1.md`, `reports/rapport_partie2.md` : les rapports de résultats.

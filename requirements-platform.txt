@@ -1,0 +1,18 @@
+# PCB Intelligence platform: CPU only, no PyTorch needed (versions verified on Python 3.14, 2026-11-27)
+numpy==2.5.5
+opencv-python==5.1.0.95
+onnxruntime==1.32.0
+scikit-image==0.26.0
+PyYAML==6.0.4
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+python-multipart==0.0.34
+reportlab==5.1.2
+# component dataset preparation (scripts/plat_10_components_data.py)
+pyarrow==26.0.1
+# tests
+pytest==9.2.0
+httpx==0.29.0
+scikit-learn==1.9.1
+pycocotools==2.0.11
+pandas==3.1.1

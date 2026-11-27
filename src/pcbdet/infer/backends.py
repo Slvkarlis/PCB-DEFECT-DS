@@ -41,6 +41,33 @@ class UltralyticsBackend:
         return out
 
 
+def nms(boxes: np.ndarray, scores: np.ndarray, iou: float) -> np.ndarray:
+    """IoU non-maximum suppression -> kept indices, by decreasing score.
+    torchvision.ops.nms when torch is installed (same result as before), else a numpy version, so the
+    CPU/ONNX path does not need PyTorch."""
+    try:
+        import torch
+        import torchvision
+        return torchvision.ops.nms(torch.from_numpy(boxes), torch.from_numpy(scores), iou).numpy()
+    except ImportError:
+        pass
+    order = np.argsort(-scores, kind="stable")
+    area = (boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1])
+    keep = []
+    while len(order):
+        i = order[0]
+        keep.append(i)
+        rest = order[1:]
+        xx1 = np.maximum(boxes[i, 0], boxes[rest, 0])
+        yy1 = np.maximum(boxes[i, 1], boxes[rest, 1])
+        xx2 = np.minimum(boxes[i, 2], boxes[rest, 2])
+        yy2 = np.minimum(boxes[i, 3], boxes[rest, 3])
+        inter = np.clip(xx2 - xx1, 0, None) * np.clip(yy2 - yy1, 0, None)
+        o = inter / np.maximum(area[i] + area[rest] - inter, 1e-9)
+        order = rest[o <= iou]
+    return np.array(keep, int)
+
+
 class OnnxBackend:
     """ONNX Runtime backend (CPU by default) for an Ultralytics export.
 
@@ -66,9 +93,6 @@ class OnnxBackend:
         return np.ascontiguousarray(x.transpose(0, 3, 1, 2))
 
     def __call__(self, tiles: list[np.ndarray], conf: float = 0.001):
-        import torch
-        import torchvision
-
         out = []
         step = 1 if self.batch_fixed else 8
         for i in range(0, len(tiles), step):
@@ -88,8 +112,7 @@ class OnnxBackend:
                 xy = np.stack([p[:, 0] - p[:, 2] / 2, p[:, 1] - p[:, 3] / 2, p[:, 0] + p[:, 2] / 2, p[:, 1] + p[:, 3] / 2], 1)
                 if len(xy):
                     off = c[:, None] * 4096.0  # class-wise NMS via coordinate offset
-                    k = torchvision.ops.nms(torch.from_numpy((xy + off).astype(np.float32)),
-                                            torch.from_numpy(s.astype(np.float32)), self.iou).numpy()[: self.max_det]
+                    k = nms((xy + off).astype(np.float32), s.astype(np.float32), self.iou)[: self.max_det]
                     xy, s, c = xy[k], s[k], c[k]
                 out.append((xy.astype(float), s.astype(float), c.astype(int)))
         return out
