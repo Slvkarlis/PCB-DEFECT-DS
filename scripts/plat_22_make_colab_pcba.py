@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import sys
 import zipfile
 
 from pcbdet.common.paths import ROOT
@@ -92,9 +93,21 @@ shutil.make_archive('/content/pcba_efficientad', 'zip', '/content/out2')
 files.download('/content/pcba_efficientad.zip')
 """),
     ]
+    if "--effad-only" in sys.argv:          # NB11b: EfficientAD alone (PatchCore / PaDiM already done)
+        cells = [md("""
+# NB11b — EfficientAD seul (VisA pcb1–pcb4)
+
+PatchCore et PaDiM sont déjà faits (NB11). Ce notebook n'exécute qu'**EfficientAD-S** (anomalib), ≈ 20 min par produit
+sur un T4. Les résultats sont enregistrés **après chaque produit** : en cas de coupure, téléchargez quand même
+`/content/out2/summary_efficientad.json` (panneau **Fichiers** à gauche → clic droit → Télécharger).
+* Gardez l'onglet **ouvert et visible** (Colab coupe les sessions jugées inactives).
+* Si le téléchargement automatique du zip ne démarre pas : panneau **Fichiers** → `pcba_efficientad.zip` → Télécharger.
+""")] + cells[1:7] + cells[10:12] + [
+            code("!cd /content/pcb && PYTHONPATH=src python -u scripts/plat_21_efficientad.py --out /content/out2 --steps 8000 2>&1 | grep -vi warning | grep -v 'it/s'"),
+            cells[-1]]
     nb = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4", "provenance": []},
                                        "kernelspec": {"display_name": "Python 3", "name": "python3"}}, "nbformat": 4, "nbformat_minor": 0}
-    p = ROOT / "colab/NB11_anomalies_pcba.ipynb"
+    p = ROOT / ("colab/NB11b_efficientad.ipynb" if "--effad-only" in sys.argv else "colab/NB11_anomalies_pcba.ipynb")
     p.write_text(json.dumps(nb, indent=1, ensure_ascii=False), encoding="utf-8")
     print("->", p, f"{p.stat().st_size / 1e6:.2f} MB")
 

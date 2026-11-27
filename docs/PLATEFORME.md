@@ -196,7 +196,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | D-P15 | **Restauration de `src/pcbdet/data/` d'origine** depuis `pcb_code.zip` (Drive, 9 nov.) ; seuls ces fichiers sont repris, le reste du code garde la version git (plus récente : correctif de fusion du 11 nov., E013 du 12 nov.). | Code original plutôt qu'une reconstruction. Contrôles : les 94 imports `pcbdet.data` de tous les scripts (y compris ceux écrits après le 9 nov.) se résolvent ; 19 tests verts ; parité inchangée. Le `tiling.py` d'origine garde en plus les fragments coupés « encore grands » (≥ 24 px, ≥ 15 % visibles) : cela ne touche que la création des tuiles d'entraînement, pas l'inférence. Limite : si un fichier de données a été modifié après le 9 nov., cette modification n'est pas récupérable. |
 | D-P16 | Assistant : **Claude vision optionnel, désactivé par défaut** (`PCB_ASSISTANT=claude`), repli automatique sur la réponse locale. | La photo d'une carte peut être confidentielle : rien ne quitte le PC sans un choix explicite. Le modèle reçoit le contexte des détecteurs (source de vérité) et doit garder les trois parties (schéma JSON). |
 | D-P17 | La **BOM utilise le seuil de comptage choisi sur la validation** (0,20), le même que le module composants. | Un seuil fixe de 0,5 sous-comptait fortement les petits CMS (trouvé en test de bout en bout). |
-| D-P18 | **C03 (21 classes) non exécuté** ; C02 retenu sur la validation. | Sans Drive monté, une coupure de la session Colab aurait tout perdu ; C02 suffisait pour intégrer le module. La fusion reste justifiée par la planche d'exemples ; l'ablation est à refaire (R1). |
+| D-P18 | **C03 (21 classes) non exécuté** ; C02 retenu sur la validation. *Mise à jour 27/11 soir : notebook séparé `colab/NB10b_composants_C03.ipynb` prêt (C03 seul, comparé à la valeur C02 de validation 0,532) ; pas lancé : quota GPU épuisé par NB11.* | Sans Drive monté, une coupure de la session Colab aurait tout perdu ; C02 suffisait pour intégrer le module. La fusion reste justifiée par la planche d'exemples ; l'ablation est à refaire (R1). |
 | D-P19 | Sur Colab, le jeu de composants est **reconstruit depuis Hugging Face** quand le zip n'est pas sur Drive, avec contrôle d'identité. | L'envoi de 126 Mo depuis le PC n'était pas nécessaire ; l'empreinte des étiquettes prouve que c'est le même jeu. |
 | D-P20 | Anomalies PCBA : **PatchCore 1 %** déployé (pas 10 %) ; réseau en ONNX, banques en numpy ; reconnaissance du produit avant tout verdict. | Banque 10× plus petite (≈ 9 000 × 1 024 par produit) : calcul rapide sur un CPU à 2 cœurs, sans PyTorch. Le coreset glouton étant séquentiel, la banque 1 % est exactement le début de la sélection 10 % ; les deux sont mesurés (§ 9.8). Un modèle non supervisé n'a de sens que pour le produit appris. |
 | D-P21 | **Mode haut rappel** = toutes les sorties du modèle (≥ 0,01) au lieu de RT-DETR ou d'une autre échelle. | Les prédictions de validation ne sont pas sur ce PC : impossible de régler et de mesurer un nouveau seuil honnêtement. Ce mode ne promet que ce qui est mesuré (rappel maximal de validation) et l'écrit ; les détections supplémentaires ne peuvent pas rendre une carte « NON CONFORME ». |
@@ -220,7 +220,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | 4e — Assistant | contexte + fournisseur local + Claude vision optionnel | ✅ |
 | 4f — Composants | données, Colab NB10, intégration, contrôle CPU | ✅ (comptage indicatif) |
 | 5 — Évaluation | parité, test de fumée, latence, identification | ✅ partiel (§ 9) |
-| 4g — Anomalies PCBA | Colab NB11, PatchCore / PaDiM / EfficientAD, intégration CPU | ✅ (§ 9.8) |
+| 4g — Anomalies PCBA | Colab NB11, PatchCore / PaDiM, intégration CPU | ✅ (§ 9.8) ; EfficientAD ⏳ (NB11b prêt, quota GPU) |
 | 4h — Haut rappel | option de sensibilité | ✅ (précision non mesurée) |
 | 4i — Gerber | lecteur + recalage + différence | 🧪 synthétique |
 | 4j — OCR | marquages des circuits intégrés | 🧪 synthétique |
@@ -297,7 +297,7 @@ sur les cartes normales de A). I-AUROC : 1 = parfait, 0,5 = hasard.
 | PatchCore 10 % (référence) | 0,961 | 0,927 | 0,955 | 0,995 | 0,959 | 85 % | 8,5 % |
 | **PatchCore 1 % (déployé)** | **0,968** | **0,931** | **0,960** | **0,995** | **0,963** | **83 %** | **7,5 %** |
 | PaDiM | 0,843 | 0,865 | 0,849 | 0,991 | 0,887 | 57 % | 6 % |
-| EfficientAD-S (anomalib) | {{EFFAD}} |
+| EfficientAD-S (anomalib) | non exécuté : quota GPU gratuit de Colab épuisé le 27/11 pendant le 1er produit (notebook prêt : `colab/NB11b_efficientad.ipynb`) | | | | | | |
 
 - Partie 2 (référence E100, PatchCore 10 %) : 0,964 → résultat reproduit.
 - **Parité CPU** : 16 images, écart relatif maximal entre PyTorch (GPU, Colab) et ONNX (CPU, ce PC) : **0,01 %**.
@@ -362,7 +362,8 @@ Sans la recherche d'orientation (première version), les puces tournées tombaie
 | R2 | Tester composants + BOM sur de vraies photos de cartes assemblées (prises au téléphone) | quelques photos + leurs BOM |
 | R3 | ~~Brancher un VLM~~ — Claude vision prêt (D-P16) ; reste : l'activer (clé API, accord pour envoyer les photos) et l'évaluer sur des questions réelles | clé API |
 | R4 | ~~Anomalies PCBA~~ — **fait** (PatchCore 1 %, § 9.8) ; reste : ajouter un produit à partir de photos de la station | photos normales d'une carte |
-| R5 | ~~Haut rappel, PaDiM / EfficientAD~~ — **faits** (§ 9.8, § 9.9) ; reste : mesurer la précision du haut rappel sur les prédictions de validation | tuiles P1 + Colab |
+| R5 | ~~Haut rappel, PaDiM~~ — **faits** (§ 9.8, § 9.9) ; reste : **EfficientAD** (`colab/NB11b_efficientad.ipynb`, ≈ 1 h 20 de T4) et la précision du haut rappel sur les prédictions de validation | Colab |
+| R1b | **C03** (`colab/NB10b_composants_C03.ipynb`, ≈ 1 h de T4) : n'installer que s'il bat C02 en validation | Colab |
 | R6 | ~~OCR~~ — **expérimental fait** (§ 9.11) ; reste : l'évaluer sur de vraies photos haute résolution de circuits intégrés | photos de puces |
 | R7 | ~~Gerber~~ — **expérimental fait** (§ 9.10) ; reste : le tester sur de vraies cartes nues avec leur Gerber, masquer la sérigraphie | Gerber + photos de la même carte |
 | R8 | ~~Réécrire les modules de préparation de données perdus~~ — fait par restauration (D-P15) | — |

@@ -90,6 +90,7 @@ def main() -> None:
                         "B_at_fpr5_on_A_normals": {"threshold": t, "recall": float(pb[lab[B] == 1].mean()), "fpr": float(pb[lab[B] == 0].mean())},
                         "minutes": round((time.time() - t0) / 60, 1)}
         print(cat, json.dumps(summary[cat]), flush=True)
+        (out / "summary_efficientad.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")   # partial results survive a disconnection
     cats = a.cats.split(",")
     summary["mean"] = {"official_test_I_AUROC": float(np.mean([summary[c]["official_test"]["I_AUROC"] for c in cats])),
                        "half_B_I_AUROC": float(np.mean([summary[c]["half_B"]["I_AUROC"] for c in cats])),

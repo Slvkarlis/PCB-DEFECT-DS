@@ -56,7 +56,7 @@ l'ancienne session (Exécution → Gérer les sessions) avant d'en ouvrir une no
 | 1 | Comprendre et préparer les données | 1 h 30 |
 | 2 | Détecteur de défauts de cartes nues (YOLO, tuiles, seuils, ONNX) | 6 h GPU + 2 h |
 | 3 | Détecteur de composants et vérification de BOM | 1 h 30 GPU + 1 h |
-| 4 | Anomalies sur cartes assemblées (PatchCore, PaDiM, EfficientAD) | 1 h 30 GPU + 1 h |
+| 4 | Anomalies sur cartes assemblées (PatchCore, PaDiM, EfficientAD) | 30 min GPU (+ 1 h 20 pour EfficientAD) + 1 h |
 | 5 | Identification de carte par bibliothèque | 45 min |
 | 6 | Comparaison au Gerber (expérimental) | 1 h |
 | 7 | Lecture des marquages (OCR, expérimental) | 45 min |
@@ -131,8 +131,8 @@ N'installez pas un paquet dont vous n'êtes pas sûr du nom : des paquets malvei
 ```
 
 :::resultat
-`20 passed` (le nombre exact peut augmenter si vous ajoutez des tests). Les tests couvrent le tuilage, les
-métriques, l'API de la plateforme, la BOM, l'assistant, et le fournisseur Claude optionnel (avec un faux client).
+`26 passed` (le nombre exact peut changer si vous ajoutez des tests). Les tests couvrent le tuilage, les
+métriques, l'API de la plateforme, la BOM, l'assistant, le fournisseur Claude optionnel (avec un faux client), le Gerber, l'OCR, le mode haut rappel et les anomalies PCBA.
 :::
 
 :::question
@@ -375,7 +375,7 @@ minimise l'erreur totale), puis appliqué tel quel au test.
 |---|---|---|---|
 | C01 (640 px) | 0,370 | 58 % | — |
 | **C02 (1280 px), retenu** | **0,447** | **56 %** | **2,2 s / photo** |
-| C03 (21 classes) | {{C03_MAP}} | {{C03_COUNT}} | — |
+| C03 (21 classes) | non exécuté (quota GPU) | notebook prêt : `NB10b_composants_C03.ipynb` | — |
 
 Les annotations RF100 sont **incomplètes** (des composants ne sont pas annotés), donc précision et erreur de
 comptage sont pessimistes. Le comptage reste **indicatif** : la plateforme l'écrit à côté de chaque résultat BOM.
@@ -480,7 +480,11 @@ $PY scripts/plat_22_make_colab_pcba.py     # -> colab/NB11_anomalies_pcba.ipynb 
    (PatchCore 10 %, PatchCore 1 %, PaDiM, export ONNX) — ≈ 30 à 45 min.
 3. Le navigateur télécharge `pcba_result.zip`.
 4. Ensuite seulement, il installe `anomalib` et lance EfficientAD (`scripts/plat_21_efficientad.py`), puis
-   télécharge `pcba_efficientad.zip`.
+   télécharge `pcba_efficientad.zip`. EfficientAD prend ≈ 20 min par produit (≈ 1 h 20) : si le quota de GPU est
+   limité, lancez-le **un autre jour** avec `colab/NB11b_efficientad.ipynb` (EfficientAD seul, résultats enregistrés
+   après chaque produit ; généré par `plat_22_make_colab_pcba.py --effad-only`).
+5. Si un téléchargement automatique ne démarre pas : panneau **Fichiers** (icône dossier à gauche) → clic droit sur le
+   zip → **Télécharger**. C'est arrivé pendant ce projet avec `pcba_result.zip` (151 Mo).
 
 :::explication
 Protocole identique à la partie 2 : apprentissage sur les cartes normales de l'entraînement, seuils choisis sur la
@@ -517,7 +521,7 @@ sur les cartes normales de A). I-AUROC : 1 = parfait, 0,5 = hasard.
 | PatchCore 10 % (référence) | 0,961 | 0,927 | 0,955 | 0,995 | 0,959 | 85 % | 8,5 % |
 | **PatchCore 1 % (déployé)** | **0,968** | **0,931** | **0,960** | **0,995** | **0,963** | **83 %** | **7,5 %** |
 | PaDiM | 0,843 | 0,865 | 0,849 | 0,991 | 0,887 | 57 % | 6 % |
-| EfficientAD-S (anomalib) | {{EFFAD}} |
+| EfficientAD-S (anomalib) | non exécuté : quota GPU gratuit de Colab épuisé le 27/11 pendant le 1er produit (notebook prêt : `colab/NB11b_efficientad.ipynb`) | | | | | | |
 
 - Partie 2 (référence E100, PatchCore 10 %) : 0,964 → résultat reproduit.
 - **Parité CPU** : 16 images, écart relatif maximal entre PyTorch (GPU, Colab) et ONNX (CPU, ce PC) : **0,01 %**.
@@ -843,6 +847,8 @@ Ne poussez pas (`git push`) avant d'avoir relu ; ne versionnez jamais de clé d'
 | Colab : « Too many sessions » | une ancienne session tourne encore | Exécution → Gérer les sessions → arrêter l'ancienne |
 | Colab : la fenêtre d'autorisation de Drive ne s'ouvre pas | fenêtre surgissante bloquée | autoriser les pop-ups, ou travailler sans Drive (notebooks NB10/NB11 le permettent) |
 | Colab se déconnecte | inactivité ou quota | rouvrir et **Tout exécuter** (reprise) ; étaler sur plusieurs jours |
+| « Cannot connect to GPU backend » | quota GPU gratuit du jour épuisé | attendre le lendemain (≈ 24 h) ; ne pas lancer sans GPU |
+| `files.download` ne télécharge rien | téléchargement bloqué par le navigateur | panneau Fichiers → clic droit → Télécharger |
 | « illegal memory access » (MAGMA) | bogue de l'inversion en lot sur GPU | inverser sur CPU (`torch.linalg.inv(cov.double().cpu())`) |
 | `ValueError: 's' is not a valid EfficientAdModelSize` | anomalib 2.x | `EfficientAdModelSize.S` |
 | API : erreur 422 | mauvais nom de champ | le fichier s'appelle `image` |
