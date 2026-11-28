@@ -564,8 +564,8 @@ if rotation > 3° or |echelle - 1| > 10 % or decalage > 8 % (ou produit inconnu)
 la station, **sans** redressement. Une photo cadrée comme la référence garde donc exactement le comportement mesuré ;
 on ne change que ce qui, de toute façon, ne marchait pas. Si aucun produit ne reconnaît la photo, on réessaie
 redressé. Limite honnête : même des photos de la station dépassent parfois 3° (2 photos d'anomalie sur 4 dans
-l'essai, dont une photo pcb1 retournée de 180° par rapport à la référence) ; elles sont alors redressées, ce qui
-n'a pas été mesuré sur des normales jamais vues.
+l'essai, dont une photo pcb1 retournée de 180° par rapport à la référence) ; elles sont alors redressées. Mesuré
+ensuite sur 396 photos jamais vues (tableau plus bas) : cela double les fausses alarmes des photos de station.
 
 **Piège rencontré** : la référence est enregistrée à 0,72 × la résolution des photos. Mesurée en pixels, l'échelle
 valait 0,72 pour une photo parfaitement cadrée → tout était redressé. D'où l'échelle relative au cadre. Second piège :
@@ -586,6 +586,26 @@ photo normale) × 9 cadrages (rotations 0 à 180°, ×0,7 à ×1,15, luminosité
 Les « normales » sont la photo de référence (image d'entraînement) et les rotations sont numériques : ce test
 montre que le redressement **ne crée pas** de fausses alarmes sur ces cas, pas le taux de fausses alarmes sur des
 photos jamais vues. Une photo prise en biais (perspective) n'est pas corrigée.
+:::
+
+Le vrai test sur photos **jamais vues** : la moitié B de VisA (396 photos, jamais utilisées pour les banques ni les
+seuils), récupérée avec un notebook Colab sur **CPU** (`colab/NB12_visa_moitie_B.ipynb`), puis analysée sur ce PC
+par `python -I scripts/plat_26_pcba_alignment_halfB.py` (≈ 80 min ; relancer la commande reprend là où elle
+s'est arrêtée). Chaque photo est analysée telle quelle (station) et après un recadrage aléatoire (rotation ±30°,
+parfois 90/180/270°, zoom, luminosité).
+
+| 396 photos | jugées | anomalies trouvées | fausses alarmes |
+|---|---|---|---|
+| Station, sans redressement | 393 | 81,6 % | 7,5 % |
+| Station, avec (politique déployée) | 393 | 88,8 % | 14,5 % |
+| Recadrée, sans redressement | 131 | 35,2 % | 26 % |
+| Recadrée, avec | **396** | **91,8 %** | 32 % |
+
+:::attention
+Résultat honnête et mitigé : le redressement fait **juger** toutes les photos et retrouve les anomalies, mais les
+fausses alarmes montent. Pour pcb3 et pcb4 elles restent vers 10 % ; pour pcb1 (34–40 %) et pcb2 (jusqu'à 70 %)
+elles sont trop hautes, parce que les seuils ont été choisis sur des photos **non redressées**. Correctif prévu, pas
+encore fait : choisir les seuils sur des photos redressées de la moitié A.
 :::
 
 Dans l'interface : onglet **Cartes**, ajoutez `samples/03_pcba_pcb3_broches_tordues.jpg` (type assemblée), puis
@@ -947,6 +967,6 @@ Ne poussez pas (`git push`) avant d'avoir relu ; ne versionnez jamais de clé d'
 | 4.1 (2) | Une banque plus petite représente moins bien la variabilité normale : quelques patchs normaux rares deviennent « loin » de la banque (fausses alarmes). Ici, P01 donne le même I-AUROC que P10 (0,963 contre 0,959 : l'écart est dans le bruit de mesure). |
 | 4.5 (1) | La banque de pcb1 ne contient que des patchs de pcb1 : sur pcb3, **tous** les patchs seraient loin, le score serait énorme et la carte serait toujours « anormale ». C'est pourquoi on reconnaît le produit d'abord. |
 | 4.5 (2) | Elle montre **où** la photo diffère des cartes normales apprises. Elle ne dit pas **quel** défaut c'est, ni s'il est grave : un reflet ou une poussière peuvent aussi chauffer la carte. |
-| 4.5 (3) | Parce que les seuils et les résultats (AUROC 0,963, 7,5 % de fausses alarmes) ont été mesurés sur des photos **non redressées**. Redresser une photo de station changerait son score d'une façon qui n'a pas été mesurée sur des normales jamais vues ; on ne redresse donc que les photos qui, sinon, seraient mal jugées. |
+| 4.5 (3) | Parce que les seuils et les résultats (AUROC 0,963, 7,5 % de fausses alarmes) ont été mesurés sur des photos **non redressées**. Redresser une photo de station changerait son score d'une façon qui n'a pas été mesurée sur des normales jamais vues ; on ne redresse donc que les photos qui, sinon, seraient mal jugées. La mesure sur la moitié B le confirme : redresser des photos de station fait passer les fausses alarmes de 7,5 % à 14,5 % (surtout pcb1). |
 | 6.2 | Une petite tolérance réduit la bande « neutre » autour des pistes : les petits manques deviennent visibles, mais les petites erreurs d'alignement, le flou des bords et la sérigraphie dépassent aussi la bande. |
 | 8.5 | Une erreur 422 : FastAPI valide les champs et signale que `image` est manquant. |
