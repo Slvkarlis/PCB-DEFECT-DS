@@ -110,7 +110,16 @@ class Platform:
                                "reason": "carte assemblée : le détecteur de défauts a appris sur des cartes nues "
                                          "(les anomalies des cartes assemblées sont traitées par le module PCBA)"}
             if self.pcba.available:
-                mods["pcba_anomaly"] = self.pcba(img)
+                align = None
+                if board and board.get("affine_to_reference") is not None:
+                    ref = self.library.get(board["id"]) or {}
+                    if ref.get("size"):
+                        align = {"affine": board["affine_to_reference"], "size": ref["size"], "board": board["name"]}
+                mods["pcba_anomaly"] = self.pcba(img, align=align)
+                if (mods["pcba_anomaly"].get("alignment") or {}).get("applied"):
+                    notes.append(f"anomalies : photo redressée sur la référence « {board['name']} » "
+                                 f"(rotation {mods['pcba_anomaly']['alignment']['rotation_deg']}°, "
+                                 f"échelle {mods['pcba_anomaly']['alignment']['scale']})")
             if self.ocr.available and (mods.get("components") or {}).get("status") == "ok":
                 mods["markings"] = self.ocr(img, mods["components"], max_ics=8)
 

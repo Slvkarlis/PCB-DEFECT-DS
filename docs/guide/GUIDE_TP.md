@@ -131,7 +131,7 @@ N'installez pas un paquet dont vous n'êtes pas sûr du nom : des paquets malvei
 ```
 
 :::resultat
-`26 passed` (le nombre exact peut changer si vous ajoutez des tests). Les tests couvrent le tuilage, les
+`28 passed` (le nombre exact peut changer si vous ajoutez des tests). Les tests couvrent le tuilage, les
 métriques, l'API de la plateforme, la BOM, l'assistant, le fournisseur Claude optionnel (avec un faux client), le Gerber, l'OCR, le mode haut rappel et les anomalies PCBA.
 :::
 
@@ -540,9 +540,62 @@ médiane des patchs de la photo à sa banque. La photo est attribuée au produit
 distance est sous une limite mesurée sur Colab (à mi-chemin entre les cartes normales de ce produit et les photos
 des autres produits). Sinon : « produit inconnu », et aucun verdict d'anomalie n'est donné.
 
+## Étape 4.5 — Redresser une photo tournée sur la carte identifiée
+
+PatchCore ne connaît que le **cadrage** de ses photos d'apprentissage : la même carte tournée de 12° devient
+« produit inconnu », et une rotation de 5° suffit à faire sortir une carte normale en fausse alarme. Or
+l'identification (partie 5) calcule déjà la transformation photo → référence. On s'en sert pour redresser la photo
+**avant** PatchCore (`service/pcba.py`, `needs_alignment` et `__call__`) :
+
+```
+def framing_change(M, photo_hw, ref_wh):     # M : pixels photo -> pixels référence
+    rotation = atan2(M[1,0], M[0,0])          # lue en pixels : angles intacts
+    echelle  = sqrt(|det(M[:, :2])|) * sqrt(W*H / (Wr*Hr))   # carte / cadre
+    decalage = écart entre le centre de la photo ramené et le centre de la réf.
+
+if rotation > 3° or |echelle - 1| > 10 % or decalage > 8 % (ou produit inconnu) :
+    img_ref = cv2.warpAffine(photo, M, (Wr, Hr), borderMode=cv2.BORDER_REPLICATE)
+    ... PatchCore sur img_ref, puis la carte d'anomalie revient sur la photo :
+    m_photo = cv2.warpAffine(m_ref, M, (W, H), flags=cv2.WARP_INVERSE_MAP)
+```
+
+:::explication
+**Pourquoi « seulement si nettement différent » ?** Les seuils et l'AUROC 0,963 ont été mesurés sur des photos de
+la station, **sans** redressement. Une photo cadrée comme la référence garde donc exactement le comportement mesuré ;
+on ne change que ce qui, de toute façon, ne marchait pas. Si aucun produit ne reconnaît la photo, on réessaie
+redressé. Limite honnête : même des photos de la station dépassent parfois 3° (2 photos d'anomalie sur 4 dans
+l'essai, dont une photo pcb1 retournée de 180° par rapport à la référence) ; elles sont alors redressées, ce qui
+n'a pas été mesuré sur des normales jamais vues.
+
+**Piège rencontré** : la référence est enregistrée à 0,72 × la résolution des photos. Mesurée en pixels, l'échelle
+valait 0,72 pour une photo parfaitement cadrée → tout était redressé. D'où l'échelle relative au cadre. Second piège :
+normaliser x et y séparément (images non carrées) déforme les angles (19° mesurés pour 12°) ; l'angle se lit donc en
+pixels. Ces deux bogues ont été trouvés par le test `test_pcba_rotated_photo_is_judged_after_alignment...`.
+:::
+
+Évaluation : `python -I scripts/plat_24_pcba_alignment_eval.py` (≈ 8 min). 4 produits × (photo d'anomalie +
+photo normale) × 9 cadrages (rotations 0 à 180°, ×0,7 à ×1,15, luminosité).
+
+| 72 cas | sans redressement | avec |
+|---|---|---|
+| Anomalies jugées | 15 / 36 | **36 / 36** |
+| Anomalies détectées | 13 / 36 | **34 / 36** |
+| Normales jugées CONFORME | 5 / 36 | **35 / 36** |
+
+:::attention
+Les « normales » sont la photo de référence (image d'entraînement) et les rotations sont numériques : ce test
+montre que le redressement **ne crée pas** de fausses alarmes sur ces cas, pas le taux de fausses alarmes sur des
+photos jamais vues. Une photo prise en biais (perspective) n'est pas corrigée.
+:::
+
+Dans l'interface : onglet **Cartes**, ajoutez `samples/03_pcba_pcb3_broches_tordues.jpg` (type assemblée), puis
+inspectez `samples/07_identification_pcb3_tournee.jpg` : carte identifiée, photo redressée (rotation ≈ 12°,
+échelle 1,25), « À VÉRIFIER », zone A1 sur les broches tordues.
+
 :::question
 1. Pourquoi ne faut-il pas appliquer la banque mémoire de pcb1 à une photo de pcb3 ?
 2. Que montre la carte de chaleur, et que ne montre-t-elle pas ?
+3. Pourquoi ne redresse-t-on pas **toutes** les photos identifiées, alors que cela améliorerait certains scores ?
 :::
 
 # Partie 5 — Identification de carte
@@ -892,7 +945,8 @@ Ne poussez pas (`git push`) avant d'avoir relu ; ne versionnez jamais de clé d'
 | 2.4 | Un défaut raté part chez le client (panne, retour, risque) ; une fausse alarme coûte quelques secondes de vérification par un opérateur. |
 | 4.1 (1) | Un défaut occupe souvent un seul petit patch : la moyenne le noierait parmi un millier de patchs normaux, le maximum le fait ressortir. |
 | 4.1 (2) | Une banque plus petite représente moins bien la variabilité normale : quelques patchs normaux rares deviennent « loin » de la banque (fausses alarmes). Ici, P01 donne le même I-AUROC que P10 (0,963 contre 0,959 : l'écart est dans le bruit de mesure). |
-| 4.4 (1) | La banque de pcb1 ne contient que des patchs de pcb1 : sur pcb3, **tous** les patchs seraient loin, le score serait énorme et la carte serait toujours « anormale ». C'est pourquoi on reconnaît le produit d'abord. |
-| 4.4 (2) | Elle montre **où** la photo diffère des cartes normales apprises. Elle ne dit pas **quel** défaut c'est, ni s'il est grave : un reflet ou une poussière peuvent aussi chauffer la carte. |
+| 4.5 (1) | La banque de pcb1 ne contient que des patchs de pcb1 : sur pcb3, **tous** les patchs seraient loin, le score serait énorme et la carte serait toujours « anormale ». C'est pourquoi on reconnaît le produit d'abord. |
+| 4.5 (2) | Elle montre **où** la photo diffère des cartes normales apprises. Elle ne dit pas **quel** défaut c'est, ni s'il est grave : un reflet ou une poussière peuvent aussi chauffer la carte. |
+| 4.5 (3) | Parce que les seuils et les résultats (AUROC 0,963, 7,5 % de fausses alarmes) ont été mesurés sur des photos **non redressées**. Redresser une photo de station changerait son score d'une façon qui n'a pas été mesurée sur des normales jamais vues ; on ne redresse donc que les photos qui, sinon, seraient mal jugées. |
 | 6.2 | Une petite tolérance réduit la bande « neutre » autour des pistes : les petits manques deviennent visibles, mais les petites erreurs d'alignement, le flou des bords et la sérigraphie dépassent aussi la bande. |
 | 8.5 | Une erreur 422 : FastAPI valide les champs et signale que `image` est manquant. |

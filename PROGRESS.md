@@ -10,6 +10,7 @@
 - **Composants (2026-11-27 soir)** : NB10 exécuté sur Colab ; C02 (YOLO11s 1280 px) intégré dans `models/components/` : mAP50 test 0,447, erreur de comptage ≈ 56 % (comptage indicatif), 2,2 s/photo sur ce PC. Détails : `docs/PLATEFORME.md` § 9.7.
 - Assistant : Claude vision optionnel (`PCB_ASSISTANT=claude` + `pip install anthropic` + clé), désactivé par défaut.
 - **Nuit du 27/11** : anomalies PCBA (Colab NB11 : PatchCore 10 % / 1 %, PaDiM, EfficientAD ; PatchCore 1 % intégré en ONNX dans `models/pcba/`), mode haut rappel, Gerber expérimental (`service/gerber.py`), OCR expérimental (`service/ocr.py`, modèles OpenCV zoo dans `models/ocr/`), C03 (`colab/NB10b_composants_C03.ipynb`), tests (`tests/test_new_modules.py`), guide TP PDF (`docs/guide/`). Résultats : `docs/PLATEFORME.md` § 9.8–9.11.
+- **28/11** : anomalies PCBA — une photo tournée / zoomée d'une carte **identifiée** est redressée sur sa référence avant PatchCore (D-P25) : sur 72 cas, anomalies jugées 15 → 36 / 36, détectées 13 → 34 / 36, normales conformes 5 → 35 / 36 (`scripts/plat_24_pcba_alignment_eval.py`, `docs/PLATEFORME.md` § 9.8). 28 tests verts. Colab : GPU toujours refusé (quota gratuit) → EfficientAD et C03 toujours en attente.
 - Suite possible : essai sur vraies photos (cartes assemblées, cartes nues + Gerber, puces en gros plan) ; mesurer la précision du haut rappel sur les prédictions de validation ; ajouter un produit PCBA à partir de photos de station.
 
 ## Où en est-on ? (dernière mise à jour : 2026-11-12, midi)

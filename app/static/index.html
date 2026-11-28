@@ -333,6 +333,7 @@ function renderResult() {
         ${a.regions?.length ? `<table style="margin-top:8px"><tr><th>Zone</th><th>Intensité</th><th>Surface</th></tr>${a.regions.map(z => `<tr><td>A${z.id}</td><td>${fmt(z.peak / a.threshold)} × seuil</td><td>${fmt(z.area_pct, 1)} %</td></tr>`).join("")}</table>` : ""}
         <div class="note">Méthode non supervisée : la carte est comparée aux cartes normales du même produit. La carte de chaleur montre <i>où</i> la photo diffère, pas <i>quel</i> défaut. ${esc(a.threshold_rule || "")}.</div>`
       : `<div class="muted">${esc(a.reason || a.status)}</div>`}
+      ${a.alignment?.applied ? `<div class="small" style="margin-top:6px">Photo redressée sur la référence « ${esc(a.alignment.board || "")} » avant l'analyse (rotation ${fmt(a.alignment.rotation_deg, 1)}°, échelle ${fmt(a.alignment.scale, 2)}) ; zones et carte de chaleur reportées sur la photo.</div>` : ""}
       ${a.match?.candidates?.length ? `<div class="small muted" style="margin-top:6px">Reconnaissance du produit (distance médiane / limite) : ${a.match.candidates.map(x => `${esc(x.product)} ${fmt(x.median_patch_distance)}/${fmt(x.limit)}`).join(" · ")}</div>` : ""}</div>`;
   }
   if (id) {

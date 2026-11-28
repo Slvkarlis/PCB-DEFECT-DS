@@ -39,6 +39,41 @@ def nn_dist(q: np.ndarray, bank: np.ndarray, bank_sq: np.ndarray, chunk: int = 5
     return out
 
 
+def framing_change(affine, photo_hw, ref_wh) -> dict:
+    """Rotation / scale / shift of the board between the photo FRAME and the reference FRAME.
+
+    The affine maps photo pixels to reference pixels; the two images can have different resolutions, and
+    PatchCore resizes both to 256 x 256, so what matters is the change in normalised frame coordinates."""
+    M = np.asarray(affine, np.float64)
+    H, W = photo_hw
+    Wr, Hr = ref_wh
+    # rotation: in pixels (a resolution change does not alter angles; an anisotropic normalisation would)
+    rot = float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
+    # scale of the board relative to the frame: pixel scale x (photo size / reference size)
+    scale = float(np.sqrt(abs(np.linalg.det(M[:, :2]))) * np.sqrt((W * H) / (Wr * Hr)))
+    cx, cy = M @ np.array([W / 2, H / 2, 1.0])                     # photo centre, in reference pixels
+    return {"rotation_deg": rot, "scale": scale, "shift": float(np.hypot(cx / Wr - 0.5, cy / Hr - 0.5))}
+
+
+def needs_alignment(affine, photo_hw, ref_wh, max_rot_deg: float = 3.0, max_scale: float = 0.10, max_shift: float = 0.08) -> bool:
+    """True when the board is clearly rotated, zoomed or off-centre in the photo compared with its reference.
+
+    Deliberately conservative: the deployed thresholds (and the measured AUROC / false-alarm rate) were obtained
+    on photos framed by the VisA station, WITHOUT straightening. Photos framed like the reference are left as
+    they are, so their behaviour stays the measured one; only clearly different framings are straightened (a
+    photo that no product recognises is also retried straightened, see PcbaAnomalyAnalyzer.__call__)."""
+    f = framing_change(affine, photo_hw, ref_wh)
+    return abs(f["rotation_deg"]) > max_rot_deg or abs(f["scale"] - 1) > max_scale or f["shift"] > max_shift
+
+
+def alignment_info(M: np.ndarray, align: dict, photo_hw, forced: bool) -> dict:
+    f = framing_change(M, photo_hw, align["size"])
+    return {"applied": True, "board": align.get("board"), "rotation_deg": round(f["rotation_deg"], 2),
+            "scale": round(f["scale"], 3), "shift": round(f["shift"], 3),
+            "why": "aucun produit reconnu sans redressement" if forced else "cadrage différent de la référence",
+            "note": "photo redressée sur la référence de la carte identifiée avant l'analyse d'anomalies"}
+
+
 class PcbaAnomalyAnalyzer:
     name = "pcba_anomaly"
 
@@ -108,20 +143,35 @@ class PcbaAnomalyAnalyzer:
         best = rows[0] if rows and rows[0]["match"] else None
         return {"product": best["product"] if best else None, "candidates": rows}
 
-    def __call__(self, img: np.ndarray, product: str | None = None) -> dict:
+    def __call__(self, img: np.ndarray, product: str | None = None, align: dict | None = None, force_align: bool = False) -> dict:
+        """align (optional, from board identification): {"affine": 2x3 photo->reference, "size": [W, H] of the
+        reference, "board": name}. PatchCore only knows the framing of its training photos; a rotated or
+        zoomed photo of a known board is first warped into the frame of its library reference (which must
+        be framed like the training photos), and the zones / map are warped back onto the photo."""
         if not self.available:
             return {"status": "indisponible", **self.info()}
         t0 = time.perf_counter()
+        photo = img
+        M = None
+        if align and align.get("affine") is not None and (force_align or needs_alignment(align["affine"], photo.shape[:2], align["size"])):
+            M = np.asarray(align["affine"], np.float64)
+            Wr, Hr = (int(v) for v in align["size"])
+            img = cv2.warpAffine(photo, M, (Wr, Hr), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         q, (h, w) = self.features(img)
         cands = [product] if product in self.products else list(self.products)
         dists = {p: nn_dist(q, *self._bank(p)) for p in cands}
         match = self.match_product(dists) if product not in self.products else {"product": product, "candidates": [], "forced": True}
         res = {"status": "ok", "match": match, "timing_s": {}}
         p = match["product"]
+        if M is not None:
+            res["alignment"] = alignment_info(M, align, photo.shape[:2], force_align)
+        if p is None and M is None and align and align.get("affine") is not None:
+            return self(photo, product, align, force_align=True)     # unknown as framed: retry straightened
         if p is None:
             res.update(status="produit inconnu",
                        reason="la photo ne ressemble à aucun produit appris par le module d'anomalies "
-                              f"({', '.join(self.products)}) : pas de verdict d'anomalie possible pour cette carte")
+                              f"({', '.join(self.products)}) : pas de verdict d'anomalie possible pour cette carte"
+                              + (" (même après redressement sur la référence de la carte identifiée)" if M is not None else ""))
             res["timing_s"]["total"] = round(time.perf_counter() - t0, 3)
             return res
         meta = self.products[p]["meta"]
@@ -129,8 +179,14 @@ class PcbaAnomalyAnalyzer:
         score = float(d.max())
         thr = float(meta["threshold"])
         # anomaly map at the photo size (same post-processing as the evaluation: bilinear + Gaussian blur)
-        H, W = img.shape[:2]
+        H, W = photo.shape[:2]
         m256 = cv2.GaussianBlur(cv2.resize(d, (256, 256), interpolation=cv2.INTER_LINEAR), (0, 0), meta.get("sigma", 4.0))
+        if M is not None:   # map computed in the reference frame -> back onto the photo (0 outside the board)
+            Hr, Wr = img.shape[:2]
+            m_ref = cv2.resize(m256, (Wr, Hr), interpolation=cv2.INTER_LINEAR)
+            m_ph = cv2.warpAffine(m_ref, M, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
+                                  borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+            m256 = cv2.resize(m_ph, (256, 256), interpolation=cv2.INTER_AREA)
         regions = []
         if score >= thr:
             mask = (m256 >= thr).astype(np.uint8)

@@ -146,6 +146,7 @@ Voir l'en-tête de `app/server.py` (liste complète). Documentation interactive 
 ### G — Anomalies de cartes assemblées (PCBA) ✅ (4 produits VisA)
 * **Méthode** : PatchCore (WideResNet50 couches 2+3, 256 px, banque mémoire = coreset **1 %**) — D-P20. Réseau en ONNX (`models/pcba/pcba_backbone.onnx`, la réduction de canaux 1536→1024 est remplacée par sa matrice exacte), une banque par produit (`models/pcba/pcbX/bank.npy`). Pas de PyTorch sur le poste.
 * **Reconnaissance du produit** : distance médiane des patchs à chaque banque, comparée à une limite mesurée sur Colab (mi-chemin entre les cartes normales du produit et les photos des autres produits). Produit inconnu → pas de verdict d'anomalie.
+* **Redressement sur la carte identifiée** (D-P25, 28/11) : PatchCore ne connaît que le cadrage de ses photos d'apprentissage. Si la photo est identifiée dans la bibliothèque, la transformation trouvée par l'identification (ORB + RANSAC) sert à redresser la photo dans le cadre de la référence **quand le cadrage diffère nettement** (rotation > 3°, taille de la carte dans le cadre > 10 % ou décalage du centre > 8 % du cadre ; l'angle est lu en pixels, l'échelle et le décalage relativement au cadre), ou quand aucun produit ne reconnaît la photo telle quelle. Zones et carte de chaleur sont reportées sur la photo d'origine. La photo de référence de la bibliothèque doit être cadrée comme les photos d'apprentissage. Résultats § 9.8.
 * **Sortie** : score / seuil (seuil choisi sur la moitié A pour ≈ 5 % de fausses alarmes), carte de chaleur, zones A1, A2… ; verdict « À VÉRIFIER » si anomalie (méthode non supervisée : elle dit *où*, pas *quoi*).
 * Comparaison PatchCore 10 % / 1 %, PaDiM et EfficientAD : § 9.8.
 
@@ -203,6 +204,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | D-P22 | Gerber : **lecteur RS-274X écrit pour le projet** plutôt que `gerbonara`/`pygerber`. | Pas de dépendance nouvelle (règle : ne pas installer de paquets inconnus) ; le sous-ensemble utile est petit et testé par l'aller-retour écriture → lecture des cartes synthétiques. |
 | D-P23 | OCR : **modèles du zoo OpenCV** exécutés par OpenCV DNN, pas Tesseract / PaddleOCR / EasyOCR. | Rien à installer (OpenCV déjà présent), modèles officiels sous Apache-2.0, ≈ 36 Mo. Remplace D-P13 (« reporté ») ; reste expérimental faute de données réelles. |
 | D-P24 | Évaluations **synthétiques** pour Gerber et OCR, présentées comme telles. | Aucun jeu public adapté (Gerber + photos ; marquages libres). Le synthétique sert à trouver les bogues et à mesurer les limites (taille des défauts, rotation, sérigraphie), pas à promettre une performance réelle. |
+| D-P25 | Anomalies PCBA : **redresser la photo sur la référence de la carte identifiée** avant PatchCore, mais **seulement** si le cadrage diffère nettement (ou si aucun produit n'est reconnu). | Lève la limite « photo cadrée comme à l'apprentissage » (§ 9.8). Prudence : les seuils et l'AUROC 0,963 ont été mesurés **sans** redressement sur des photos de la station ; les photos cadrées comme la référence restent traitées comme mesuré (mais des photos de station peuvent dépasser 3° : 2 photos sur 4 dans l'essai, § 9.8). L'échelle est mesurée en coordonnées normalisées (la référence est stockée à une autre résolution que les photos). |
 
 ---
 
@@ -225,6 +227,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | 4i — Gerber | lecteur + recalage + différence | 🧪 synthétique |
 | 4j — OCR | marquages des circuits intégrés | 🧪 synthétique |
 | 6 — Guide | `docs/guide/GUIDE_TP_PCB_Intelligence.pdf` (refaire tout le projet pas à pas) | ✅ |
+| 4k — Redressement PCBA | photo tournée / zoomée redressée sur la carte identifiée (28/11) | ✅ (§ 9.8) |
 
 ---
 
@@ -269,7 +272,7 @@ Limite : sur PKU, les photos d'une même carte sont la **même prise de vue** av
 * **Annotations incomplètes** (planche `reports/platform/components_rf100_labels_example.jpg`) : précision et erreur de comptage mesurées seront pessimistes.
 
 ### 9.6 Tests automatiques
-`pytest` : **20 tests verts** (11 d'origine ; 9 nouveaux : BOM, verdict, identification sur cartes synthétiques, API de bout en bout avec PDF, CSV, assistant, bibliothèque et suppression, fournisseur Claude avec faux client et repli local).
+`pytest` : **28 tests verts** au 28/11 (20 au départ, puis Gerber, OCR, haut rappel, PCBA, redressement : `tests/test_new_modules.py`) — (11 d'origine ; 9 nouveaux : BOM, verdict, identification sur cartes synthétiques, API de bout en bout avec PDF, CSV, assistant, bibliothèque et suppression, fournisseur Claude avec faux client et repli local).
 
 ### 9.7 Détecteur de composants (Colab NB10, 2026-11-27 ; `reports/platform/components_training/`, `reports/platform/components_cpu_check.json`)
 Données reconstruites sur Colab, **identiques** à l'audit du PC (SHA-256 des fichiers source et empreinte des étiquettes vérifiées). Classes « Resistor/Capacitor Jumper » fusionnées (19 classes). GPU T4.
@@ -309,6 +312,22 @@ sur les cartes normales de A). I-AUROC : 1 = parfait, 0,5 = hasard.
 - **Essai de bout en bout** (photo pcb3 avec broches tordues, interface) : produit pcb3 reconnu, score 1,67 pour un seuil 1,04, zone A1 sur les broches, verdict « À VÉRIFIER », 13 composants, 6,1 s au total. L'OCR, lancé sur les circuits intégrés de cette vraie photo, a lu « 3362 » (juste, potentiomètre) mais « 309H » au lieu de « LM393 » : exemple réel de la limite de l'OCR (§ 9.11).
 - Figures : `reports/platform/pcba/demo_pcb1..4.jpg`, `reports/platform/guide/annotee_pcba_anomalie.jpg`. Données : `summary.json`, `cpu_parity.json`, `onnx_check.json`.
 
+**Redressement sur la carte identifiée** (28/11, `scripts/plat_24_pcba_alignment_eval.py`, `reports/platform/pcba/alignment_eval.json`).
+Bibliothèque = les 4 photos de référence VisA (normales). Pour chaque produit, la photo d'anomalie (moitié B, autre photo que la référence) et la photo de référence elle-même, chacune sous 9 cadrages : droite, rotations 5°, 12° (+ ×0,8, assombrie), 25°, 45°, 90°, 180°, ×0,7, 8° (+ ×1,15, éclaircie). 72 cas, ≈ 8 min sur ce PC.
+
+| 72 cas (36 anomalies, 36 normales) | sans redressement | avec redressement (politique déployée) |
+|---|---|---|
+| Identification de la carte | 72 / 72 | 72 / 72 |
+| Anomalies jugées (produit reconnu) | 15 / 36 | **36 / 36** |
+| Anomalies détectées | 13 / 36 | **34 / 36** |
+| Normales jugées CONFORME | 5 / 36 | **35 / 36** |
+| Mauvais produit | 0 | 0 |
+
+- Redressement appliqué dans 65 cas sur 72. Les 2 anomalies manquées concernent la photo pcb1, juste sous le seuil 1,10 : tournée de 180° (elle est alors cadrée comme la référence, donc **non** redressée : 1,08) et réduite à ×0,7 (redressée : 1,08). C'est le rappel faible connu de pcb1 (69 %). 1 fausse alarme : la référence pcb1 tournée de 12°, réduite et assombrie (1,11 pour 1,10).
+- Sans redressement, une rotation de 5° suffit déjà à faire passer les cartes normales au-dessus du seuil (pcb2 : 0,86 → 1,12) et une rotation de 25° ou plus rend le plus souvent le produit « inconnu » (quand il est reconnu, comme pcb4 à 90°, la carte normale sort en fausse alarme : 1,81).
+- **Les photos de la station ne sont pas toujours laissées telles quelles** : sur les 4 photos d'anomalie VisA non modifiées, 2 sont redressées — pcb1 (photo **retournée de 180°** par rapport à la référence : score 1,03 manqué → 1,62 détecté) et pcb4 (3,25° : 1,25 → 1,56). Les seuils n'ayant pas été mesurés sur des photos redressées, cela fait partie de ce qui reste à mesurer.
+- **Ce qui n'est pas mesuré** : le taux de fausses alarmes sur des photos normales **jamais vues** (les « normales » ci-dessus sont la photo de référence, image d'entraînement ; VisA n'est pas sur ce PC). Les photos transformées sont synthétiques (rotation numérique, bords en miroir), pas de vraies prises de vue sous un autre angle (pas de perspective, pas d'ombres différentes).
+
 ### 9.9 Mode haut rappel (cartes nues)
 * Mesuré en validation (`models/final/pcb_detector_thresholds.json`, colonne `max_recall`) : rappel maximal atteignable par classe de 84 % (rayure) à 100 % (trou manquant, trou décentré), contre ≈ 90 % au seuil standard.
 * Essai de fonctionnement sur **une** photo DeepPCB (groupe 00041, 10 défauts annotés, téléchargée depuis le dépôt public) : standard 10/10 défauts trouvés, 0 fausse alarme ; haut rappel 10/10 et **2 détections supplémentaires, toutes deux fausses**. Une seule image : ce n'est pas une mesure de précision.
@@ -343,7 +362,7 @@ Sans la recherche d'orientation (première version), les puces tournées tombaie
 1. **Nouvelle station = adaptation nécessaire** (2 % des défauts trouvés sans adaptation, 71 % avec 10 images annotées, 84 % avec 53). La plateforme ne change rien à ce point ; le détecteur de composants aura probablement le même problème.
 2. **Petits défauts (< 16 px)** : 50 % trouvés seulement (rapport partie 1).
 3. **Code de préparation des données** : restauré (D-P15) dans sa version du 9 nov. ; les scripts `p1_00`–`p1_04`, `p1_12` peuvent de nouveau tourner, à condition de retélécharger les jeux bruts dans `data/raw/`.
-4. **Anomalies PCBA** : la photo doit être **cadrée comme à l'apprentissage** (carte à plat, même orientation) : la même carte pcb3 tournée de 12° et réduite à 80 % est rejetée en « produit inconnu » (`samples/07`), alors que l'identification ORB la reconnaît. Recaler la photo sur la référence identifiée avant PatchCore serait la prochaine amélioration. 4 produits seulement (VisA pcb1–pcb4) ; une nouvelle carte demande ≈ 100 à 900 photos normales et un passage sur Colab. Le modèle supervisé YOLO-seg de la partie 2 n'est pas réintégré (il apprenait les défauts de VisA, pas une carte quelconque).
+4. **Anomalies PCBA** : une photo tournée ou zoomée n'est jugée que si la carte est **identifiée** dans la bibliothèque (elle est alors redressée sur la référence, D-P25) ; sans identification, la photo doit être cadrée comme à l'apprentissage. Le redressement est une similitude (rotation, échelle, translation) : une photo prise **en biais** (perspective) n'est pas corrigée. Fausses alarmes sur photos normales jamais vues après redressement : non mesurées (§ 9.8). 4 produits seulement (VisA pcb1–pcb4) ; une nouvelle carte demande ≈ 100 à 900 photos normales et un passage sur Colab. Le modèle supervisé YOLO-seg de la partie 2 n'est pas réintégré (il apprenait les défauts de VisA, pas une carte quelconque).
 5. **Composants** : précision modeste (mAP50 test 0,45) et **comptage approximatif** (≈ 56 % d'erreur relative par type) ; petits CMS et réseaux de résistances souvent manqués ; un seul jeu de données ; jamais testé sur de vraies photos de station (R2).
 6. **BOM** : ne vérifie que des **nombres par type**, pas les valeurs, les références ni la polarité.
 7. **Assistant local** : réponses à base de règles ; pas de compréhension de l'image au-delà des détecteurs.
@@ -361,7 +380,7 @@ Sans la recherche d'orientation (première version), les puces tournées tombaie
 | R1 | ~~Exécuter NB10, intégrer l'ONNX, mesurer la latence CPU~~ — **fait** (§ 9.7) ; reste : C03 (effet de la fusion) et un modèle plus grand ou des tuiles pour les petits CMS | Colab |
 | R2 | Tester composants + BOM sur de vraies photos de cartes assemblées (prises au téléphone) | quelques photos + leurs BOM |
 | R3 | ~~Brancher un VLM~~ — Claude vision prêt (D-P16) ; reste : l'activer (clé API, accord pour envoyer les photos) et l'évaluer sur des questions réelles | clé API |
-| R4 | ~~Anomalies PCBA~~ — **fait** (PatchCore 1 %, § 9.8) ; reste : ajouter un produit à partir de photos de la station | photos normales d'une carte |
+| R4 | ~~Anomalies PCBA~~ — **fait** (PatchCore 1 %, § 9.8) ; ~~redressement~~ fait (D-P25) ; reste : mesurer les fausses alarmes du redressement sur les normales de la moitié B de VisA (Colab, CPU suffit), ajouter un produit à partir de photos de la station | VisA sur Colab ; photos normales d'une carte |
 | R5 | ~~Haut rappel, PaDiM~~ — **faits** (§ 9.8, § 9.9) ; reste : **EfficientAD** (`colab/NB11b_efficientad.ipynb`, ≈ 1 h 20 de T4) et la précision du haut rappel sur les prédictions de validation | Colab |
 | R1b | **C03** (`colab/NB10b_composants_C03.ipynb`, ≈ 1 h de T4) : n'installer que s'il bat C02 en validation | Colab |
 | R6 | ~~OCR~~ — **expérimental fait** (§ 9.11) ; reste : l'évaluer sur de vraies photos haute résolution de circuits intégrés | photos de puces |

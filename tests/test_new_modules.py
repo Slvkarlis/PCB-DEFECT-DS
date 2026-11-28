@@ -94,3 +94,33 @@ def test_pcba_unknown_product_gives_no_verdict():
     r = an(fake_board(9))
     assert r["status"] == "produit inconnu"
     assert "verdict" not in r or r["verdict"] is None
+
+
+def test_pcba_rotated_photo_is_judged_after_alignment_on_identified_reference(tmp_path):
+    """samples/07 = samples/03 rotated 12°, x0.8, darker: unknown without alignment, pcb3 anomaly with it."""
+    from pcbdet.service.identify import BoardLibrary
+    from pcbdet.service.pcba import PcbaAnomalyAnalyzer, needs_alignment
+    an = PcbaAnomalyAnalyzer()
+    if not an.available:
+        pytest.skip("PCBA models absent")
+    ref = cv2.imread(str(ROOT / "samples/03_pcba_pcb3_broches_tordues.jpg"))
+    rot = cv2.imread(str(ROOT / "samples/07_identification_pcb3_tournee.jpg"))
+    lib = BoardLibrary(tmp_path / "boards")
+    lib.add(ref, "pcb3", board_type="assembled")
+    b = lib.identify(rot)["identified"]
+    assert b is not None and needs_alignment(b["affine_to_reference"], rot.shape[:2], lib.get(b["id"])["size"])
+    assert an(rot)["status"] == "produit inconnu"
+    r = an(rot, align={"affine": b["affine_to_reference"], "size": lib.get(b["id"])["size"], "board": "pcb3"})
+    assert r["status"] == "ok" and r["product"] == "pcb3" and r["anomalous"]
+    assert abs(r["alignment"]["rotation_deg"] - 12) < 1.0 and abs(r["alignment"]["scale"] - 1.25) < 0.05
+    x1, y1, x2, y2 = r["regions"][0]["box"]                        # zone in PHOTO coordinates, on the bent pins
+    assert 300 < (x1 + x2) / 2 < 760 and 420 < (y1 + y2) / 2 < 720
+    assert len(r["map"]) == 64 and len(r["map"][0]) == 64
+
+
+def test_needs_alignment_ignores_near_identity():
+    from pcbdet.service.pcba import needs_alignment
+    # same framing at another resolution (reference stored at 0.72x): no straightening
+    assert not needs_alignment([[0.72, 0.0, 2.0], [0.0, 0.72, -1.0]], (1000, 1500), (1080, 720))
+    assert needs_alignment([[-0.72, 0.0, 1080.0], [0.0, -0.72, 720.0]], (1000, 1500), (1080, 720))   # upside down
+    assert needs_alignment([[0.5, 0.0, 270.0], [0.0, 0.5, 180.0]], (1000, 1500), (1080, 720))       # board 0.7x smaller
