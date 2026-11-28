@@ -604,8 +604,22 @@ parfois 90/180/270°, zoom, luminosité).
 :::attention
 Résultat honnête et mitigé : le redressement fait **juger** toutes les photos et retrouve les anomalies, mais les
 fausses alarmes montent. Pour pcb3 et pcb4 elles restent vers 10 % ; pour pcb1 (34–40 %) et pcb2 (jusqu'à 70 %)
-elles sont trop hautes, parce que les seuils ont été choisis sur des photos **non redressées**. Correctif prévu, pas
-encore fait : choisir les seuils sur des photos redressées de la moitié A.
+elles sont trop hautes.
+:::
+
+Première idée de correctif : les seuils ont été choisis sur des photos **non redressées** ; on les choisit donc à
+nouveau, avec la même règle (5 % de fausses alarmes), sur les photos **redressées** de la moitié A
+(`colab/NB13_visa_moitie_A.ipynb` sur Colab CPU, puis `python -I scripts/plat_27_pcba_aligned_thresholds.py`).
+Vérification sur la moitié B, photos recadrées : fausses alarmes 32 % → 3,5 %… mais anomalies trouvées 92 % → 44 %,
+et seulement 10 % / 12 % pour pcb1 / pcb2.
+
+:::explication
+**Pourquoi le seuil ne suffit pas.** Un seuil ne fait que déplacer le compromis entre fausses alarmes et anomalies
+manquées ; il ne peut pas séparer des scores qui se chevauchent. L'I-AUROC mesure justement cette séparation, sans
+seuil : sur les photos redressées de la moitié A, 0,79 pour pcb1 et 0,69 pour pcb2 (0,91 et 0,96 pour pcb3, pcb4).
+Ce sont les **scores** de pcb1 et pcb2 redressés qui sont mauvais. Les nouveaux seuils n'ont donc pas été déployés :
+dans un outil d'inspection, une fausse alarme coûte une vérification, une anomalie manquée part chez le client.
+Pistes : apprendre les banques avec des photos redressées, ou redresser moins souvent pcb1.
 :::
 
 Dans l'interface : onglet **Cartes**, ajoutez `samples/03_pcba_pcb3_broches_tordues.jpg` (type assemblée), puis
