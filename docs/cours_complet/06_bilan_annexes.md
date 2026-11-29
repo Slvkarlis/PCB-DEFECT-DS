@@ -167,6 +167,7 @@ Chaque chiffre de ce cours se retrouve dans `docs/PLATEFORME.md` (plateforme), `
 3. Il ne sert à rien : il trie les cartes comme le ferait le hasard (pile ou face).
 4. Parce que, quand on réduit la photo, le défaut passe de quelques dizaines de pixels à quelques pixels : sa taille
    apparente devient trop petite pour que le modèle le reconnaisse.
+   Attention : au chapitre 8, on verra que pour la première tentative ce n'était pas la cause principale.
 
 ### Chapitre 12
 

@@ -96,37 +96,59 @@ mauvais : c'est que vous avez appris à une **certaine taille**. Un réseau de n
 ### L'hypothèse de départ : l'effondrement de résolution
 
 Quand on réduit une photo de 3 000 px à 640 px, tout est divisé par environ 5. Un défaut de 25 pixels n'en fait plus
-que 5 : il devient difficile à voir. C'était l'hypothèse de départ pour expliquer les problèmes 1 et 4.
+que 5 : il devient difficile à voir. C'était l'**hypothèse de départ** pour expliquer les problèmes 1 et 4. Une
+hypothèse n'est qu'une idée : il fallait la vérifier par une mesure. Spoiler : la mesure a montré qu'elle n'était **pas
+la cause principale**.
 
-![Réduire une grande photo à 640 px écrase les petits défauts.](cours/figures/fig03_resolution_collapse.png)
+![Hypothèse de départ (pas la cause principale, voir plus bas) : réduire une grande photo à 640 px rend les défauts minuscules.](cours/figures/fig03_resolution_collapse.png)
 
-### La mesure qui l'a prouvé
+### L'expérience : les mêmes défauts, dans des images de tailles différentes
 
-Pour vérifier l'hypothèse, deux petits modèles identiques (YOLO11n) ont été comparés sur les mêmes défauts des cartes
-PKU de test. Le premier refait la première tentative (photo entière réduite à 640 px). Le second utilise des **tuiles
-à échelle fixe**. On leur donne la même zone de carte, mais à des tailles d'image différentes.
+On prend les photos PKU de test (environ 3 000 px de large). Autour d'un défaut, on découpe un carré (un
+**recadrage**) de 640, 1 024, 1 536 ou 2 048 px, ou bien on garde la photo entière. Chaque image est donnée à deux
+petits modèles identiques (YOLO11n) qui ne travaillent pas de la même façon :
 
-| Taille de l'image donnée | Photo entière réduite à 640 px (1re tentative) | Tuiles à échelle fixe |
-|---|---|---|
-| 640 px | **0,7 %** des défauts trouvés | 91 % |
-| 1 024 px | 34 % | 92 % |
-| 1 536 px | 73 % | 90 % |
-| 2 048 px | 87 % | 90 % |
-| photo entière (≈ 3 000 px) | 88 % | 92 % |
+- **Modèle A, la première tentative.** Il a appris sur des photos entières réduites à 640 px. Et quelle que soit
+  l'image qu'on lui donne, il la **réduit à 640 px** avant de regarder. Donc plus l'image donnée est grande, plus le
+  défaut est rétréci.
+- **Modèle B, les tuiles à échelle fixe.** Il réduit toujours l'image de moitié (×0,5), puis la découpe en tuiles de
+  640 px. Le défaut garde donc **toujours la même taille**, quelle que soit l'image donnée.
 
-La première tentative passe de 0,7 % à 88 % selon la taille de l'image : c'est exactement le problème 1. Le pipeline
-à tuiles reste autour de 90 % quoi qu'il arrive.
+Un défaut PKU typique mesure environ **65 pixels** sur la photo d'origine. Voici la taille qu'il a **quand le modèle le
+regarde**, et la part des défauts trouvés :
 
-**Mais attention à la lecture.** La première tentative avait appris sur des photos entières **réduites** à 640 px : elle
-connaît donc les défauts **petits**. Quand on lui donne un recadrage de 640 px, rien n'est réduit : les défauts
-apparaissent environ **5 fois plus gros** que ce qu'elle a appris, et elle ne les reconnaît plus (0,7 %). Sur la photo
-entière, réduite comme à l'entraînement, elle retrouve 88 %. La cause principale du problème 1 n'est donc pas que les
-défauts deviennent trop petits : c'est que **l'échelle à l'utilisation ne correspond pas à l'échelle de l'apprentissage**.
-Une autre mesure le confirme : si on donne au même modèle des images de 2 560 px au lieu de 640 px, son score
-s'effondre (mAP50 0,765 → 0,032).
+| Image donnée | Modèle A : taille du défaut vue | Modèle A : défauts trouvés | Modèle B : taille vue | Modèle B : défauts trouvés |
+|---|---|---|---|---|
+| recadrage 640 px | ≈ 65 px (pas réduit) | **0,7 %** | ≈ 33 px | 91 % |
+| recadrage 1 024 px | ≈ 41 px | 34 % | ≈ 33 px | 92 % |
+| recadrage 1 536 px | ≈ 27 px | 73 % | ≈ 33 px | 90 % |
+| recadrage 2 048 px | ≈ 21 px | 87 % | ≈ 33 px | 90 % |
+| photo entière (≈ 3 000 px) | ≈ 14 px (**comme à l'entraînement**) | 88 % | ≈ 33 px | 92 % |
 
-**Hypothèse corrigée.** L'« effondrement de résolution » existe, mais il coûte peu de rappel sur les photos PKU
-entières, car leurs défauts restent assez gros même réduits. Le vrai coupable est le **décalage d'échelle**. Le tuilage règle les deux à la fois.
+### Ce que le tableau montre
+
+Si l'hypothèse de départ était juste (« défaut trop petit = défaut raté »), le modèle A devrait faire **mieux** quand le
+défaut est **plus gros**. C'est l'inverse : il fait 0,7 % quand le défaut est le plus gros (65 px) et 88 % quand il est
+le plus petit (14 px).
+
+L'explication : le modèle A a appris sur des défauts d'environ 14 px. Il les cherche **à cette taille-là**. Plus le défaut
+vu s'éloigne de 14 px, moins il le reconnaît, même s'il est plus gros et plus net. C'est l'histoire des fourmis à
+l'envers : on a appris à les reconnaître de loin, et de près on ne les reconnaît plus.
+
+Une deuxième mesure le confirme dans l'autre sens. On donne au modèle A la photo entière, mais réduite à 2 560 px au lieu
+de 640 px : les défauts sont 4 fois plus gros que d'habitude, et son score s'effondre (mAP50 0,765 → 0,032).
+
+Le modèle B, lui, voit toujours les défauts à environ 33 px, la taille où il a appris. Il reste donc autour de 90 % sur
+toutes les lignes.
+
+### Conclusion : hypothèse corrigée
+
+- **La vraie cause du problème 1 est le décalage d'échelle.** Un détecteur ne marche bien qu'à la **taille apparente**
+  où il a appris. Si on lui montre les défauts plus gros **ou** plus petits, il les rate.
+- **L'« effondrement de résolution » existe, mais il coûte peu ici.** Sur la photo entière, les défauts PKU réduits font
+  encore environ 14 px : le modèle A en trouve 88 %, contre 92 % pour le modèle B. Il deviendrait grave pour des défauts
+  beaucoup plus petits.
+- **Le tuilage règle les deux à la fois.** Il fixe la taille apparente des défauts, et il évite de trop les réduire.
 
 ### La solution en deux gestes
 
