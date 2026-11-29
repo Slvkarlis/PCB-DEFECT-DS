@@ -21,7 +21,10 @@ Le détecteur de défauts E013 est utilisé **sans modification**.
 Tout est décrit (audit, architecture, décisions, résultats mesurés, limites, feuille de route) dans **`docs/PLATEFORME.md`**.
 
 Documents à lire :
-- `cours/00_sommaire.md` : le **cours complet** en français, qui explique le projet depuis zéro.
+- `docs/cours_complet/COURS_PCB_Intelligence.pdf` : **le cours de tout le projet, avec des mots simples** (parties 1 et 2,
+  plateforme, redressement, bilan), 45 pages ; source `docs/cours_complet/*.md`, régénéré par
+  `scripts/make_guide_pdf.py --src docs/cours_complet --out docs/cours_complet/COURS_PCB_Intelligence.pdf --footer "Cours — PCB Intelligence"`.
+- `cours/00_sommaire.md` : le cours technique des parties 1 et 2, chapitre par chapitre.
 - `reports/rapport_partie1.md`, `reports/rapport_partie2.md` : les rapports de résultats.
 - `JOURNAL.md` : toutes les décisions, expériences et problèmes, dans l'ordre chronologique.
 - `PROGRESS.md` : l'état d'avancement, pour reprendre le travail.
