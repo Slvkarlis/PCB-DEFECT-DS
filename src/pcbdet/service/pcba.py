@@ -55,21 +55,49 @@ def framing_change(affine, photo_hw, ref_wh) -> dict:
     return {"rotation_deg": rot, "scale": scale, "shift": float(np.hypot(cx / Wr - 0.5, cy / Hr - 0.5))}
 
 
-def needs_alignment(affine, photo_hw, ref_wh, max_rot_deg: float = 3.0, max_scale: float = 0.10, max_shift: float = 0.08) -> bool:
+def angle_diff(a: float, b: float) -> float:
+    """Signed difference a - b of two angles in degrees, in [-180, 180)."""
+    return (a - b + 180.0) % 360.0 - 180.0
+
+
+def nearest_orientation(rot_deg: float, orientations) -> float:
+    return min(orientations, key=lambda o: abs(angle_diff(rot_deg, o)))
+
+
+def reorient(affine, ref_wh, orientation: float) -> np.ndarray:
+    """photo -> reference affine, followed by a turn of the reference frame by `orientation` (0 or 180 degrees
+    only: a quarter turn would change the frame's aspect ratio). With 180, the straightened photo keeps the
+    board upside down, as in the training photos taken in that orientation."""
+    M = np.asarray(affine, np.float64)
+    if orientation % 360 == 0:
+        return M
+    assert orientation % 360 == 180, orientation
+    Wr, Hr = ref_wh
+    R = np.array([[-1.0, 0.0, Wr - 1.0], [0.0, -1.0, Hr - 1.0]])
+    return np.hstack([R[:, :2] @ M[:, :2], (R[:, :2] @ M[:, 2] + R[:, 2])[:, None]])
+
+
+def needs_alignment(affine, photo_hw, ref_wh, max_rot_deg: float = 3.0, max_scale: float = 0.10, max_shift: float = 0.08,
+                    orientation: float = 0.0) -> bool:
     """True when the board is clearly rotated, zoomed or off-centre in the photo compared with its reference.
+
+    `orientation` (degrees): an orientation of the board learned by the product (model.json "orientations");
+    the rotation is measured from it, so a photo already in a learned orientation is not straightened.
 
     Deliberately conservative: the deployed thresholds (and the measured AUROC / false-alarm rate) were obtained
     on photos framed by the VisA station, WITHOUT straightening. Photos framed like the reference are left as
     they are, so their behaviour stays the measured one; only clearly different framings are straightened (a
     photo that no product recognises is also retried straightened, see PcbaAnomalyAnalyzer.__call__)."""
     f = framing_change(affine, photo_hw, ref_wh)
-    return abs(f["rotation_deg"]) > max_rot_deg or abs(f["scale"] - 1) > max_scale or f["shift"] > max_shift
+    if orientation % 360 == 180:       # the photo centre is mapped through the turned frame
+        f = framing_change(reorient(affine, ref_wh, 180), photo_hw, ref_wh)
+    return abs(angle_diff(f["rotation_deg"], 0.0)) > max_rot_deg or abs(f["scale"] - 1) > max_scale or f["shift"] > max_shift
 
 
-def alignment_info(M: np.ndarray, align: dict, photo_hw, forced: bool) -> dict:
+def alignment_info(M: np.ndarray, align: dict, photo_hw, forced: bool, orientation: float = 0.0) -> dict:
     f = framing_change(M, photo_hw, align["size"])
     return {"applied": True, "board": align.get("board"), "rotation_deg": round(f["rotation_deg"], 2),
-            "scale": round(f["scale"], 3), "shift": round(f["shift"], 3),
+            "scale": round(f["scale"], 3), "shift": round(f["shift"], 3), "orientation_deg": orientation,
             "why": "aucun produit reconnu sans redressement" if forced else "cadrage différent de la référence",
             "note": "photo redressée sur la référence de la carte identifiée avant l'analyse d'anomalies"}
 
@@ -98,6 +126,12 @@ class PcbaAnomalyAnalyzer:
         return {"available": True, "method": "PatchCore (WideResNet50, coreset 1 %), non supervisé",
                 "products": {k: {"threshold": v["meta"]["threshold"], "metrics_half_B": v["meta"]["metrics"].get("half_B")}
                              for k, v in self.products.items()}}
+
+    def orientations(self, product: str | None = None) -> list[float]:
+        """Orientations of the board learned by a product (model.json "orientations", default [0]: the
+        reference's); without a product, those of all products (the product is only known after scoring)."""
+        prods = [product] if product in self.products else list(self.products)
+        return sorted({float(o) for p in prods for o in self.products[p]["meta"].get("orientations", [0])})
 
     def _session(self):
         if self._sess is None:
@@ -143,19 +177,34 @@ class PcbaAnomalyAnalyzer:
         best = rows[0] if rows and rows[0]["match"] else None
         return {"product": best["product"] if best else None, "candidates": rows}
 
-    def __call__(self, img: np.ndarray, product: str | None = None, align: dict | None = None, force_align: bool = False) -> dict:
+    def __call__(self, img: np.ndarray, product: str | None = None, align: dict | None = None, force_align: bool = False,
+                 orientation: float | None = None) -> dict:
         """align (optional, from board identification): {"affine": 2x3 photo->reference, "size": [W, H] of the
         reference, "board": name}. PatchCore only knows the framing of its training photos; a rotated or
         zoomed photo of a known board is first warped into the frame of its library reference (which must
-        be framed like the training photos), and the zones / map are warped back onto the photo."""
+        be framed like the training photos), and the zones / map are warped back onto the photo.
+
+        Orientation: some products were photographed in two orientations (VisA pcb1: connector up or down,
+        model.json "orientations": [0, 180]). The rotation is measured from the nearest learned orientation,
+        and a photo is straightened into that orientation, not always into the reference's: turning a photo
+        upside down puts its lighting and shadows where no training photo had them (docs/PLATEFORME.md § 9.8).
+        If the product found does not know that orientation, the photo is analysed again aimed at 0°."""
         if not self.available:
             return {"status": "indisponible", **self.info()}
         t0 = time.perf_counter()
         photo = img
         M = None
-        if align and align.get("affine") is not None and (force_align or needs_alignment(align["affine"], photo.shape[:2], align["size"])):
-            M = np.asarray(align["affine"], np.float64)
+        target = 0.0
+        if align and align.get("affine") is not None:
+            if orientation is not None:
+                target = float(orientation)
+            else:
+                rot = framing_change(align["affine"], photo.shape[:2], align["size"])["rotation_deg"]
+                target = nearest_orientation(rot, self.orientations(product))
+        if align and align.get("affine") is not None and (force_align or needs_alignment(align["affine"], photo.shape[:2], align["size"],
+                                                                                         orientation=target)):
             Wr, Hr = (int(v) for v in align["size"])
+            M = reorient(align["affine"], (Wr, Hr), target)
             img = cv2.warpAffine(photo, M, (Wr, Hr), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         q, (h, w) = self.features(img)
         cands = [product] if product in self.products else list(self.products)
@@ -163,10 +212,12 @@ class PcbaAnomalyAnalyzer:
         match = self.match_product(dists) if product not in self.products else {"product": product, "candidates": [], "forced": True}
         res = {"status": "ok", "match": match, "timing_s": {}}
         p = match["product"]
+        if p is not None and target != 0 and target not in self.orientations(p):
+            return self(photo, product, align, force_align, orientation=0.0)    # orientation unknown to this product
         if M is not None:
-            res["alignment"] = alignment_info(M, align, photo.shape[:2], force_align)
+            res["alignment"] = alignment_info(M, align, photo.shape[:2], force_align, target)
         if p is None and M is None and align and align.get("affine") is not None:
-            return self(photo, product, align, force_align=True)     # unknown as framed: retry straightened
+            return self(photo, product, align, force_align=True, orientation=orientation)   # unknown as framed: retry straightened
         if p is None:
             res.update(status="produit inconnu",
                        reason="la photo ne ressemble à aucun produit appris par le module d'anomalies "

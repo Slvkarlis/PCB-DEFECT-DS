@@ -124,3 +124,16 @@ def test_needs_alignment_ignores_near_identity():
     assert not needs_alignment([[0.72, 0.0, 2.0], [0.0, 0.72, -1.0]], (1000, 1500), (1080, 720))
     assert needs_alignment([[-0.72, 0.0, 1080.0], [0.0, -0.72, 720.0]], (1000, 1500), (1080, 720))   # upside down
     assert needs_alignment([[0.5, 0.0, 270.0], [0.0, 0.5, 180.0]], (1000, 1500), (1080, 720))       # board 0.7x smaller
+
+
+def test_learned_orientation_180():
+    import numpy as np
+    from pcbdet.service.pcba import needs_alignment, nearest_orientation, reorient
+    up = [[-0.72, 0.0, 1080.0], [0.0, -0.72, 720.0]]        # photo upside down compared with the reference
+    # a product photographed in both orientations (VisA pcb1): an upside-down photo is not straightened
+    assert not needs_alignment(up, (1000, 1500), (1080, 720), orientation=180.0)
+    assert nearest_orientation(-178.5, [0.0, 180.0]) == 180.0 and nearest_orientation(-20.0, [0.0, 180.0]) == 0.0
+    # straightening into the 180 orientation keeps the board upside down: the photo centre stays at the centre
+    M = reorient(up, (1080, 720), 180.0)
+    assert np.allclose(M @ [750, 500, 1], [539, 359], atol=1.5)
+    assert np.allclose(M[:, :2], 0.72 * np.eye(2))
