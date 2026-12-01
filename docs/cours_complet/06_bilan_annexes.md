@@ -9,11 +9,11 @@
 | Identification de carte | ORB + RANSAC | fait | 24 / 24 connues, 24 / 24 inconnues rejetées |
 | Composants + BOM | YOLO11s 1 280 px (C02) | fait (indicatif) | mAP50 0,447 ; erreur de comptage ≈ 56 % |
 | Anomalies, cartes assemblées | PatchCore 1 % | fait | AUROC 0,963 ; 83 % trouvées ; 7,5 % de fausses alarmes |
-| Redressement | transformation de l'identification | fait, avec limite | toutes les photos jugées ; fiable pour pcb3/pcb4, trop de fausses alarmes pour pcb1/pcb2 |
+| Redressement | transformation de l'identification | fait, avec limite | toutes les photos jugées ; fiable pour pcb3/pcb4, trop de fausses alarmes pour pcb1/pcb2 (trois corrections essayées, aucune installée) |
 | Plan Gerber | lecteur RS-274X + superposition ECC | expérimental | cartes synthétiques seulement |
 | Lecture des marquages | modèles OCR d'OpenCV | expérimental | puces synthétiques seulement |
 | Assistant | règles locales ; Claude en option | fait | Claude désactivé par défaut |
-| EfficientAD, C03 | carnets Colab prêts | en attente | quota GPU gratuit de Colab épuisé |
+| EfficientAD, C03 | carnets Colab prêts | en attente | pas de GPU Colab gratuit disponible (essayé le 1er décembre) |
 
 ### Les limites honnêtes
 
@@ -40,7 +40,8 @@ Ces leçons valent pour n'importe quel projet d'intelligence artificielle.
    plateforme a révélé du code jamais enregistré dans git.
 3. **Une hypothèse n'est pas un résultat.** « Plus de diversité suffit à généraliser » semblait évident ; c'était faux.
 4. **Changer une seule chose à la fois**, et connaître le bruit du hasard (les graines) avant de crier victoire.
-5. **Regarder les exemples, pas seulement les chiffres.** Le bogue de fusion a été trouvé en regardant les boîtes.
+5. **Regarder les exemples, pas seulement les chiffres.** Le bogue de fusion a été trouvé en regardant les boîtes, et
+   les deux sens de pcb1 en regardant les photos.
 6. **Ne jamais régler sur le test.** Moitié A pour régler, moitié B pour mesurer. Même quand la tentation est forte.
 7. **Un seuil ne corrige pas un score qui ne sépare pas.** Il faut d'abord regarder l'AUROC.
 8. **Dire ce qu'on ne sait pas.** « Non mesuré », « expérimental », « à vérifier » : un outil honnête est plus utile
@@ -52,7 +53,7 @@ Ces leçons valent pour n'importe quel projet d'intelligence artificielle.
 | Priorité | Travail | Besoin |
 |---|---|---|
 | 1 | Tester sur de **vraies photos** : cartes nues, cartes assemblées avec leur BOM, puces en gros plan, une carte avec son Gerber | des photos de la ligne |
-| 2 | Corriger le redressement de pcb1 et pcb2 : banques réapprises sur photos redressées, ou tolérance de rotation par produit choisie sur la moitié A | GPU Colab (banques) ou CPU (tolérance) |
+| 2 | Corriger le redressement de pcb1 et pcb2 : banques réapprises sur photos redressées (tolérance par produit et orientations apprises déjà essayées, chapitre 28) | GPU Colab |
 | 3 | **EfficientAD** (carnet NB11b, environ 1 h 20 de GPU) : une troisième méthode d'anomalie | quota GPU Colab |
 | 4 | **C03** (carnet NB10b, environ 1 h de GPU) : 21 classes de composants ; à installer seulement s'il bat C02 en validation | quota GPU Colab |
 | 5 | Ajouter un nouveau produit au module d'anomalies (100 à 900 photos normales de la station) | photos + Colab |
@@ -76,7 +77,7 @@ Comparer le résultat avec `samples/LISEZMOI.md`.
 ./.venv/Scripts/python.exe -I -m pytest -q tests
 ```
 
-Résultat attendu : 28 tests réussis.
+Résultat attendu : 29 tests réussis.
 
 ### Refaire tout le projet
 
@@ -156,6 +157,8 @@ Chaque chiffre de ce cours se retrouve dans `docs/PLATEFORME.md` (plateforme), `
 | 28 nov. midi | Redressement des photos tournées (D-P25) | `8733d52` |
 | 28 nov. soir | Vrai test sur 396 photos jamais vues (moitié B) | `ec97a71` |
 | 28 nov. nuit | Essai de seuils pour photos redressées (moitié A), non installé | `750c46b` |
+| 29 nov. | Ce cours ; chapitre 8 corrigé | `74a098b`, `d0256f4` |
+| 1er déc. | pcb1 photographié dans deux sens ; tolérance par produit et orientations apprises essayées, non installées ; pas de GPU Colab disponible | `5b7aeeb` |
 
 ## Annexe 3 — Réponses aux questions
 
@@ -211,3 +214,6 @@ Chaque chiffre de ce cours se retrouve dans `docs/PLATEFORME.md` (plateforme), `
 5. Pour pcb1 et pcb2, les scores des photos redressées normales et anormales se mélangent (AUROC 0,69–0,79). Quel que
    soit le seuil, on laisse passer des anomalies ou on arrête des cartes normales : c'est le score qu'il faut améliorer,
    pas le seuil.
+6. Parce que la lumière et les ombres de la photo retournée viennent de l'autre côté : aucune photo d'apprentissage ne
+   ressemblait à ça. PatchCore compare des morceaux d'image ; ces morceaux-là ne ressemblent à rien dans sa banque, donc
+   le score monte. La banque connaissait déjà les deux sens : il ne fallait pas retourner la photo.

@@ -199,16 +199,57 @@ pcb2 serait bien pire que trop de fausses alarmes.
 **Conséquence pratique, écrite dans la documentation** : sur une photo **redressée** de pcb1 ou pcb2, une alarme
 (« À VÉRIFIER ») est souvent fausse et doit être confirmée à la main. Pour pcb3 et pcb4, le redressement est fiable.
 
+### Deuxième essai (1er décembre) : le vrai coupable de pcb1
+
+**Une tolérance par produit.** Premier réflexe : redresser moins souvent pcb1. Pour chaque produit, on essaie plusieurs
+tolérances (rotation de 3° à 30° ou aucune limite, échelle 10 à 20 %, décalage 8 à 16 %), on garde la meilleure sur la
+moitié A (anomalies trouvées moins fausses alarmes), puis on vérifie sur la moitié B. Seul pcb1 change : la meilleure
+tolérance est « **aucune limite de rotation** ». Étrange : pourquoi faudrait-il accepter n'importe quelle rotation ?
+
+**Regarder les chiffres de près, puis les images.** Pour la plupart des photos de station de pcb1, l'identification
+mesure une rotation de **178 à 180°**. On regarde ces photos :
+
+![pcb1 : la référence, deux photos de la station (connecteur en haut et en bas), et la photo « connecteur en bas » retournée.](reports/platform/pcba/pcb1_orientations.jpg)
+
+VisA a photographié pcb1 **dans deux sens** : connecteur en haut, comme la référence (38 photos de station sur 102 dans
+la moitié A), et connecteur en bas (64 sur 102). L'identification avait raison. La banque PatchCore a appris **les deux
+sens**, donc les photos de station étaient bien jugées sans redressement. Mais la règle « plus de 3° → redresser »
+retournait chaque photo « connecteur en bas » pour la mettre comme la référence. Regardez la dernière image : la carte
+est dans le bon sens, mais la lumière et les ombres viennent de l'autre côté. Aucune photo d'apprentissage ne
+ressemblait à ça : PatchCore voit une carte « anormale ». pcb2 et pcb3 n'ont que 1 à 3 photos à 180°, pcb4 aucune.
+
+**La correction essayée : les orientations apprises.** Chaque produit peut indiquer les sens dans lesquels il a été
+photographié (pcb1 : 0° et 180°, retenus parce qu'ils couvrent au moins 10 % des photos de station de la moitié A).
+La rotation est alors mesurée depuis le sens appris le plus proche : une photo déjà dans un sens appris n'est plus
+redressée, et une photo penchée est redressée vers le sens appris le plus proche. Résultat pour pcb1 sur la moitié B :
+
+| pcb1, moitié B | anomalies trouvées (avant → après) | fausses alarmes (avant → après) | photos redressées |
+|---|---|---|---|
+| Photos de station (98) | 92 % → 69 % | **34 % → 8 %** | 64 → 1 |
+| Photos recadrées (98) | 90 % → 88 % | 40 % → 40 % | 97 → 94 |
+
+**Décision : pas installé non plus.** La règle, fixée **avant** de regarder la moitié B, demandait de ne faire moins bien
+sur aucune des deux sortes de photos. Sur les photos de station, c'est en fait un retour au comportement sans
+redressement : beaucoup moins de fausses alarmes, mais aussi moins d'anomalies trouvées. Sur les photos recadrées,
+c'est un peu moins bien (une photo de moins jugée). Et surtout : même redressées **dans le bon sens**, les photos
+recadrées de pcb1 gardent 40 % de fausses alarmes. Le retournement expliquait les photos de station ; le redressement
+lui-même (image recalculée, bords recopiés, changement de taille) reste un problème pour pcb1.
+
+Le code de cette correction est en place mais **éteint** : aucun produit n'a de liste d'orientations, la plateforme se
+comporte exactement comme avant (les 29 tests passent, et les 9 échantillons donnent les mêmes résultats).
+
 ### Ce qui reste possible
 
-- Réapprendre les banques de pcb1 et pcb2 **avec des photos d'apprentissage redressées** (il faut le GPU de Colab).
-- Une tolérance de rotation **par produit**, choisie sur la moitié A (pour pcb1, les photos de station sont mieux jugées
-  sans redressement).
+- Réapprendre les banques de pcb1 et pcb2 **avec des photos d'apprentissage redressées** (il faut le GPU de Colab) :
+  le modèle apprendrait alors à quoi ressemble une carte normale **après** redressement.
+- (Essayés et non installés : des seuils pour photos redressées, une tolérance par produit, les orientations apprises.)
 
 :::retenir
 - Relever le seuil a fait baisser les fausses alarmes, mais a fait rater presque toutes les anomalies de pcb1 et pcb2.
 - Quand le score ne sépare pas (AUROC 0,69–0,79), **aucun seuil** ne peut le corriger.
 - Décision : ne pas installer, et documenter la limite. Un résultat négatif bien mesuré est un vrai résultat.
+- pcb1 a été photographié dans deux sens ; le redressement retournait la moitié des photos. Trouvé en **regardant les
+  images** après un chiffre bizarre (rotation de 180°).
 :::
 
 :::question
@@ -217,4 +258,6 @@ pcb2 serait bien pire que trop de fausses alarmes.
 3. Pourquoi le test à 72 cas ne suffisait-il pas pour mesurer les fausses alarmes ?
 4. Pourquoi n'a-t-on pas simplement changé la règle des 3° après avoir vu les résultats de la moitié B ?
 5. Expliquez avec vos mots pourquoi un nouveau seuil ne pouvait pas réparer pcb1 et pcb2.
+6. Pourquoi retourner une photo « connecteur en bas » de pcb1 la fait-elle paraître anormale, alors que la carte est
+   alors dans le même sens que la référence ?
 :::

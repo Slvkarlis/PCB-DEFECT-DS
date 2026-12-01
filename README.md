@@ -22,7 +22,7 @@ Tout est décrit (audit, architecture, décisions, résultats mesurés, limites,
 
 Documents à lire :
 - `docs/cours_complet/COURS_PCB_Intelligence.pdf` : **le cours de tout le projet, avec des mots simples** (parties 1 et 2,
-  plateforme, redressement, bilan), 45 pages ; source `docs/cours_complet/*.md`, régénéré par
+  plateforme, redressement, bilan), 49 pages ; source `docs/cours_complet/*.md`, régénéré par
   `scripts/make_guide_pdf.py --src docs/cours_complet --out docs/cours_complet/COURS_PCB_Intelligence.pdf --footer "Cours — PCB Intelligence"`.
 - `cours/00_sommaire.md` : le cours technique des parties 1 et 2, chapitre par chapitre.
 - `reports/rapport_partie1.md`, `reports/rapport_partie2.md` : les rapports de résultats.

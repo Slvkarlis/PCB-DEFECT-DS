@@ -171,6 +171,46 @@ doit donc être **calibré une fois** (mesuré sur quelques images, puis vérifi
 par image s'est révélée trop instable (elle donne tantôt ×0,49, tantôt ×1,0 sur des photos PKU dont le bon facteur est ×0,5).
 :::
 
+### Questions fréquentes sur ce chapitre
+
+**Le modèle B a-t-il été entraîné comme le modèle A ?** Presque. Même réseau (YOLO11n), mêmes poids de départ, mêmes
+cartes PKU d'entraînement (01, 04, 05, 07, 08, 12), mêmes retournements au hasard, mêmes réglages, même graine (42),
+et aucun des deux n'a vu de carte saine. Seules deux choses changent : la **préparation des images** (photo entière
+réduite à 640 px pour A ; photo ×0,5 découpée en tuiles pour B) et la durée (150 passages sur les données pour A, 80 pour
+B, qui voit plus d'images par passage). Ainsi, la différence de résultat vient de la préparation des images.
+
+**Alors réduire la photo, c'est mauvais ?** Non. Le problème n'est pas de réduire : c'est que la réduction est **fixe**.
+Le logiciel ramène toujours l'image entière à 640 px, quelle que soit sa taille. La taille du défaut **après réduction**
+dépend donc de la photo de départ. Calcul pour un défaut de 65 px (ce n'est pas une mesure) :
+
+| Largeur de la photo de départ | Taille du défaut une fois la photo réduite à 640 px |
+|---|---|
+| 1 500 px | ≈ 28 px |
+| 3 000 px (les photos d'entraînement) | ≈ 14 px : la taille apprise |
+| 6 000 px | ≈ 7 px |
+
+Le modèle A ne marche bien que sur la ligne du milieu, et seulement parce que ses photos d'entraînement avaient cette
+taille-là. Une autre caméra, une autre distance ou une autre carte changent la taille du défaut, et le modèle ne s'adapte pas.
+
+**C'est quoi exactement une tuile ?** Un carré de 640 px découpé dans la photo **déjà mise à l'échelle**, comme un
+carreau dans un carrelage. Pour une photo PKU de 3 000 px :
+
+1. On réduit **une seule fois** toute la photo d'un facteur fixe (×0,5) : elle fait 1 500 px. Ce facteur est choisi pour
+   que les défauts fassent ≈ 30 px.
+2. On la découpe en carrés de 640 px qui se chevauchent de 20 %.
+3. Le modèle analyse chaque carré **tel quel** : il fait déjà 640 px, il n'est plus réduit.
+4. On replace chaque boîte trouvée à sa position dans la photo entière, puis on fusionne les boîtes en double
+   (un défaut vu dans deux carrés qui se chevauchent).
+
+Donc, à l'intérieur d'une tuile, rien n'est réduit **de nouveau** ; mais la photo n'est pas à sa résolution d'origine :
+elle a été mise à l'échelle avant le découpage. Le facteur est choisi **par caméra**, pas par photo : la taille du défaut
+ne dépend plus de la taille de la photo.
+
+**Le modèle B est-il magique ?** Non, il obéit à la même règle. Si on change son facteur : ×0,5 (sa valeur
+d'apprentissage) → 92 % des défauts trouvés ; ×0,25 (défauts deux fois plus petits) → 75 % ; ×1 (deux fois plus gros)
+→ 42 %. Il reste vers 90 % dans le tableau plus haut uniquement parce que le tuilage lui montre toujours les défauts à la
+taille apprise.
+
 :::retenir
 - Un détecteur ne marche qu'à la **taille apparente** où il a appris.
 - La solution : mettre à l'échelle, puis découper en tuiles de 640 px qui se chevauchent.
