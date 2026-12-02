@@ -7,13 +7,13 @@
 | Défauts des cartes nues | YOLO26s E013, tuiles 640 px, ONNX | fait | 85 % des défauts trouvés (bonne boîte), 0,29 fausse alarme par image |
 | Mode haut rappel | toutes les détections ≥ 0,01 | fait | rappel maximal 84–100 % ; précision **non mesurée** |
 | Identification de carte | ORB + RANSAC | fait | 24 / 24 connues, 24 / 24 inconnues rejetées |
-| Composants + BOM | YOLO11s 1 280 px (C02) | fait (indicatif) | mAP50 0,447 ; erreur de comptage ≈ 56 % |
+| Composants + BOM | YOLO11m 1 280 px (C04) | fait (indicatif) | mAP50 0,511 ; erreur de comptage ≈ 54 % |
 | Anomalies, cartes assemblées | PatchCore 1 % | fait | AUROC 0,963 ; 83 % trouvées ; 7,5 % de fausses alarmes |
 | Redressement | transformation de l'identification | fait, avec limite | toutes les photos jugées ; fiable pour pcb3/pcb4, trop de fausses alarmes pour pcb1/pcb2 (trois corrections essayées, aucune installée) |
 | Plan Gerber | lecteur RS-274X + superposition ECC | expérimental | cartes synthétiques seulement |
 | Lecture des marquages | modèles OCR d'OpenCV | expérimental | puces synthétiques seulement |
 | Assistant | règles locales ; Claude en option | fait | Claude désactivé par défaut |
-| EfficientAD, C03 | carnets Colab prêts | en attente | pas de GPU Colab gratuit disponible (essayé le 1er décembre) |
+| EfficientAD, C03 | entraînés sur Kaggle | faits, non installés | moins bons que les modèles installés (en validation pour C03) |
 
 ### Les limites honnêtes
 
@@ -54,8 +54,8 @@ Ces leçons valent pour n'importe quel projet d'intelligence artificielle.
 |---|---|---|
 | 1 | Tester sur de **vraies photos** : cartes nues, cartes assemblées avec leur BOM, puces en gros plan, une carte avec son Gerber | des photos de la ligne |
 | 2 | Corriger le redressement de pcb1 et pcb2 : banques réapprises sur photos redressées (tolérance par produit et orientations apprises déjà essayées, chapitre 28) | GPU Colab |
-| 3 | **EfficientAD** (carnet NB11b, environ 1 h 20 de GPU) : une troisième méthode d'anomalie | quota GPU Colab |
-| 4 | **C03** (carnet NB10b, environ 1 h de GPU) : 21 classes de composants ; à installer seulement s'il bat C02 en validation | quota GPU Colab |
+| 3 | Composants : découper les photos en **tuiles** pour les petits CMS (comme la partie 1) | GPU (Colab ou Kaggle) |
+| 4 | EfficientAD plus long (70 000 pas comme l'article) | GPU (Kaggle) |
 | 5 | Ajouter un nouveau produit au module d'anomalies (100 à 900 photos normales de la station) | photos + Colab |
 | 6 | Mesurer la précision du mode haut rappel | prédictions de validation |
 | 7 | Authentification et multi-postes, si la plateforme sort du PC | — |
@@ -159,6 +159,7 @@ Chaque chiffre de ce cours se retrouve dans `docs/PLATEFORME.md` (plateforme), `
 | 28 nov. nuit | Essai de seuils pour photos redressées (moitié A), non installé | `750c46b` |
 | 29 nov. | Ce cours ; chapitre 8 corrigé | `74a098b`, `d0256f4` |
 | 1er déc. | pcb1 photographié dans deux sens ; tolérance par produit et orientations apprises essayées, non installées ; pas de GPU Colab disponible | `5b7aeeb` |
+| 2 déc. | Entraînements sur Kaggle : C04 (YOLO11m) installé ; C03 et EfficientAD mesurés, non installés | `084b6a3` |
 
 ## Annexe 3 — Réponses aux questions
 

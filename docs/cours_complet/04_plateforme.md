@@ -43,7 +43,8 @@ Comme le PC ne peut pas entraîner, chaque nouveau modèle suit ce trajet :
 
 Le **quota gratuit** de Colab est limité. Le 27 novembre au soir, il a été épuisé : deux entraînements prêts (EfficientAD
 et C03) n'ont pas pu tourner. Le 28, le GPU était toujours refusé ; on a alors utilisé Colab **sans GPU** (processeur
-seul), ce qui suffit pour télécharger et préparer des données.
+seul), ce qui suffit pour télécharger et préparer des données. Le 2 décembre, les deux entraînements ont finalement
+tourné sur **Kaggle** (un autre service gratuit avec GPU), avec les mêmes carnets adaptés.
 
 :::retenir
 - La plateforme est une **couche autour** des modèles : E013 n'est ni réentraîné ni modifié (D-P01).
@@ -192,27 +193,33 @@ détecteur de défauts.
   Environ 132 000 composants annotés, souvent **minuscules** : **8 pixels de côté en médiane**. Annotations incomplètes.
 - **Choix des classes** : « Resistor Jumper » et « Capacitor Jumper » fusionnées avec « Resistor » et « Capacitor »
   (mêmes petits composants, étiquetés différemment selon les annotateurs, D-P09). 19 classes au final.
-- **Expériences sur Colab** (carnet NB10) : C01 (images de 640 px) contre C02 (1 280 px). Choix **sur la validation**,
-  avec la mesure qui compte pour la BOM : l'**erreur de comptage**.
+- **Expériences** : C01 (images de 640 px) contre C02 (1 280 px) sur Colab, puis sur Kaggle C04 (C02 avec un modèle
+  plus gros, YOLO11m) et C03 (21 classes d'origine). Choix **sur la validation**, avec la mesure qui compte pour la BOM :
+  l'**erreur de comptage**. Règle fixée d'avance : remplacer C02 seulement si l'erreur en validation est plus petite.
 
 | Expérience | mAP50 test | Erreur de comptage (test) |
 |---|---|---|
 | C01, 640 px | 0,370 | 58,2 % |
-| **C02, 1 280 px** (retenu) | **0,447** | **56,0 %** |
-| C03, 21 classes d'origine | non exécuté (quota Colab épuisé) | — |
+| C02, 1 280 px | 0,447 | 56,0 % |
+| C03, 21 classes d'origine | 0,399 | 51,5 % |
+| **C04, YOLO11m, 1 280 px** (retenu) | **0,511** | **54,3 %** |
 
-Encore une fois, **plus de résolution aide** (+7,7 points), ce qui colle avec des composants de 8 pixels.
+En validation (la seule qui décide) : C04 50,6 %, C02 53,2 %, C03 54,5 %. C03 fait un peu mieux que C04 **au test**,
+mais choisir sur le test serait tricher : il n'est lu qu'une fois, à la fin.
+
+Encore une fois, **plus de résolution aide** (+7,7 points), ce qui colle avec des composants de 8 pixels. Un modèle
+plus gros aide aussi (+6,4 points), mais il coûte du temps : sur le PC, une photo passe de 2,2 s à 6,7 s.
 
 ![À gauche les composants annotés, à droite les détections de la plateforme (sur le processeur).](reports/platform/components_example_test.jpg)
 
 :::attention
-Une erreur de comptage de 56 % veut dire que **le comptage n'est pas fiable composant par composant**. Les gros
+Une erreur de comptage de 54 % veut dire que **le comptage n'est pas fiable composant par composant**. Les gros
 composants sont bien reconnus (condensateurs électrolytiques : 14 % d'erreur), les petits et les rares très mal
 (réseaux de résistances : 72 trouvés pour 593 annotés). Comme les annotations RF100 sont incomplètes, la mesure est
 pessimiste, mais le message reste clair.
 :::
 
-Contrôle sur le PC : erreur de comptage 56,7 % contre 56,0 % sur Colab, donc l'intégration est fidèle. Temps : **2,2 s par photo**.
+Contrôle sur le PC : erreur de comptage 54,8 % contre 54,3 % sur Kaggle, donc l'intégration est fidèle. Temps : **6,7 s par photo**.
 
 ### La vérification de BOM
 
@@ -229,7 +236,7 @@ Un bogue trouvé pendant les tests de bout en bout : la BOM ne comptait que les 
 seuil choisi sur la validation est 0,2. Résultat : 0 résistance comptée au lieu de 29 sur une image. Corrigé (D-P17).
 
 :::retenir
-- Détecteur de composants C02 : mAP50 0,447, erreur de comptage ≈ 56 % : **indicatif**.
+- Détecteur de composants C04 : mAP50 0,511, erreur de comptage ≈ 54 % : **indicatif**.
 - La BOM compare des **nombres par type**, pas les valeurs ni la polarité.
 - Un écart de BOM = « à vérifier », pas « défectueux ».
 :::
@@ -247,8 +254,10 @@ C'est PatchCore (chapitre 14), réentraîné sur Colab (carnet NB11) puis instal
 | PatchCore 10 % | 0,961 | 0,927 | 0,955 | 0,995 | 0,959 | 85 % | 8,5 % |
 | **PatchCore 1 % (installé)** | **0,968** | **0,931** | **0,960** | **0,995** | **0,963** | **83 %** | **7,5 %** |
 | PaDiM (autre méthode) | 0,843 | 0,865 | 0,849 | 0,991 | 0,887 | 57 % | 6 % |
-| EfficientAD | non exécuté (quota Colab épuisé), carnet prêt | | | | | | |
+| EfficientAD (Kaggle) | 0,936 | 0,963 | 0,955 | 0,976 | 0,958 | 80 % | 5 % |
 
+- **EfficientAD** n'est pas installé : il fait mieux sur pcb2 mais moins bien en moyenne (0,958 contre 0,963). Il a
+  appris 8 000 pas au lieu des 70 000 de l'article (temps de GPU limité) : il pourrait faire mieux avec plus de temps.
 - **Pourquoi 1 % et pas 10 %** (D-P20) : même qualité (0,963 contre 0,959), mais une banque **10 fois plus petite**
   (19 Mo par produit), donc rapide sur un processeur à 2 cœurs.
 - **Sans PyTorch** : le réseau est en ONNX, les banques en fichiers numpy. Contrôle de parité : écart maximal de
@@ -369,7 +378,7 @@ dans la vraie plateforme** (`samples/LISEZMOI.md`) :
 | 3 | pcb3, broches tordues | À VÉRIFIER, zone A1 sur les broches |
 | 4 | pcb4 anormale | À VÉRIFIER, 2 zones |
 | 5 | pcb2 normale | CONFORME |
-| 6 | carte RF100 + BOM | environ 54 composants, écarts de comptage |
+| 6 | carte RF100 + BOM | environ 77 composants, écarts de comptage |
 | 7 | pcb3 tournée de 12° | identifiée et redressée (partie E) |
 
 :::attention

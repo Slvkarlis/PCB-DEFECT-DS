@@ -354,7 +354,8 @@ $PY scripts/plat_11_make_colab_components.py
 |---|---|---|
 | C01 | YOLO11s, images 640 px, classes fusionnées | ≈ 17 min |
 | C02 | YOLO11s, images **1280 px**, classes fusionnées | ≈ 1 h |
-| C03 | YOLO11s, 1280 px, **21 classes d'origine** (notebook séparé `NB10b_composants_C03.ipynb`) | ≈ 1 h |
+| C03 | YOLO11s, 1280 px, **21 classes d'origine** (Kaggle `kaggle/K01_composants.ipynb`) | ≈ 50 min |
+| C04 | **YOLO11m** (modèle plus gros), 1280 px, classes fusionnées (Kaggle, même carnet) | ≈ 1 h 30 |
 
 :::explication
 La médiane des composants mesure **8 px** dans une image de 640 px : c'est trop petit pour un détecteur. Passer à
@@ -362,7 +363,7 @@ La médiane des composants mesure **8 px** dans une image de 640 px : c'est trop
 Le choix entre modèles se fait sur la **validation** (erreur de comptage), jamais sur le test.
 :::
 
-![Annotations RF100 (gauche) et détections du modèle C02 (droite) sur une image de test](reports/platform/components_example_test.jpg)
+![Annotations RF100 (gauche) et détections du modèle C04 (droite) sur une image de test](reports/platform/components_example_test.jpg)
 
 ## Étape 3.3 — Le bon critère : l'erreur de comptage
 
@@ -374,8 +375,9 @@ minimise l'erreur totale), puis appliqué tel quel au test.
 | Modèle | mAP50 test | Erreur de comptage test | Temps sur ce PC |
 |---|---|---|---|
 | C01 (640 px) | 0,370 | 58 % | — |
-| **C02 (1280 px), retenu** | **0,447** | **56 %** | **2,2 s / photo** |
-| C03 (21 classes) | non exécuté (quota GPU) | notebook prêt : `NB10b_composants_C03.ipynb` | — |
+| C02 (1280 px) | 0,447 | 56 % | 2,2 s / photo |
+| C03 (21 classes) | 0,399 | 51 % | — |
+| **C04 (YOLO11m), retenu** | **0,511** | **54 %** | **6,7 s / photo** |
 
 Les annotations RF100 sont **incomplètes** (des composants ne sont pas annotés), donc précision et erreur de
 comptage sont pessimistes. Le comptage reste **indicatif** : la plateforme l'écrit à côté de chaque résultat BOM.
@@ -904,7 +906,7 @@ Le champ du fichier image s'appelle `image`. Que renvoie l'API si on l'appelle `
 |---|---|---|---|
 | Défauts carte nue (E013) | implémenté | 85,2 % trouvés (bonne boîte), 0,29 fausse alarme / image | `reports/rapport_partie1.md` |
 | Mode haut rappel | implémenté | rappel max. validation 84–100 % ; précision non mesurée | `models/final/pcb_detector_thresholds.json` |
-| Composants (C02) | implémenté, comptage indicatif | mAP50 test 0,447 ; erreur de comptage 56 % ; 2,2 s / photo | `reports/platform/components_cpu_check.json` |
+| Composants (C04) | implémenté, comptage indicatif | mAP50 test 0,511 ; erreur de comptage 54 % ; 6,7 s / photo | `reports/platform/components_cpu_check.json` |
 | BOM | implémenté | dépend du comptage | — |
 | Identification | implémenté | 24/24 reconnues, 24/24 inconnues rejetées | `reports/platform/identify_eval_pku.json` |
 | Anomalies PCBA | implémenté (4 produits VisA) | I-AUROC 0,963 (moitié B, 4 produits) ; 83 % des anomalies au seuil, 7,5 % de fausses alarmes ; parité CPU 0,01 % | `reports/platform/pcba/` |
