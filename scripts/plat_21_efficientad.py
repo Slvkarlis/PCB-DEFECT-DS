@@ -45,6 +45,7 @@ def main() -> None:
     ap.add_argument("--out", default=str(ROOT / "experiments/PCBA"))
     ap.add_argument("--steps", type=int, default=8000)
     ap.add_argument("--cats", default="pcb1,pcb2,pcb3,pcb4")
+    ap.add_argument("--work", default="/content", help="scratch folder (Colab: /content; Kaggle: /tmp)")
     a = ap.parse_args()
     import anomalib
     from anomalib.data import Folder
@@ -66,12 +67,12 @@ def main() -> None:
     summary = {"anomalib_version": anomalib.__version__, "steps_per_category": a.steps, "paper_steps": 70000}
     for cat in a.cats.split(","):
         t0 = time.time()
-        root = Path("/content/effad") / cat
+        root = Path(a.work) / "effad" / cat
         key = layout([r for r in recs_all if r.meta["category"] == cat], root)
         dm = Folder(name=cat, root=root, normal_dir="train/good", abnormal_dir="test/bad", normal_test_dir="test/good",
                     train_batch_size=1, eval_batch_size=16, num_workers=2, val_split_mode=vmode, seed=0)
-        model = EfficientAd(model_size=size_s, imagenet_dir="/content/imagenette", evaluator=False, visualizer=False)
-        engine = Engine(max_steps=a.steps, default_root_dir=str(Path("/content/effad_runs") / cat))
+        model = EfficientAd(model_size=size_s, imagenet_dir=str(Path(a.work) / "imagenette"), evaluator=False, visualizer=False)
+        engine = Engine(max_steps=a.steps, default_root_dir=str(Path(a.work) / "effad_runs" / cat))
         engine.fit(model=model, datamodule=dm)
         preds = engine.predict(model=model, datamodule=dm)
         scores = {}
