@@ -9,7 +9,7 @@
    "type_de_carte": "bare",
    "verdict": "NON CONFORME",
    "raison": "2 défaut(s) critique(s), 8 majeur(s)",
-   "temps_s": 1.054,
+   "temps_s": 1.157,
    "defauts": {
     "short": 1,
     "spur": 2,
@@ -33,7 +33,7 @@
    "type_de_carte": "bare",
    "verdict": "NON CONFORME",
    "raison": "2 défaut(s) critique(s), 8 majeur(s) ; mode haut rappel : 2 détection(s) supplémentaire(s) de faible confiance à contrôler",
-   "temps_s": 0.596,
+   "temps_s": 0.592,
    "defauts": {
     "short": 1,
     "spur": 3,
@@ -56,7 +56,7 @@
    "type_de_carte": "bare",
    "verdict": "NON CONFORME",
    "raison": "0 défaut(s) critique(s), 4 majeur(s); 6 écart(s) avec le Gerber (expérimental)",
-   "temps_s": 9.473,
+   "temps_s": 10.869,
    "defauts": {
     "foreign_object_base": 1,
     "spurious_copper": 1,
@@ -84,13 +84,12 @@
    "type_de_carte": "assembled",
    "verdict": "À VÉRIFIER",
    "raison": "anomalie détectée sur le produit pcb3 (score 1.67 ≥ seuil 1.04, 1 zone(s))",
-   "temps_s": 7.793,
+   "temps_s": 14.709,
    "composants": {
-    "ic": 5,
-    "resistor_network": 4,
-    "transistor": 1,
-    "capacitor": 2,
-    "resistor": 1
+    "resistor": 1,
+    "led": 2,
+    "ic": 4,
+    "capacitor": 3
    },
    "anomalies": {
     "status": "ok",
@@ -101,11 +100,10 @@
     "zones": 1
    },
    "marquages": [
-    "3362",
-    "309H",
+    "OSX",
     "aucun texte lisible (résolution, reflets ou marquage absent)",
-    "ALE",
-    "aucun texte lisible (résolution, reflets ou marquage absent)"
+    "103",
+    "102"
    ],
    "identification": "inconnue"
   }
@@ -119,9 +117,9 @@
    "type_de_carte": "assembled",
    "verdict": "À VÉRIFIER",
    "raison": "anomalie détectée sur le produit pcb4 (score 1.25 ≥ seuil 1.03, 2 zone(s))",
-   "temps_s": 5.783,
+   "temps_s": 12.408,
    "composants": {
-    "ic": 2
+    "connector": 2
    },
    "anomalies": {
     "status": "ok",
@@ -131,10 +129,6 @@
     "anomalous": true,
     "zones": 2
    },
-   "marquages": [
-    "aucun texte lisible (résolution, reflets ou marquage absent)",
-    "R400"
-   ],
    "identification": "inconnue"
   }
  },
@@ -147,14 +141,13 @@
    "type_de_carte": "assembled",
    "verdict": "CONFORME",
    "raison": "aucune anomalie sur le produit pcb2 (score 0.86 < seuil 0.95)",
-   "temps_s": 6.628,
+   "temps_s": 13.371,
    "composants": {
-    "resistor_network": 5,
-    "resistor": 3,
+    "resistor": 5,
+    "resistor_network": 8,
+    "ic": 4,
     "capacitor": 5,
-    "test_point": 2,
-    "pads": 3,
-    "ic": 4
+    "led": 1
    },
    "anomalies": {
     "status": "ok",
@@ -165,10 +158,10 @@
     "zones": 0
    },
    "marquages": [
-    "NOR",
-    "TE",
-    "WE",
-    "TEEE / 00XH61 / THE"
+    "PEARALE",
+    "aucun texte lisible (résolution, reflets ou marquage absent)",
+    "aucun texte lisible (résolution, reflets ou marquage absent)",
+    "aucun texte lisible (résolution, reflets ou marquage absent)"
    ],
    "identification": "inconnue"
   }
@@ -183,13 +176,12 @@
    "type_de_carte": "assembled",
    "verdict": "À VÉRIFIER",
    "raison": "écarts entre la BOM et les composants comptés",
-   "temps_s": 5.808,
+   "temps_s": 12.5,
    "composants": {
-    "capacitor": 27,
-    "resistor": 11,
-    "transistor": 2,
+    "capacitor": 40,
+    "resistor": 25,
     "connector": 2,
-    "ic": 12
+    "ic": 10
    },
    "anomalies": {
     "status": "produit inconnu",
@@ -200,14 +192,14 @@
     "zones": 0
    },
    "marquages": [
-    "BEJOLD",
+    "JAGOLF",
     "aucun texte lisible (résolution, reflets ou marquage absent)",
-    "boîtier trop petit sur la photo (37 px < 40 px)",
-    "boîtier trop petit sur la photo (35 px < 40 px)",
     "boîtier trop petit sur la photo (34 px < 40 px)",
     "boîtier trop petit sur la photo (33 px < 40 px)",
-    "boîtier trop petit sur la photo (30 px < 40 px)",
-    "boîtier trop petit sur la photo (23 px < 40 px)"
+    "boîtier trop petit sur la photo (34 px < 40 px)",
+    "boîtier trop petit sur la photo (32 px < 40 px)",
+    "boîtier trop petit sur la photo (22 px < 40 px)",
+    "boîtier trop petit sur la photo (15 px < 40 px)"
    ],
    "bom": {
     "verdict": "ÉCARTS",
@@ -215,13 +207,13 @@
      {
       "class": "ic",
       "expected": 11,
-      "detected": 12,
-      "status": "en trop"
+      "detected": 10,
+      "status": "manquant"
      },
      {
       "class": "capacitor",
       "expected": 23,
-      "detected": 27,
+      "detected": 40,
       "status": "en trop"
      },
      {
@@ -233,13 +225,7 @@
      {
       "class": "resistor",
       "expected": 16,
-      "detected": 11,
-      "status": "manquant"
-     },
-     {
-      "class": "transistor",
-      "expected": 0,
-      "detected": 2,
+      "detected": 25,
       "status": "en trop"
      }
     ]
@@ -257,13 +243,12 @@
    "type_de_carte": "assembled",
    "verdict": "À VÉRIFIER",
    "raison": "écarts entre la BOM et les composants comptés",
-   "temps_s": 5.657,
+   "temps_s": 11.766,
    "composants": {
-    "capacitor": 27,
-    "resistor": 11,
-    "transistor": 2,
+    "capacitor": 40,
+    "resistor": 25,
     "connector": 2,
-    "ic": 12
+    "ic": 10
    },
    "anomalies": {
     "status": "produit inconnu",
@@ -274,14 +259,14 @@
     "zones": 0
    },
    "marquages": [
-    "BEJOLD",
+    "JAGOLF",
     "aucun texte lisible (résolution, reflets ou marquage absent)",
-    "boîtier trop petit sur la photo (37 px < 40 px)",
-    "boîtier trop petit sur la photo (35 px < 40 px)",
     "boîtier trop petit sur la photo (34 px < 40 px)",
     "boîtier trop petit sur la photo (33 px < 40 px)",
-    "boîtier trop petit sur la photo (30 px < 40 px)",
-    "boîtier trop petit sur la photo (23 px < 40 px)"
+    "boîtier trop petit sur la photo (34 px < 40 px)",
+    "boîtier trop petit sur la photo (32 px < 40 px)",
+    "boîtier trop petit sur la photo (22 px < 40 px)",
+    "boîtier trop petit sur la photo (15 px < 40 px)"
    ],
    "bom": {
     "verdict": "ÉCARTS",
@@ -289,13 +274,13 @@
      {
       "class": "ic",
       "expected": 20,
-      "detected": 12,
+      "detected": 10,
       "status": "manquant"
      },
      {
       "class": "capacitor",
       "expected": 23,
-      "detected": 27,
+      "detected": 40,
       "status": "en trop"
      },
      {
@@ -307,13 +292,13 @@
      {
       "class": "resistor",
       "expected": 17,
-      "detected": 11,
-      "status": "manquant"
+      "detected": 25,
+      "status": "en trop"
      },
      {
       "class": "transistor",
       "expected": 3,
-      "detected": 2,
+      "detected": 0,
       "status": "manquant"
      }
     ]
@@ -330,12 +315,12 @@
    "type_de_carte": "assembled",
    "verdict": "À VÉRIFIER",
    "raison": "anomalie détectée sur le produit pcb3 (score 1.61 ≥ seuil 1.04, 1 zone(s))",
-   "temps_s": 6.414,
+   "temps_s": 13.393,
    "composants": {
-    "resistor_network": 4,
-    "ic": 1,
+    "ic": 3,
+    "connector": 3,
+    "resistor_network": 1,
     "led": 2,
-    "connector": 1,
     "capacitor": 2
    },
    "anomalies": {
@@ -347,7 +332,9 @@
     "zones": 1
    },
    "marquages": [
-    "aucun texte lisible (résolution, reflets ou marquage absent)"
+    "aucun texte lisible (résolution, reflets ou marquage absent)",
+    "EOU",
+    "FNG"
    ],
    "identification": "Capteur IR (VisA pcb3)"
   }

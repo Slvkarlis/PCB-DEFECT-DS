@@ -119,10 +119,10 @@ Voir l'en-tête de `app/server.py` (liste complète). Documentation interactive 
 
 ### A — Détection de composants ✅ (expérimental : comptage indicatif)
 * **Données** : RF100 « printed-circuit-board » (Roboflow 100, miroir Hugging Face `Francesco/printed-circuit-board`, sommes SHA-256 vérifiées). Audit : § 9.5.
-* **Modèle** : YOLO11s séparé du détecteur de défauts (D-P03), entraîné sur Colab (`colab/NB10_composants.ipynb`), exporté en ONNX.
-* **Plan d'expériences** : C01 (640 px) / C02 (1280 px) / C03 (1280 px, 21 classes d'origine, **non exécuté**, D-P18). Choix **sur la validation** par l'erreur de comptage (ce qui sert à la BOM) ; test lu une fois. **Retenu : C02** (§ 9.7).
+* **Modèle** : YOLO11m (C04) séparé du détecteur de défauts (D-P03), entraîné sur Kaggle (`kaggle/K01_composants.ipynb`), exporté en ONNX. Avant le 02/12 : YOLO11s C02 (Colab, `colab/NB10_composants.ipynb`).
+* **Plan d'expériences** : C01 (640 px) / C02 (1280 px) sur Colab ; C04 (C02 avec YOLO11m) / C03 (1280 px, 21 classes d'origine) sur Kaggle le 02/12 (D-P26). Choix **sur la validation** par l'erreur de comptage (ce qui sert à la BOM) ; test lu une fois. **Retenu : C04** (§ 9.7).
 * **Information sur chaque composant** : rôle habituel de chaque type (`components.CATALOG`) — connaissance générale, pas une sortie de modèle.
-* **État** : modèle C02 intégré (`models/components/`), ONNX sur CPU, 2,2 s par photo sur ce PC. Le comptage reste **approximatif** (erreur relative ≈ 56 % par type sur le test) : la BOM l'affiche à côté de chaque résultat.
+* **État** : modèle C04 intégré (`models/components/`), ONNX sur CPU, 6,7 s par photo sur ce PC (C02 : 2,2 s). Le comptage reste **approximatif** (erreur relative ≈ 54 % par type sur le test) : la BOM l'affiche à côté de chaque résultat.
 
 ### B — Vérification BOM ✅ (logique) / dépend de A
 * **Entrée** : CSV (virgule, point-virgule ou tabulation) ; colonnes reconnues en français et en anglais (Designator/Référence, Quantity/Qté, Type, Comment/Valeur…). Plages « R5-R7 » développées. Type déduit du texte, sinon du préfixe du repère (R → résistance, C → condensateur, U → circuit intégré…).
@@ -165,7 +165,7 @@ Interface (inspection, superposition des boîtes, tableau cliquable, assistant, 
 | Usage | Modèle / algorithme | Données | Licence | Où |
 |---|---|---|---|---|
 | Défauts carte nue | YOLO26s E013, tuiles 640 px, ONNX | DsPCBSD+, PKU, DeepPCB (test PCB-Defect) | CC BY 4.0 / sans licence explicite / MIT | `models/final/` |
-| Composants | YOLO11s C02 (1280 px, 19 classes) | RF100 printed-circuit-board | carte HF « cc » ; RF100 diffusé en CC BY 4.0 (à confirmer sur la page Roboflow) | `models/components/` |
+| Composants | YOLO11m C04 (1280 px, 19 classes) | RF100 printed-circuit-board | carte HF « cc » ; RF100 diffusé en CC BY 4.0 (à confirmer sur la page Roboflow) | `models/components/` |
 | Identification | ORB + RANSAC (OpenCV) | 1 photo de référence par carte | — | `var/boards/` |
 | Assistant | règles + contexte (VLM à choisir) | — | — | `service/assistant.py` |
 | Anomalies PCBA | PatchCore 1 % (WideResNet50, ONNX + banques numpy) | VisA pcb1–4 | CC BY 4.0 | `models/pcba/` |
@@ -197,7 +197,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | D-P15 | **Restauration de `src/pcbdet/data/` d'origine** depuis `pcb_code.zip` (Drive, 9 nov.) ; seuls ces fichiers sont repris, le reste du code garde la version git (plus récente : correctif de fusion du 11 nov., E013 du 12 nov.). | Code original plutôt qu'une reconstruction. Contrôles : les 94 imports `pcbdet.data` de tous les scripts (y compris ceux écrits après le 9 nov.) se résolvent ; 19 tests verts ; parité inchangée. Le `tiling.py` d'origine garde en plus les fragments coupés « encore grands » (≥ 24 px, ≥ 15 % visibles) : cela ne touche que la création des tuiles d'entraînement, pas l'inférence. Limite : si un fichier de données a été modifié après le 9 nov., cette modification n'est pas récupérable. |
 | D-P16 | Assistant : **Claude vision optionnel, désactivé par défaut** (`PCB_ASSISTANT=claude`), repli automatique sur la réponse locale. | La photo d'une carte peut être confidentielle : rien ne quitte le PC sans un choix explicite. Le modèle reçoit le contexte des détecteurs (source de vérité) et doit garder les trois parties (schéma JSON). |
 | D-P17 | La **BOM utilise le seuil de comptage choisi sur la validation** (0,20), le même que le module composants. | Un seuil fixe de 0,5 sous-comptait fortement les petits CMS (trouvé en test de bout en bout). |
-| D-P18 | **C03 (21 classes) non exécuté** ; C02 retenu sur la validation. *Mise à jour 27/11 soir : notebook séparé `colab/NB10b_composants_C03.ipynb` prêt (C03 seul, comparé à la valeur C02 de validation 0,532) ; pas lancé : quota GPU épuisé par NB11.* | Sans Drive monté, une coupure de la session Colab aurait tout perdu ; C02 suffisait pour intégrer le module. La fusion reste justifiée par la planche d'exemples ; l'ablation est à refaire (R1). |
+| D-P18 | **C03 (21 classes) non exécuté** (exécuté le 02/12 sur Kaggle, voir D-P26) ; C02 retenu sur la validation. *Mise à jour 27/11 soir : notebook séparé `colab/NB10b_composants_C03.ipynb` prêt (C03 seul, comparé à la valeur C02 de validation 0,532) ; pas lancé : quota GPU épuisé par NB11.* | Sans Drive monté, une coupure de la session Colab aurait tout perdu ; C02 suffisait pour intégrer le module. La fusion reste justifiée par la planche d'exemples ; l'ablation est à refaire (R1). |
 | D-P19 | Sur Colab, le jeu de composants est **reconstruit depuis Hugging Face** quand le zip n'est pas sur Drive, avec contrôle d'identité. | L'envoi de 126 Mo depuis le PC n'était pas nécessaire ; l'empreinte des étiquettes prouve que c'est le même jeu. |
 | D-P20 | Anomalies PCBA : **PatchCore 1 %** déployé (pas 10 %) ; réseau en ONNX, banques en numpy ; reconnaissance du produit avant tout verdict. | Banque 10× plus petite (≈ 9 000 × 1 024 par produit) : calcul rapide sur un CPU à 2 cœurs, sans PyTorch. Le coreset glouton étant séquentiel, la banque 1 % est exactement le début de la sélection 10 % ; les deux sont mesurés (§ 9.8). Un modèle non supervisé n'a de sens que pour le produit appris. |
 | D-P21 | **Mode haut rappel** = toutes les sorties du modèle (≥ 0,01) au lieu de RT-DETR ou d'une autre échelle. | Les prédictions de validation ne sont pas sur ce PC : impossible de régler et de mesurer un nouveau seuil honnêtement. Ce mode ne promet que ce qui est mesuré (rappel maximal de validation) et l'écrit ; les détections supplémentaires ne peuvent pas rendre une carte « NON CONFORME ». |
@@ -205,6 +205,7 @@ Autres jeux repérés (non utilisés à ce jour) : **FICS-PCB** (≈ 9 900 image
 | D-P23 | OCR : **modèles du zoo OpenCV** exécutés par OpenCV DNN, pas Tesseract / PaddleOCR / EasyOCR. | Rien à installer (OpenCV déjà présent), modèles officiels sous Apache-2.0, ≈ 36 Mo. Remplace D-P13 (« reporté ») ; reste expérimental faute de données réelles. |
 | D-P24 | Évaluations **synthétiques** pour Gerber et OCR, présentées comme telles. | Aucun jeu public adapté (Gerber + photos ; marquages libres). Le synthétique sert à trouver les bogues et à mesurer les limites (taille des défauts, rotation, sérigraphie), pas à promettre une performance réelle. |
 | D-P25 | Anomalies PCBA : **redresser la photo sur la référence de la carte identifiée** avant PatchCore, mais **seulement** si le cadrage diffère nettement (ou si aucun produit n'est reconnu). | Lève la limite « photo cadrée comme à l'apprentissage » (§ 9.8). Prudence : les seuils et l'AUROC 0,963 ont été mesurés **sans** redressement sur des photos de la station ; les photos cadrées comme la référence restent traitées comme mesuré (mais des photos de station peuvent dépasser 3° : 2 photos sur 4 dans l'essai, § 9.8). **Mesuré ensuite sur la moitié B** (396 photos jamais vues, § 9.8) : toutes les photos recadrées sont jugées (131 → 396) et les anomalies trouvées (35 % → 92 %), mais les fausses alarmes des photos redressées sont trop hautes pour pcb1 et pcb2, et sur les photos de station elles passent de 7,5 % à 14,5 %. Des seuils choisis sur photos redressées de la moitié A ont été essayés et **non déployés** : ils ramènent les fausses alarmes vers 5 % mais font manquer 80 à 90 % des anomalies de pcb1 / pcb2 redressés (§ 9.8, R4). L'échelle est mesurée en coordonnées normalisées (la référence est stockée à une autre résolution que les photos). |
+| D-P26 | **C04 (YOLO11m) remplace C02** (02/12, Kaggle). C03 (21 classes) non retenu. | Règle fixée avant l'entraînement : installer seulement si l'erreur de comptage en **validation** bat celle de C02 (0,532). C04 : 0,506 ; C03 : 0,545. Le test, lu une fois, va dans le même sens (54,3 % contre 56,0 %). Coût : modèle 2 × plus gros (81 Mo), 6,7 s par photo sur ce PC au lieu de 2,2 s. |
 
 ---
 
@@ -274,20 +275,22 @@ Limite : sur PKU, les photos d'une même carte sont la **même prise de vue** av
 ### 9.6 Tests automatiques
 `pytest` : **28 tests verts** au 28/11 (20 au départ, puis Gerber, OCR, haut rappel, PCBA, redressement : `tests/test_new_modules.py`) — (11 d'origine ; 9 nouveaux : BOM, verdict, identification sur cartes synthétiques, API de bout en bout avec PDF, CSV, assistant, bibliothèque et suppression, fournisseur Claude avec faux client et repli local).
 
-### 9.7 Détecteur de composants (Colab NB10, 2026-11-27 ; `reports/platform/components_training/`, `reports/platform/components_cpu_check.json`)
+### 9.7 Détecteur de composants (Colab NB10, 2026-11-27 ; Kaggle K01, 2026-12-02 ; `reports/platform/components_training/`, `reports/platform/components_cpu_check.json`)
 Données reconstruites sur Colab, **identiques** à l'audit du PC (SHA-256 des fichiers source et empreinte des étiquettes vérifiées). Classes « Resistor/Capacitor Jumper » fusionnées (19 classes). GPU T4.
 
 | Expérience | Entraînement | mAP50 val | mAP50 test | mAP50-95 test | Rappel test | Seuil de comptage (val) | Erreur de comptage val | Erreur de comptage test |
 |---|---|---|---|---|---|---|---|---|
 | C01 YOLO11s 640 px | 79 époques (meilleure 49), 17 min | 0,411 | 0,370 | 0,223 | 0,399 | 0,10 | 62,8 % | 58,2 % |
 | **C02 YOLO11s 1280 px** (retenu) | 68 époques (meilleure 38), 1 h | **0,438** | **0,447** | **0,289** | 0,495 | 0,20 | **53,2 %** | **56,0 %** |
-| C03 (21 classes) | non exécuté (D-P18) | — | — | — | — | — | — | — |
+| C03 YOLO11s 1280 px, 21 classes (Kaggle) | 70 époques (meilleure 40), 49 min | 0,410 | 0,399 | 0,250 | 0,448 | 0,15 | 54,5 % | 51,5 % |
+| **C04 YOLO11m 1280 px** (Kaggle, **retenu**) | 72 époques (meilleure 42), 1 h 31 | **0,514** | **0,511** | **0,331** | **0,509** | 0,20 | **50,6 %** | 54,3 % |
 
 *Erreur de comptage* = Σ |compté − annoté| / Σ annoté, par image et par type. Les annotations RF100 étant incomplètes, une partie des « en trop » sont de vrais composants : les deux mesures sont pessimistes, mais **elles disent clairement que le comptage n'est pas fiable composant par composant.**
 
 * **1280 px aide** (+7,7 points de mAP50 au test, erreur de comptage −2 points) : cohérent avec la taille médiane de 8 px.
 * **Bien reconnus** (test, erreur relative) : condensateurs électrolytiques 14 %, interrupteurs 14 %, boutons 34 %. **Mal reconnus** : réseaux de résistances (72 détectés pour 593 annotés), transistors, quartz et ferrites (très peu d'exemples).
-* **Contrôle sur ce PC** (ONNX + pré/post-traitement de la plateforme, CPU) : erreur de comptage **56,7 %** contre 56,0 % sur Colab → l'intégration est fidèle. **Latence : 2,2 s par photo** (p90 2,4 s) sur le Ryzen 3 3200U.
+* **C04 contre C02 (02/12, Kaggle, GPU T4)** : seul le modèle change (YOLO11m au lieu de YOLO11s, lot de 4 au lieu de 8 pour la mémoire). Validation : erreur de comptage 53,2 % → **50,6 %**, mAP50 0,438 → **0,514** ; test : mAP50 0,447 → **0,511**, erreur de comptage 56,0 % → **54,3 %**. Gain net en détection (+6,4 points de mAP50 au test), plus modeste en comptage (−1,7 point au test). C03 (21 classes) fait **moins bien en validation** (54,5 %) : la fusion des classes (D-P09) est confirmée. Données reconstruites sur Kaggle, identiques à l'audit (`data_identical_to_pc_audit: true`).
+* **Contrôle sur ce PC** (ONNX + pré/post-traitement de la plateforme, CPU) : C04 erreur de comptage **54,8 %** contre 54,3 % sur Kaggle → l'intégration est fidèle. **Latence : 6,7 s par photo** (p90 7,4 s) sur le Ryzen 3 3200U. (C02 : 56,7 % contre 56,0 %, 2,2 s par photo, p90 2,4 s.)
 * Figure : `reports/platform/components_example_test.jpg` (annotations à gauche, détections à droite).
 * **Correctif trouvé pendant l'intégration** : la BOM ne comptait que les détections ≥ 0,5 alors que le seuil choisi sur la validation est 0,2 (0 résistance comptée sur l'image de test au lieu de 29) ; elle utilise désormais le même comptage que le module composants (D-P17).
 
@@ -300,8 +303,9 @@ sur les cartes normales de A). I-AUROC : 1 = parfait, 0,5 = hasard.
 | PatchCore 10 % (référence) | 0,961 | 0,927 | 0,955 | 0,995 | 0,959 | 85 % | 8,5 % |
 | **PatchCore 1 % (déployé)** | **0,968** | **0,931** | **0,960** | **0,995** | **0,963** | **83 %** | **7,5 %** |
 | PaDiM | 0,843 | 0,865 | 0,849 | 0,991 | 0,887 | 57 % | 6 % |
-| EfficientAD-S (anomalib) | non exécuté : quota GPU gratuit de Colab épuisé le 27/11 pendant le 1er produit (notebook prêt : `colab/NB11b_efficientad.ipynb`) | | | | | | |
+| EfficientAD-S (anomalib, 8 000 pas, Kaggle 02/12) | 0,936 | **0,963** | 0,955 | 0,976 | 0,958 | 80 % | 5 % |
 
+- **EfficientAD-S** (`kaggle/K02_efficientad.ipynb`, même code que `colab/NB11b_efficientad.ipynb`, un GPU T4, ≈ 34 min par produit ; `reports/platform/pcba/summary_efficientad.json`) : moyenne 0,958 contre **0,963** pour PatchCore 1 % ; meilleur sur pcb2 (0,963 contre 0,931), moins bon sur pcb1 (0,936 contre 0,968) et pcb4 (0,976 contre 0,995). Au seuil choisi sur A : 80 % d'anomalies trouvées, 5 % de fausses alarmes (PatchCore 1 % : 83 %, 7,5 %). Entraîné 8 000 pas au lieu des 70 000 de l'article (budget GPU) : résultat probablement sous-estimé. **Non installé** : pas de gain clair, et PatchCore tourne déjà sur ce CPU.
 - Partie 2 (référence E100, PatchCore 10 %) : 0,964 → résultat reproduit.
 - **Parité CPU** : 16 images, écart relatif maximal entre PyTorch (GPU, Colab) et ONNX (CPU, ce PC) : **0,01 %**.
 - **Reconnaissance du produit** : 4 photos complètes sur 4 attribuées au bon produit. Une carte synthétique quelconque est
@@ -414,12 +418,12 @@ Sans la recherche d'orientation (première version), les puces tournées tombaie
 
 | Étape | Contenu | Besoin |
 |---|---|---|
-| R1 | ~~Exécuter NB10, intégrer l'ONNX, mesurer la latence CPU~~ — **fait** (§ 9.7) ; reste : C03 (effet de la fusion) et un modèle plus grand ou des tuiles pour les petits CMS | Colab |
+| R1 | ~~Exécuter NB10, intégrer l'ONNX, mesurer la latence CPU~~ — **fait** (§ 9.7) ; ~~C03, modèle plus grand~~ faits (C04 installé, D-P26) ; reste : des tuiles pour les petits CMS | GPU (Colab ou Kaggle) |
 | R2 | Tester composants + BOM sur de vraies photos de cartes assemblées (prises au téléphone) | quelques photos + leurs BOM |
 | R3 | ~~Brancher un VLM~~ — Claude vision prêt (D-P16) ; reste : l'activer (clé API, accord pour envoyer les photos) et l'évaluer sur des questions réelles | clé API |
 | R4 | ~~Anomalies PCBA~~ — **fait** (PatchCore 1 %, § 9.8) ; ~~redressement~~ fait (D-P25) ; ~~mesurer les fausses alarmes du redressement sur la moitié B~~ fait (§ 9.8 : 7,5 % → 14,5 % sur photos de station, pcb1 et pcb2 trop hauts) ; ~~seuils sur photos redressées~~ essayé, non déployé (rappel pcb1 / pcb2 effondré, § 9.8) ; ~~tolérance par produit / orientations apprises~~ essayé, non déployé (pcb1 photographié dans 2 orientations ; recadrées inchangées, § 9.8) ; reste : banques pcb1 / pcb2 apprises avec des photos redressées (Colab GPU), ajouter un produit à partir de photos de la station | VisA sur Colab ; photos normales d'une carte |
-| R5 | ~~Haut rappel, PaDiM~~ — **faits** (§ 9.8, § 9.9) ; reste : **EfficientAD** (`colab/NB11b_efficientad.ipynb`, ≈ 1 h 20 de T4) et la précision du haut rappel sur les prédictions de validation | Colab |
-| R1b | **C03** (`colab/NB10b_composants_C03.ipynb`, ≈ 1 h de T4) : n'installer que s'il bat C02 en validation | Colab |
+| R5 | ~~Haut rappel, PaDiM~~ — **faits** (§ 9.8, § 9.9) ; ~~EfficientAD~~ fait (Kaggle, § 9.8, non installé) ; reste : la précision du haut rappel sur les prédictions de validation | — |
+| R1b | ~~C03~~ — **fait** (Kaggle 02/12) : moins bon que C02 et C04 en validation, non installé (D-P26) | — |
 | R6 | ~~OCR~~ — **expérimental fait** (§ 9.11) ; reste : l'évaluer sur de vraies photos haute résolution de circuits intégrés | photos de puces |
 | R7 | ~~Gerber~~ — **expérimental fait** (§ 9.10) ; reste : le tester sur de vraies cartes nues avec leur Gerber, masquer la sérigraphie | Gerber + photos de la même carte |
 | R8 | ~~Réécrire les modules de préparation de données perdus~~ — fait par restauration (D-P15) | — |

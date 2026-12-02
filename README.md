@@ -7,7 +7,7 @@ Projet de bout en bout :
 ## Plateforme « PCB Intelligence » (branche `platform`)
 
 Une couche d'application autour de ces modèles : interface web, API, historique, tableau de bord, rapports PDF / CSV,
-identification de carte, vérification de BOM, assistant, détection de composants (C02), anomalies de cartes assemblées
+identification de carte, vérification de BOM, assistant, détection de composants (C04), anomalies de cartes assemblées
 (PatchCore, 4 produits VisA), mode haut rappel ; **expérimental** : comparaison au Gerber et lecture des marquages (OCR).
 Le détecteur de défauts E013 est utilisé **sans modification**.
 

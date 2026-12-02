@@ -1,109 +1,109 @@
 {
- "model": "C02_y11s_1280_merged",
+ "model": "C04_y11m_1280_merged",
  "imgsz": 1280,
  "conf_from_validation": 0.2,
  "test_images": 76,
  "cpu": "this PC (Ryzen 3 3200U, 2 cores), onnxruntime CPU",
- "seconds_per_image_mean": 2.221,
- "seconds_per_image_p90": 2.381,
- "total_rel_count_error": 0.5667,
+ "seconds_per_image_mean": 6.702,
+ "seconds_per_image_p90": 7.432,
+ "total_rel_count_error": 0.5477,
  "per_class": {
   "button": {
    "annotated": 58,
-   "detected": 38,
-   "rel_abs_error": 0.3448
+   "detected": 34,
+   "rel_abs_error": 0.4138
   },
   "capacitor": {
    "annotated": 7163,
-   "detected": 8905,
-   "rel_abs_error": 0.5031
+   "detected": 7765,
+   "rel_abs_error": 0.4135
   },
   "clock": {
    "annotated": 6,
-   "detected": 36,
-   "rel_abs_error": 5.0
+   "detected": 24,
+   "rel_abs_error": 3.0
   },
   "connector": {
    "annotated": 644,
-   "detected": 629,
+   "detected": 697,
    "rel_abs_error": 0.5481
   },
   "diode": {
    "annotated": 22,
-   "detected": 10,
-   "rel_abs_error": 0.7273
+   "detected": 29,
+   "rel_abs_error": 0.5
   },
   "electrolytic_capacitor": {
    "annotated": 162,
-   "detected": 151,
-   "rel_abs_error": 0.142
+   "detected": 185,
+   "rel_abs_error": 0.1914
   },
   "em": {
    "annotated": 38,
-   "detected": 20,
-   "rel_abs_error": 0.4737
+   "detected": 39,
+   "rel_abs_error": 0.3421
   },
   "ferrite_bead": {
    "annotated": 2,
-   "detected": 12,
-   "rel_abs_error": 7.0
+   "detected": 6,
+   "rel_abs_error": 2.0
   },
   "ic": {
    "annotated": 1017,
-   "detected": 1471,
-   "rel_abs_error": 0.5192
+   "detected": 1267,
+   "rel_abs_error": 0.3717
   },
   "inductor": {
    "annotated": 42,
-   "detected": 23,
-   "rel_abs_error": 0.881
+   "detected": 10,
+   "rel_abs_error": 0.8571
   },
   "jumper": {
    "annotated": 46,
-   "detected": 54,
-   "rel_abs_error": 0.5652
+   "detected": 34,
+   "rel_abs_error": 0.2609
   },
   "led": {
    "annotated": 112,
-   "detected": 65,
-   "rel_abs_error": 0.5804
+   "detected": 90,
+   "rel_abs_error": 0.375
   },
   "pads": {
    "annotated": 88,
-   "detected": 154,
-   "rel_abs_error": 1.25
+   "detected": 90,
+   "rel_abs_error": 0.7273
   },
   "pins": {
    "annotated": 126,
-   "detected": 43,
-   "rel_abs_error": 0.7063
+   "detected": 89,
+   "rel_abs_error": 0.3254
   },
   "resistor": {
    "annotated": 7149,
-   "detected": 6355,
-   "rel_abs_error": 0.5413
+   "detected": 5352,
+   "rel_abs_error": 0.652
   },
   "resistor_network": {
    "annotated": 593,
-   "detected": 72,
-   "rel_abs_error": 0.9865
+   "detected": 319,
+   "rel_abs_error": 0.9578
   },
   "switch": {
    "annotated": 44,
-   "detected": 38,
+   "detected": 42,
    "rel_abs_error": 0.1364
   },
   "test_point": {
    "annotated": 48,
-   "detected": 66,
-   "rel_abs_error": 1.125
+   "detected": 77,
+   "rel_abs_error": 1.1042
   },
   "transistor": {
    "annotated": 748,
-   "detected": 998,
-   "rel_abs_error": 1.0882
+   "detected": 436,
+   "rel_abs_error": 0.8556
   }
  },
- "colab_test_counting": 0.5600839407996465,
+ "colab_test_counting": 0.5434614535012149,
  "note": "RF100 labels are incomplete: part of the 'extra' detections are real unlabelled parts (error is pessimistic)"
 }

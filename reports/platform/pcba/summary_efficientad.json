@@ -1,0 +1,75 @@
+{
+ "source": "Kaggle notebook kaggle/K02_efficientad.ipynb (scripts/plat_21_efficientad.py), Version 2, 02/12/2026, 1 GPU T4; values copied from the run log (the zip only holds this summary)",
+ "steps_per_category": 8000,
+ "paper_steps": 70000,
+ "pcb1": {
+  "n_scored": 200,
+  "n_expected": 200,
+  "official_test": {
+   "I_AUROC": 0.9248000000000001
+  },
+  "half_B": {
+   "I_AUROC": 0.9358333333333333
+  },
+  "B_at_fpr5_on_A_normals": {
+   "threshold": 0.5418065816164016,
+   "recall": 0.6458333333333334,
+   "fpr": 0.06
+  },
+  "minutes": 35.6
+ },
+ "pcb2": {
+  "n_scored": 200,
+  "n_expected": 200,
+  "official_test": {
+   "I_AUROC": 0.9561000000000001
+  },
+  "half_B": {
+   "I_AUROC": 0.9628571428571429
+  },
+  "B_at_fpr5_on_A_normals": {
+   "threshold": 0.5177667617797852,
+   "recall": 0.8775510204081632,
+   "fpr": 0.06
+  },
+  "minutes": 33.4
+ },
+ "pcb3": {
+  "n_scored": 201,
+  "n_expected": 201,
+  "official_test": {
+   "I_AUROC": 0.9533663366336634
+  },
+  "half_B": {
+   "I_AUROC": 0.9552
+  },
+  "B_at_fpr5_on_A_normals": {
+   "threshold": 0.5178128182888031,
+   "recall": 0.76,
+   "fpr": 0.04
+  },
+  "minutes": 33.7
+ },
+ "pcb4": {
+  "n_scored": 201,
+  "n_expected": 201,
+  "official_test": {
+   "I_AUROC": 0.9691089108910891
+  },
+  "half_B": {
+   "I_AUROC": 0.9763265306122448
+  },
+  "B_at_fpr5_on_A_normals": {
+   "threshold": 0.5006474554538727,
+   "recall": 0.8979591836734694,
+   "fpr": 0.04
+  },
+  "minutes": 33.4
+ },
+ "mean": {
+  "official_test_I_AUROC": 0.9508438118811882,
+  "half_B_I_AUROC": 0.9575542517006803,
+  "B_recall_at_fpr5A": 0.7953358843537415,
+  "B_fpr_at_fpr5A": 0.05
+ }
+}
