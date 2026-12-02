@@ -148,6 +148,9 @@ produit** dans `/kaggle/working/out2/` (onglet **Output**), puis regroupés dans
         elif c["cell_type"] == "code":
             s = s.replace("/content/out2", "/kaggle/working/out2").replace("/content/pcba_efficientad", "/kaggle/working/pcba_efficientad")
             s = s.replace("--steps 8000", "--steps 8000 --work /tmp")
+            # Kaggle "GPU T4 x2": Lightning would start 2 DDP processes that download the same weights at once
+            # (FileNotFoundError on the zip, 02/12) and change the protocol; one GPU, like Colab.
+            s = s.replace("PYTHONPATH=src python", "CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src python")
             s = s.replace("from google.colab import files\n", "").replace("files.download('/kaggle/working/pcba_efficientad.zip')",
                                                                          "print('À récupérer dans l\\'onglet Output : pcba_efficientad.zip')")
             c = with_src(c, s.replace("/content/", "/tmp/"))
