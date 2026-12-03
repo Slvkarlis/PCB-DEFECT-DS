@@ -1,0 +1,67 @@
+[
+ {
+  "file": "rf100_test_00074.jpg",
+  "size": [
+   640,
+   640
+  ],
+  "annotated": {
+   "Capacitor": 190,
+   "Resistor": 274,
+   "IC": 17,
+   "Transistor": 20,
+   "Connector": 5
+  }
+ },
+ {
+  "file": "rf100_test_00075.jpg",
+  "size": [
+   640,
+   640
+  ],
+  "annotated": {
+   "Resistor": 212,
+   "Capacitor": 87,
+   "Connector": 7,
+   "Transistor": 11,
+   "IC": 15
+  }
+ },
+ {
+  "file": "rf100_test_00002.jpg",
+  "size": [
+   640,
+   640
+  ],
+  "annotated": {
+   "Capacitor": 147,
+   "Resistor": 101,
+   "IC": 23,
+   "Connector": 4
+  }
+ },
+ {
+  "file": "rf100_test_00057.jpg",
+  "size": [
+   640,
+   640
+  ],
+  "annotated": {
+   "IC": 35,
+   "Resistor Network": 14,
+   "Led": 6,
+   "Connector": 6,
+   "Jumper": 3,
+   "Capacitor": 14,
+   "Diode": 3,
+   "Pads": 3,
+   "EM": 7,
+   "Test Point": 3,
+   "Button": 1,
+   "Resistor Jumper": 3,
+   "Electrolytic Capacitor": 1,
+   "Switch": 1,
+   "Resistor": 1
+  }
+ }
+]

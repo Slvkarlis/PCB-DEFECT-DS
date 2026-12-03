@@ -1,0 +1,7 @@
+Designator,Quantity,Type
+R1,1,resistor
+C1-C14,14,capacitor
+U1-U35,35,ic
+J1-J6,6,connector
+D1-D3,3,diode
+LED1-LED6,6,led

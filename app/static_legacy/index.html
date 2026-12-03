@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB Intelligence</title>
+<style>
+:root{
+  --bg:#F4F6F2; --panel:#FCFCFA; --line:#DCE3DC; --ink:#17241F; --mute:#5B6A63; --acc:#1F6B4F; --acc-ink:#F4F6F2;
+  --crit:#C62828; --maj:#E07A00; --min:#B58B00; --ok:#1F6B4F; --comp:#2878C8; --chip:#E8EEE6; --hover:#EEF3EE;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0E1512; --panel:#151F1B; --line:#2A3832; --ink:#E4EDE8; --mute:#93A39B; --acc:#3DBE88; --acc-ink:#06261A;
+    --crit:#FF6B6B; --maj:#FFA94D; --min:#E8C547; --ok:#3DBE88; --comp:#6CB4FF; --chip:#1E2B26; --hover:#1B2621; }
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:20px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header .brand{font-weight:700;font-size:16px;letter-spacing:.2px}
+header .brand span{color:var(--acc)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:none;color:var(--mute);font:inherit;padding:8px 12px;border-radius:7px;cursor:pointer}
+nav button.on{background:var(--chip);color:var(--ink);font-weight:600}
+#status{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pill.on{color:var(--ok)} .pill.off{opacity:.75}
+main{padding:18px 20px;max-width:1500px;margin:0 auto}
+.page{display:none}.page.on{display:block}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:0 0 10px;font-weight:650}
+.stack{display:flex;flex-direction:column;gap:14px}
+label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
+select,input[type=text],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+button.b{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.b:hover{background:var(--hover)}
+button.p{background:var(--acc);color:var(--acc-ink);border:none;font-weight:650;width:100%;padding:10px}
+button.p:disabled{opacity:.45;cursor:default}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:18px 10px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.over{border-color:var(--acc);color:var(--ink)}
+.drop b{color:var(--ink)}
+.hint{font-size:12px;color:var(--mute);margin-top:6px}
+.verdict{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.verdict .v{font-size:22px;font-weight:750;padding:4px 14px;border-radius:9px;color:#fff}
+.v-CONFORME{background:var(--ok)} .v-NON{background:var(--crit)} .v-VER{background:var(--maj)} .v-NA{background:var(--mute)}
+.kpis{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px}
+.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mute)}
+#stage{position:relative;background:#0A0E0C;border-radius:10px;overflow:auto;max-height:72vh}
+#stage canvas{display:block;margin:0 auto;max-width:100%;height:auto}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.toolbar label{font-size:13px;display:flex;gap:5px;align-items:center;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:6px 8px;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer} tr.click:hover,tr.sel{background:var(--hover)}
+.sev{font-size:12px;font-weight:650;padding:1px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.sev-critique{background:var(--crit)} .sev-majeur{background:var(--maj)} .sev-mineur{background:var(--min);color:#1d1600}
+.st-OK{color:var(--ok);font-weight:600} .st-manquant,.st-en{color:var(--crit);font-weight:600} .st-non{color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto}
+.msg{padding:9px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.msg.q{align-self:flex-end;background:var(--chip);border:none;max-width:85%}
+.msg h4{margin:6px 0 2px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.msg ul{margin:2px 0;padding-left:18px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sugg button{font-size:12px;padding:4px 9px}
+.muted{color:var(--mute)} .small{font-size:12px}
+.empty{padding:60px 20px;text-align:center;color:var(--mute)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:170px 1fr 46px;gap:8px;align-items:center;font-size:13px}
+.bar .t{height:14px;background:var(--chip);border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--acc)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums}
+.days{display:flex;align-items:flex-end;gap:4px;height:140px;border-bottom:1px solid var(--line);padding-top:6px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-width:8px;height:100%}
+.days .a{background:var(--acc);border-radius:3px 3px 0 0}.days .r{background:var(--crit)}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.boards .card{padding:10px}
+.boards img{width:100%;height:140px;object-fit:cover;border-radius:8px;background:#0A0E0C}
+.err{color:var(--crit);font-size:13px;margin-top:8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--acc-ink);border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+.note{font-size:12.5px;color:var(--mute);background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PCB <span>Intelligence</span></div>
+  <nav id="nav">
+    <button data-p="inspect" class="on">Inspection</button>
+    <button data-p="history">Historique</button>
+    <button data-p="dash">Tableau de bord</button>
+    <button data-p="boards">Cartes</button>
+    <button data-p="about">Modules</button>
+  </nav>
+  <div id="status"></div>
+</header>
+<main>
+
+<!-- ============================== INSPECTION ============================== -->
+<section class="page on" id="p-inspect">
+ <div class="grid">
+  <div class="stack">
+   <div class="card">
+    <h2>Nouvelle inspection</h2>
+    <div class="drop" id="drop"><b>Déposer une photo</b><br>ou cliquer pour choisir<br><span class="small">JPG, PNG, BMP, TIFF</span></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="hint" id="fname"></div>
+    <label class="f">Type de carte</label>
+    <select id="btype">
+      <option value="auto">Automatique</option>
+      <option value="bare">Carte nue (cuivre seul)</option>
+      <option value="assembled">Carte assemblée (avec composants)</option>
+    </select>
+    <label class="f">Échelle (cartes nues)</label>
+    <select id="scale">
+      <option value="auto">Auto (largeur des pistes)</option>
+      <option value="0.5">×0,5 (photo PKU ≈ 3000 px)</option>
+      <option value="1">×1 (DeepPCB / déjà à l'échelle)</option>
+      <option value="multi">Multi-échelle (lent)</option>
+      <option value="custom">Autre facteur…</option>
+    </select>
+    <input type="number" id="scalev" step="0.05" min="0.05" max="4" value="0.5" style="display:none;margin-top:6px">
+    <label class="f">Sensibilité (cartes nues)</label>
+    <select id="sens">
+      <option value="standard">Standard (≈ 90 % des défauts, peu de fausses alarmes)</option>
+      <option value="high">Haut rappel (tout ce que voit le modèle, à trier)</option>
+    </select>
+    <label class="f">BOM (optionnel, CSV)</label>
+    <input type="file" id="bom" accept=".csv,.txt,text/csv">
+    <label class="f">Gerber cuivre (carte nue, expérimental)</label>
+    <input type="file" id="gbr" accept=".gbr,.gtl,.gbl,.ger,.art,.pho,.txt">
+    <label class="f" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ident" checked> Identifier la carte (bibliothèque)</label>
+    <button class="b p" id="go" disabled style="margin-top:12px">Analyser</button>
+    <div class="err" id="err"></div>
+   </div>
+   <div class="card small muted" id="howto">
+     Le détecteur de défauts a appris sur des <b>cartes nues</b>. Sur une caméra jamais vue, il doit d'abord être adapté
+     avec 10 à 50 images annotées (rapport partie 1, § 7).
+   </div>
+  </div>
+
+  <div class="stack" id="res">
+   <div class="card empty" id="placeholder">Déposez une photo de carte pour lancer l'analyse.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============================== HISTORY ============================== -->
+<section class="page" id="p-history">
+  <div class="card">
+    <div class="toolbar"><h2 style="margin:0">Historique des inspections</h2><span style="flex:1"></span>
+      <a class="b" href="/api/export.csv" style="text-decoration:none"><button class="b">Exporter tout (CSV)</button></a></div>
+    <div id="histtable"></div>
+  </div>
+</section>
+
+<!-- ============================== DASHBOARD ============================== -->
+<section class="page" id="p-dash"><div id="dash" class="stack"></div></section>
+
+<!-- ============================== BOARDS ============================== -->
+<section class="page" id="p-boards">
+ <div class="grid">
+  <div class="card">
+    <h2>Ajouter une carte de référence</h2>
+    <div class="small muted">Une photo nette d'une carte du modèle (bonne). Elle sert à reconnaître ce modèle et sa révision.</div>
+    <label class="f">Photo</label><input type="file" id="bimg" accept="image/*">
+    <label class="f">Nom du modèle</label><input type="text" id="bname" placeholder="ex. Carte alim v2">
+    <label class="f">Révision</label><input type="text" id="brev" placeholder="ex. B">
+    <label class="f">Type</label>
+    <select id="btyp"><option value="">non précisé</option><option value="bare">nue</option><option value="assembled">assemblée</option></select>
+    <label class="f">BOM (CSV, optionnel)</label><input type="file" id="bbom" accept=".csv,.txt">
+    <label class="f">Notes</label><textarea id="bnotes" rows="2"></textarea>
+    <button class="b p" id="badd" style="margin-top:12px">Ajouter</button>
+    <div class="err" id="berr"></div>
+  </div>
+  <div><div class="boards" id="blist"></div></div>
+ </div>
+</section>
+
+<!-- ============================== MODULES ============================== -->
+<section class="page" id="p-about"><div class="card" id="modules"></div></section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (x, d=2) => (x == null || isNaN(x)) ? "—" : Number(x).toLocaleString("fr-FR", {minimumFractionDigits:d, maximumFractionDigits:d});
+const SEV = {critique:"#C62828", majeur:"#E07A00", mineur:"#D4A800"};
+const vclass = v => v === "CONFORME" ? "v-CONFORME" : v === "NON CONFORME" ? "v-NON" : v === "À VÉRIFIER" ? "v-VER" : "v-NA";
+let INFO = null, CUR = null, IMG = null, SEL = null, FILE = null;
+
+async function api(path, opt) {
+  const r = await fetch(path, opt);
+  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch(e) {} throw new Error(m); }
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r;
+}
+
+// ---------------------------------------------------------------- navigation
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => show(b.dataset.p));
+function show(p) {
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + p));
+  if (p === "history") loadHistory(); if (p === "dash") loadDash(); if (p === "boards") loadBoards(); if (p === "about") renderModules();
+}
+
+// ---------------------------------------------------------------- info
+async function loadInfo() {
+  INFO = await api("/api/info");
+  const m = INFO.modules, names = {defects:"Défauts (nu)", components:"Composants", identification:"Identification", assistant:"Assistant", pcba_anomaly:"Anomalies PCBA", markings:"OCR", design_compare:"Gerber"};
+  $("#status").innerHTML = Object.entries(names).map(([k, n]) =>
+    `<span class="pill ${m[k].available ? "on" : "off"}" title="${esc(m[k].reason || "")}">${m[k].available ? "●" : "○"} ${n}</span>`).join("");
+}
+function renderModules() {
+  const m = INFO.modules;
+  const rows = [
+    ["Défauts de carte nue", m.defects, "YOLO26s (E013) par tuiles 640 px, ONNX CPU — modèle inchangé, résultats du rapport partie 1"],
+    ["Composants", m.components, "YOLO entraîné à part (RF100 printed-circuit-board), ONNX"],
+    ["Vérification BOM", m.bom, "comptage par type vs BOM (CSV)"],
+    ["Identification de carte", m.identification, "correspondances ORB + vérification géométrique RANSAC"],
+    ["Anomalies PCBA", m.pcba_anomaly, "PatchCore non supervisé (WideResNet50, coreset 1 %), par produit connu (VisA pcb1–pcb4)"],
+    ["Lecture des marquages (OCR)", m.markings, "PP-OCRv3 + CRNN (OpenCV DNN) sur les circuits intégrés détectés, 4 orientations — expérimental"],
+    ["Assistant", m.assistant, "réponses fondées sur les résultats des modèles"],
+    ["Comparaison plan / carte (Gerber)", m.design_compare, "Gerber RS-274X rendu par nos soins, alignement ECC (homographie), différence avec tolérance — expérimental"]];
+  $("#modules").innerHTML = `<h2>Modules de la plateforme</h2><table><tr><th>Module</th><th>État</th><th>Méthode</th><th>Détail</th></tr>${
+    rows.map(([n, x, how]) => `<tr><td><b>${n}</b></td><td>${x.available ? '<span class="st-OK">disponible</span>' : '<span class="st-non">indisponible</span>'}</td><td>${how}</td><td class="small muted">${esc(x.reason || x.provider || (x.boards != null ? x.boards + " carte(s) en bibliothèque" : "") || x.model || "")}</td></tr>`).join("")}</table>`;
+}
+
+// ---------------------------------------------------------------- inspection form
+const drop = $("#drop"), file = $("#file");
+drop.onclick = () => file.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); };
+file.onchange = () => file.files[0] && pick(file.files[0]);
+$("#scale").onchange = () => $("#scalev").style.display = $("#scale").value === "custom" ? "block" : "none";
+function pick(f) { FILE = f; $("#fname").textContent = `${f.name} — ${(f.size / 1e6).toFixed(1)} Mo`; $("#go").disabled = false; }
+
+$("#go").onclick = async () => {
+  if (!FILE) return;
+  const fd = new FormData();
+  fd.append("image", FILE);
+  fd.append("board_type", $("#btype").value);
+  fd.append("scale", $("#scale").value === "custom" ? $("#scalev").value : $("#scale").value);
+  fd.append("identify", $("#ident").checked);
+  fd.append("sensitivity", $("#sens").value);
+  if ($("#bom").files[0]) fd.append("bom", $("#bom").files[0]);
+  if ($("#gbr").files[0]) fd.append("gerber", $("#gbr").files[0]);
+  $("#go").disabled = true; $("#err").textContent = "";
+  $("#go").innerHTML = '<span class="spin"></span>Analyse en cours…';
+  try { await openInspection(await api("/api/analyze", {method:"POST", body:fd})); }
+  catch (e) { $("#err").textContent = e.message; }
+  finally { $("#go").disabled = false; $("#go").textContent = "Analyser"; }
+};
+
+async function openInspection(r) {
+  CUR = r; SEL = null;
+  show("inspect");
+  IMG = new Image();
+  IMG.src = `/api/inspections/${r.id}/image`;
+  await IMG.decode().catch(() => {});
+  renderResult();
+}
+
+// ---------------------------------------------------------------- result
+function renderResult() {
+  const r = CUR, m = r.modules, d = m.defects || {}, c = m.components || {}, b = m.bom, id = m.identification;
+  const v = r.verdict || {};
+  const counts = v.counts || {};
+  let h = `<div class="card"><div class="verdict"><span class="v ${vclass(v.verdict)}">${esc(v.verdict)}</span>
+    <div><div><b>${esc(v.reason)}</b></div><div class="small muted">${esc(v.caveat || "")}</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><b>${(d.findings || []).length}</b><span>défauts</span></div>
+      <div class="kpi"><b style="color:var(--crit)">${counts.critique ?? 0}</b><span>critiques</span></div>
+      <div class="kpi"><b style="color:var(--maj)">${counts.majeur ?? 0}</b><span>majeurs</span></div>
+      <div class="kpi"><b>${(c.items || []).length}</b><span>composants</span></div>
+      <div class="kpi"><b>${fmt(r.timing_s?.total, 1)} s</b><span>temps d'analyse</span></div>
+      <div class="kpi"><b>${esc(r.board_type === "bare" ? "nue" : r.board_type === "assembled" ? "assemblée" : r.board_type)}</b><span>type de carte</span></div>
+    </div>
+    <div class="toolbar" style="margin-top:12px;margin-bottom:0">
+      <a href="/api/inspections/${r.id}/report.pdf"><button class="b">Rapport PDF</button></a>
+      <a href="/api/inspections/${r.id}/findings.csv"><button class="b">Export CSV</button></a>
+      <span class="small muted">Inspection ${esc(r.id)} · ${esc(r.filename)} · ${r.image_size[0]}×${r.image_size[1]} px</span>
+    </div>
+    ${(r.notes || []).length ? `<div class="note">${r.notes.map(esc).join("<br>")}</div>` : ""}</div>`;
+
+  h += `<div class="card"><div class="toolbar">
+      <label><input type="checkbox" id="showD" checked> défauts</label>
+      <label><input type="checkbox" id="showC" checked> composants</label>
+      <label><input type="checkbox" id="showL" checked> étiquettes</label>
+      <label><input type="checkbox" id="showA" checked> anomalies</label>
+      <span class="small muted">${d.status === "ok" ? `échelle : ${esc(d.scale_mode)} · ${d.tiles} tuiles` : ""}</span></div>
+      <div id="stage"><canvas id="cv"></canvas></div></div>`;
+
+  h += `<div class="two">`;
+  if (d.status === "ok") {
+    h += `<div class="card"><h2>Défauts du circuit nu</h2>${d.findings.length ? `<table><tr><th>N°</th><th>Type</th><th>Gravité</th><th>Confiance</th><th>Taille</th></tr>${
+      d.findings.map(f => `<tr class="click" data-id="${f.id}"><td>${f.id}</td><td>${esc(f.label)}</td><td><span class="sev sev-${f.severity}">${f.severity}</span></td><td>${fmt(f.score)}${f.haut_rappel ? ' <span class="small muted">haut rappel</span>' : f.to_confirm ? ' <span class="small muted">à confirmer</span>' : ""}</td><td>${Math.round(f.size_px[0])}×${Math.round(f.size_px[1])}</td></tr>`).join("")}</table>`
+      : '<div class="muted">Aucun défaut détecté.</div>'}
+      <div class="note">Gravité = règle métier selon le type (critique : coupe ou relie un conducteur ; majeur : réduit un conducteur ou un trou ; mineur : cosmétique / à nettoyer). Confiance = score du modèle.</div></div>`;
+  } else if (d.status) {
+    h += `<div class="card"><h2>Défauts</h2><div class="muted">${esc(d.reason || d.status)}</div></div>`;
+  }
+  if (c.status === "ok") {
+    h += `<div class="card"><h2>Composants détectés</h2><table><tr><th>Type</th><th>Nombre</th><th>Rôle habituel</th></tr>${
+      Object.entries(c.counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<tr><td>${esc(c.catalog[k]?.label || k)}</td><td>${n}</td><td class="small">${esc(c.catalog[k]?.role || "")}</td></tr>`).join("")}</table></div>`;
+  } else if (c.status) {
+    h += `<div class="card"><h2>Composants</h2><div class="muted">${esc(c.reason || c.status)}</div></div>`;
+  }
+  const mk = m.markings;
+  if (mk && mk.status === "ok") {
+    h += `<div class="card"><h2>Marquages des circuits intégrés <span class="small muted">(expérimental)</span></h2>
+      <table><tr><th>Composant</th><th>Texte lu</th><th>Confiance</th></tr>${mk.items.map(it => `<tr><td>n°${it.component_id}</td><td>${it.readable ? `<b>${esc(it.text)}</b>` : `<span class="muted">${esc(it.reason || "illisible")}</span>`}</td><td>${it.lines.length ? fmt(Math.min(...it.lines.map(l => l.conf))) : ""}</td></tr>`).join("")}</table>
+      <div class="note">${esc(mk.caveat)}. Alphabet : lettres et chiffres seulement.</div></div>`;
+  } else if (mk) {
+    h += `<div class="card"><h2>Marquages des circuits intégrés</h2><div class="muted">${esc(mk.status)}</div></div>`;
+  }
+  const gd = m.design_compare;
+  if (gd) {
+    h += `<div class="card"><h2>Comparaison au Gerber <span class="small muted">(expérimental)</span></h2>${
+      gd.findings ? `<div>Alignement : ECC <b>${fmt(gd.alignment.ecc, 3)}</b> (${esc(gd.status)}), rotation ${gd.alignment.rotation}°, accord ${fmt(100 * gd.alignment.pixel_agreement, 1)} %</div>
+        ${gd.findings.length ? `<table style="margin-top:8px"><tr><th>N°</th><th>Écart</th><th>Surface</th><th>Position plan (mm)</th></tr>${gd.findings.map(f => `<tr><td>G${f.id}</td><td>${esc(f.label)}</td><td>${fmt(f.area_mm2, 3)} mm²</td><td>${f.design_xy_mm.join(", ")}</td></tr>`).join("")}</table>` : '<div class="muted">Aucun écart au-delà de la tolérance.</div>'}
+        <div class="note">Validé seulement sur des cartes synthétiques : trouve les écarts ≥ 0,25 mm, rate les plus petits ; la sérigraphie peut créer de fausses alarmes.</div>`
+      : `<div class="muted">${esc(gd.reason || gd.error || gd.status)}</div>`}</div>`;
+  }
+  const a = m.pcba_anomaly;
+  if (a) {
+    h += `<div class="card"><h2>Anomalies (carte assemblée)</h2>${
+      a.status === "ok" ? `<div>Produit reconnu : <b>${esc(a.product)}</b> · score <b>${fmt(a.score)}</b> / seuil ${fmt(a.threshold)} →
+        <b class="${a.anomalous ? "st-manquant" : "st-OK"}">${a.anomalous ? "anomalie" : "normale"}</b></div>
+        ${a.regions?.length ? `<table style="margin-top:8px"><tr><th>Zone</th><th>Intensité</th><th>Surface</th></tr>${a.regions.map(z => `<tr><td>A${z.id}</td><td>${fmt(z.peak / a.threshold)} × seuil</td><td>${fmt(z.area_pct, 1)} %</td></tr>`).join("")}</table>` : ""}
+        <div class="note">Méthode non supervisée : la carte est comparée aux cartes normales du même produit. La carte de chaleur montre <i>où</i> la photo diffère, pas <i>quel</i> défaut. ${esc(a.threshold_rule || "")}.</div>`
+      : `<div class="muted">${esc(a.reason || a.status)}</div>`}
+      ${a.alignment?.applied ? `<div class="small" style="margin-top:6px">Photo redressée sur la référence « ${esc(a.alignment.board || "")} » avant l'analyse (rotation ${fmt(a.alignment.rotation_deg, 1)}°, échelle ${fmt(a.alignment.scale, 2)}) ; zones et carte de chaleur reportées sur la photo.</div>` : ""}
+      ${a.match?.candidates?.length ? `<div class="small muted" style="margin-top:6px">Reconnaissance du produit (distance médiane / limite) : ${a.match.candidates.map(x => `${esc(x.product)} ${fmt(x.median_patch_distance)}/${fmt(x.limit)}`).join(" · ")}</div>` : ""}</div>`;
+  }
+  if (id) {
+    const best = id.identified;
+    h += `<div class="card"><h2>Identification de la carte</h2>${
+      id.status !== "ok" ? `<div class="muted">${esc(id.status)} — ${esc(id.hint || "")}</div>` :
+      best ? `<div><b>${esc(best.name)} ${esc(best.revision)}</b> — confiance ${esc(id.confidence)} (${best.inliers} correspondances)</div>` :
+      `<div class="muted">Aucune carte connue ne correspond.</div>`}
+      ${id.candidates?.length ? `<table style="margin-top:8px"><tr><th>Candidat</th><th>Correspondances</th></tr>${id.candidates.map(x => `<tr><td>${esc(x.name)} ${esc(x.revision)}</td><td>${x.inliers}</td></tr>`).join("")}</table>` : ""}
+      ${id.rule ? `<div class="note">${esc(id.rule)}</div>` : ""}</div>`;
+  }
+  h += `<div class="card"><h2>Vérification BOM</h2>${bomHtml(b)}
+      <div class="toolbar" style="margin-top:10px"><input type="file" id="bom2" accept=".csv,.txt" style="flex:1"><button class="b" id="bomgo">Vérifier</button></div></div>`;
+  h += `</div>`;
+
+  h += `<div class="card"><h2>Assistant</h2>
+     <div class="small muted">Réponses construites à partir des résultats des modèles, séparées en observé / interprétation / à vérifier. Fournisseur : ${esc(INFO?.modules.assistant.provider)}.</div>
+     <div class="sugg">${["Résume l'inspection", "Explique le défaut n°1", "Où sont les défauts ?", "À quoi servent les composants ?", "Que dit la BOM ?"].map(q => `<button class="b">${q}</button>`).join("")}</div>
+     <div class="chat" id="chat"></div>
+     <div class="toolbar" style="margin-top:10px"><input type="text" id="q" placeholder="Poser une question sur cette carte…" style="flex:1"><button class="b" id="ask">Envoyer</button></div></div>`;
+
+  $("#res").innerHTML = h;
+  document.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { SEL = +tr.dataset.id; document.querySelectorAll("tr.click").forEach(x => x.classList.toggle("sel", x === tr)); draw(); });
+  // dense assembled boards (hundreds of parts): labels would hide the image, so they start unchecked
+  if ((c.items || []).length > 60) $("#showL").checked = false;
+  ["showD", "showC", "showL", "showA"].forEach(i => $("#" + i).onchange = draw);
+  document.querySelectorAll(".sugg button").forEach(bt => bt.onclick = () => ask(bt.textContent));
+  $("#ask").onclick = () => ask($("#q").value);
+  $("#q").onkeydown = e => { if (e.key === "Enter") ask($("#q").value); };
+  $("#bomgo").onclick = async () => {
+    const f = $("#bom2").files[0]; if (!f) return;
+    const fd = new FormData(); fd.append("bom", f);
+    try { CUR = await api(`/api/inspections/${CUR.id}/bom`, {method:"POST", body:fd}); renderResult(); } catch (e) { alert(e.message); }
+  };
+  draw();
+}
+
+function bomHtml(b) {
+  if (!b) return '<div class="muted">Aucune BOM fournie. Importez un CSV (colonnes Designator / Quantity / Type ou Comment).</div>';
+  if (b.status === "erreur") return `<div class="err">${esc(b.error)}</div>`;
+  if (!b.rows?.length) return `<div class="muted"><b>${esc(b.overall)}</b> — ${esc(b.reason || "")}</div>${b.expected ? `<div class="small muted">Attendu : ${Object.entries(b.expected).map(([k, n]) => `${n} × ${esc(k)}`).join(", ")}</div>` : ""}`;
+  return `<div><b>${esc(b.overall)}</b></div><table><tr><th>Type</th><th>Attendu</th><th>Détecté</th><th>Statut</th></tr>${
+    b.rows.map(r => `<tr title="${esc(r.note)}"><td>${esc(r.label)}</td><td>${r.expected}</td><td>${r.detected}</td><td class="st-${r.status.split(" ")[0]}">${esc(r.status)}</td></tr>`).join("")}</table>
+    <div class="note">Non vérifiable sur image : ${b.not_checkable.map(esc).join(", ")}. ${esc(b.caveat)}</div>`;
+}
+
+function draw() {
+  const cv = $("#cv"); if (!cv || !IMG?.naturalWidth) return;
+  const W = IMG.naturalWidth, H = IMG.naturalHeight, s = Math.min(1, 1600 / Math.max(W, H));
+  cv.width = Math.round(W * s); cv.height = Math.round(H * s);
+  const g = cv.getContext("2d");
+  g.drawImage(IMG, 0, 0, cv.width, cv.height);
+  const lw = Math.max(2, cv.width / 700), fs = Math.max(12, cv.width / 70);
+  g.font = `600 ${fs}px system-ui`;
+  const m = CUR.modules, an = m.pcba_anomaly;
+  if ($("#showA")?.checked && an?.status === "ok" && an.map) {
+    const n = an.map.length, cw = cv.width / n, ch = cv.height / n;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const v = an.map[y][x]; if (v < 0.7) continue;
+      g.fillStyle = `rgba(255,${Math.round(200 * Math.max(0, 1.4 - v))},0,${Math.min(0.55, (v - 0.7) * 1.2)})`;
+      g.fillRect(x * cw, y * ch, cw + 1, ch + 1);
+    }
+    for (const z of (an.regions || [])) {
+      g.strokeStyle = "#E0242B"; g.lineWidth = lw * 1.3;
+      g.strokeRect(z.box[0] * s, z.box[1] * s, (z.box[2] - z.box[0]) * s, (z.box[3] - z.box[1]) * s);
+      g.fillStyle = "#E0242B"; g.fillText("A" + z.id, z.box[0] * s + 3, z.box[1] * s + fs);
+    }
+  }
+  if ($("#showC")?.checked) for (const it of (m.components?.items || [])) {
+    g.strokeStyle = "#2878C8"; g.lineWidth = lw * .8;
+    g.strokeRect(it.box[0] * s, it.box[1] * s, (it.box[2] - it.box[0]) * s, (it.box[3] - it.box[1]) * s);
+    if ($("#showL").checked) { g.fillStyle = "#2878C8"; g.fillText(it.label, it.box[0] * s, it.box[1] * s - 3); }
+  }
+  if ($("#showD")?.checked) for (const f of (m.design_compare?.findings || [])) {
+    g.strokeStyle = f.kind === "extra" ? "#C800C8" : "#0078FF"; g.lineWidth = lw;
+    g.strokeRect(f.box[0] * s - 4, f.box[1] * s - 4, (f.box[2] - f.box[0]) * s + 8, (f.box[3] - f.box[1]) * s + 8);
+    g.fillStyle = g.strokeStyle; g.fillText("G" + f.id, f.box[0] * s, f.box[1] * s - 6);
+  }
+  if ($("#showD")?.checked) for (const f of (m.defects?.findings || [])) {
+    const p = 4 * lw, x = f.box[0] * s - p, y = f.box[1] * s - p, w = (f.box[2] - f.box[0]) * s + 2 * p, h = (f.box[3] - f.box[1]) * s + 2 * p;
+    g.strokeStyle = SEV[f.severity]; g.lineWidth = SEL === f.id ? lw * 2.2 : lw; g.setLineDash(f.haut_rappel ? [6, 4] : []);
+    if (SEL && SEL !== f.id) g.globalAlpha = .45;
+    g.strokeRect(x, y, w, h);
+    if ($("#showL").checked) {
+      const t = `${f.id} ${f.label} ${f.score.toFixed(2)}`, tw = g.measureText(t).width;
+      g.fillStyle = SEV[f.severity]; g.fillRect(x, y - fs - 6, tw + 8, fs + 6);
+      g.fillStyle = "#fff"; g.fillText(t, x + 4, y - 5);
+    }
+    g.globalAlpha = 1;
+  }
+}
+
+async function ask(q) {
+  q = (q || "").trim(); if (!q || !CUR) return;
+  $("#q").value = "";
+  const chat = $("#chat");
+  chat.insertAdjacentHTML("beforeend", `<div class="msg q">${esc(q)}</div>`);
+  try {
+    const a = await api(`/api/inspections/${CUR.id}/ask`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({question:q})});
+    const sec = (t, xs) => xs?.length ? `<h4>${t}</h4><ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+    chat.insertAdjacentHTML("beforeend", `<div class="msg">${sec("Observé par les modèles", a.observed)}${sec("Interprétation", a.interpretation)}${sec("À vérifier", a.to_verify)}</div>`);
+  } catch (e) { chat.insertAdjacentHTML("beforeend", `<div class="msg err">${esc(e.message)}</div>`); }
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// ---------------------------------------------------------------- history
+async function loadHistory() {
+  const rows = await api("/api/inspections?limit=500");
+  $("#histtable").innerHTML = rows.length ? `<table><tr><th>Date</th><th>Fichier</th><th>Type</th><th>Carte</th><th>Verdict</th><th>Défauts</th><th>Crit.</th><th>Composants</th><th>BOM</th><th>Temps</th><th></th></tr>${
+    rows.map(r => `<tr class="click" data-id="${r.id}"><td>${esc(r.created_at.replace("T", " "))}</td><td>${esc(r.filename)}</td><td>${esc(r.board_type)}</td><td>${esc(r.board_id || "—")}</td>
+      <td><span class="sev ${vclass(r.verdict)}" style="color:#fff">${esc(r.verdict)}</span></td><td>${r.n_defects}</td><td>${r.n_critical}</td><td>${r.n_components}</td><td>${esc(r.bom_status || "—")}</td><td>${fmt(r.seconds, 1)} s</td>
+      <td><button class="b small del" data-id="${r.id}">Supprimer</button></td></tr>`).join("")}</table>` : '<div class="empty">Aucune inspection pour l\'instant.</div>';
+  document.querySelectorAll("#histtable tr.click").forEach(tr => tr.onclick = async e => {
+    if (e.target.classList.contains("del")) return;
+    openInspection(await api(`/api/inspections/${tr.dataset.id}`));
+  });
+  document.querySelectorAll("#histtable .del").forEach(b => b.onclick = async () => {
+    if (!confirm("Supprimer cette inspection ?")) return;
+    await api(`/api/inspections/${b.dataset.id}`, {method:"DELETE"}); loadHistory();
+  });
+}
+
+// ---------------------------------------------------------------- dashboard
+function bars(obj) {
+  const e = Object.entries(obj || {}); if (!e.length) return '<div class="muted">Pas encore de données.</div>';
+  const mx = Math.max(...e.map(x => x[1]));
+  return `<div class="bars">${e.map(([k, n]) => `<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${100 * n / mx}%"></i></span><span class="n">${n}</span></div>`).join("")}</div>`;
+}
+async function loadDash() {
+  const s = await api("/api/stats");
+  const mx = Math.max(1, ...s.by_day.map(d => d.n));
+  $("#dash").innerHTML = `
+   <div class="card"><h2>Indicateurs qualité</h2><div class="kpis">
+     <div class="kpi"><b>${s.inspections}</b><span>inspections</span></div>
+     <div class="kpi"><b>${s.reject_rate == null ? "—" : fmt(100 * s.reject_rate, 1) + " %"}</b><span>cartes non conformes</span></div>
+     <div class="kpi"><b>${fmt(s.defects_per_board)}</b><span>défauts par carte</span></div>
+     <div class="kpi"><b>${s.defects}</b><span>défauts au total</span></div>
+     <div class="kpi"><b>${s.components}</b><span>composants comptés</span></div>
+     <div class="kpi"><b>${fmt(s.mean_defect_confidence)}</b><span>confiance moyenne</span></div>
+     <div class="kpi"><b>${fmt(s.mean_seconds, 1)} s</b><span>temps moyen / carte</span></div></div>
+     <div class="note">Ces indicateurs décrivent ce que les modèles ont signalé sur les cartes inspectées ici ; ce ne sont pas des mesures de précision des modèles.</div></div>
+   <div class="two">
+     <div class="card"><h2>Verdicts</h2>${bars(s.by_verdict)}</div>
+     <div class="card"><h2>Défauts par type</h2>${bars(s.defect_types)}</div>
+     <div class="card"><h2>Composants par type</h2>${bars(s.component_types)}</div>
+     <div class="card"><h2>Par carte</h2>${bars(Object.fromEntries(s.by_board.map(b => [b.board, b.n])))}</div>
+   </div>
+   <div class="card"><h2>Inspections par jour (rouge = non conformes)</h2>${s.by_day.length ? `<div class="days">${
+     s.by_day.map(d => `<div title="${d.day} : ${d.n} inspection(s), ${d.rejected} non conforme(s)"><span class="r" style="height:${100 * d.rejected / mx}%"></span><span class="a" style="height:${100 * (d.n - d.rejected) / mx}%"></span></div>`).join("")}</div>
+     <div class="small muted" style="display:flex;justify-content:space-between"><span>${s.by_day[0].day}</span><span>${s.by_day.at(-1).day}</span></div>` : '<div class="muted">Pas encore de données.</div>'}</div>`;
+}
+
+// ---------------------------------------------------------------- boards
+async function loadBoards() {
+  const bs = await api("/api/boards");
+  $("#blist").innerHTML = bs.length ? bs.map(b => `<div class="card"><img src="/api/boards/${b.id}/image" alt="${esc(b.name)}" loading="lazy">
+     <div style="margin-top:8px"><b>${esc(b.name)}</b> ${esc(b.revision)}</div>
+     <div class="small muted">${esc(b.board_type === "bare" ? "nue" : b.board_type === "assembled" ? "assemblée" : "type non précisé")}${b.has_bom ? " · BOM" : ""}</div>
+     <div class="small muted">${esc(b.notes || "")}</div>
+     <button class="b small" data-id="${b.id}" style="margin-top:6px">Supprimer</button></div>`).join("")
+    : '<div class="card empty">Bibliothèque vide. Ajoutez une photo de référence par modèle de carte.</div>';
+  document.querySelectorAll("#blist button").forEach(b => b.onclick = async () => {
+    if (!confirm("Supprimer cette carte de la bibliothèque ?")) return;
+    await api(`/api/boards/${b.dataset.id}`, {method:"DELETE"}); loadBoards(); loadInfo();
+  });
+}
+$("#badd").onclick = async () => {
+  const f = $("#bimg").files[0]; $("#berr").textContent = "";
+  if (!f || !$("#bname").value.trim()) { $("#berr").textContent = "photo et nom obligatoires"; return; }
+  const fd = new FormData();
+  fd.append("image", f); fd.append("name", $("#bname").value); fd.append("revision", $("#brev").value);
+  fd.append("notes", $("#bnotes").value); fd.append("board_type", $("#btyp").value);
+  if ($("#bbom").files[0]) fd.append("bom", $("#bbom").files[0]);
+  $("#badd").disabled = true;
+  try { await api("/api/boards", {method:"POST", body:fd}); ["#bimg", "#bname", "#brev", "#bnotes", "#bbom"].forEach(s => $(s).value = ""); loadBoards(); loadInfo(); }
+  catch (e) { $("#berr").textContent = e.message; }
+  finally { $("#badd").disabled = false; }
+};
+
+loadInfo().catch(e => $("#status").innerHTML = `<span class="pill off">serveur injoignable</span>`);
+</script>
+</body>
+</html>

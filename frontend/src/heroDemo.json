@@ -1,0 +1,94 @@
+{
+ "image": "/assets/exemples/12100000_test.jpg",
+ "size": [
+  640,
+  640
+ ],
+ "seconds": 0.112,
+ "findings": [
+  {
+   "id": 1,
+   "label": "cuivre en trop",
+   "severity": "majeur",
+   "score": 0.9134,
+   "box": [
+    143.5,
+    210.2,
+    186.4,
+    251.6
+   ]
+  },
+  {
+   "id": 2,
+   "label": "trou d'épingle",
+   "severity": "majeur",
+   "score": 0.8823,
+   "box": [
+    372.5,
+    519.6,
+    397.5,
+    550.1
+   ]
+  },
+  {
+   "id": 3,
+   "label": "éperon",
+   "severity": "majeur",
+   "score": 0.858,
+   "box": [
+    231.1,
+    368.6,
+    264.9,
+    398.3
+   ]
+  },
+  {
+   "id": 4,
+   "label": "morsure",
+   "severity": "majeur",
+   "score": 0.8476,
+   "box": [
+    81.8,
+    412.9,
+    114.4,
+    437.5
+   ]
+  },
+  {
+   "id": 5,
+   "label": "morsure",
+   "severity": "majeur",
+   "score": 0.8461,
+   "box": [
+    421.2,
+    334.7,
+    454.7,
+    363.1
+   ]
+  },
+  {
+   "id": 6,
+   "label": "piste coupée",
+   "severity": "critique",
+   "score": 0.7919,
+   "box": [
+    201.8,
+    420.9,
+    256.0,
+    445.6
+   ]
+  },
+  {
+   "id": 7,
+   "label": "piste coupée",
+   "severity": "critique",
+   "score": 0.7712,
+   "box": [
+    462.7,
+    503.0,
+    495.8,
+    528.8
+   ]
+  }
+ ]
+}

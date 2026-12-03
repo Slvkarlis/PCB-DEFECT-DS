@@ -1,0 +1,6 @@
+Designator,Quantity,Type
+R1-R274,274,resistor
+C1-C190,190,capacitor
+U1-U17,17,ic
+J1-J5,5,connector
+Q1-Q20,20,transistor
