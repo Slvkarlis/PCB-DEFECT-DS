@@ -95,6 +95,9 @@ class ComponentAnalyzer:
             self.names = [canonical(n) or n.strip().lower().replace(" ", "_") for n in self.raw_names]
             self.imgsz = int(self.meta.get("imgsz", 640))
             self.conf = float(self.meta.get("conf", 0.35))
+            # optional counting threshold per type, chosen on the clean validation set (docs/PLATEFORME.md § 9.7b, step D);
+            # types not listed keep "conf"
+            self.conf_per_class = {str(k): float(v) for k, v in self.meta.get("conf_per_class", {}).items()}
             self.resize = self.meta.get("resize", "stretch")
             self.max_det = int(self.meta.get("max_det", 1000))  # dense boards: ~200 parts per image
             # classes that are not components (whole board, "unknown") are never reported
@@ -117,7 +120,9 @@ class ComponentAnalyzer:
     def __call__(self, img: np.ndarray, conf: float | None = None) -> dict:
         if not self.available:
             return {"status": "indisponible", **self.info()}
+        per_class = self.conf_per_class if conf is None else {}
         conf = self.conf if conf is None else conf
+        run_conf = min([conf, *per_class.values()])
         t0 = time.perf_counter()
         if self.resize == "stretch":  # RF100 images were stretched to a square: do the same
             h, w = img.shape[:2]
@@ -128,13 +133,15 @@ class ComponentAnalyzer:
             x, r, (left, top) = letterbox(img, self.imgsz)
             rx = ry = r
         with self._lock:
-            b, s, c = self._backend_()([x], conf=conf)[0]
+            b, s, c = self._backend_()([x], conf=run_conf)[0]
         items = []
         for bb, ss, cc in zip(b, s, c):
             if int(cc) in self.ignore:
                 continue
             x1, y1, x2, y2 = ((bb[0] - left) / rx, (bb[1] - top) / ry, (bb[2] - left) / rx, (bb[3] - top) / ry)
             cls = self.names[int(cc)]
+            if float(ss) < per_class.get(cls, conf):
+                continue
             items.append({"class": cls, "label": label_fr(cls), "score": round(float(ss), 4),
                           "box": [round(float(v), 1) for v in (x1, y1, x2, y2)],
                           "center": [round(float((x1 + x2) / 2), 1), round(float((y1 + y2) / 2), 1)]})

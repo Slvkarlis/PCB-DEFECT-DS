@@ -1,7 +1,7 @@
 """Where does the component COUNTING error come from? (C04, CPU only, root-cause study before any new training)
 
 Stage 1 (--predict): run the installed detector (ONNX, platform pre/post-processing) once on the validation and
-test images at a very low threshold (0.01) and cache every box: reports/platform/components_diag/preds_<split>.json
+test images at a very low threshold (0.01) and cache every box: reports/platform/components_diag/preds_<split>_<model>.json
 (resumable: ~5 min for validation, ~9 min for test on the 2-core CPU).
 
 Stage 2 (default): analyse the cache. All choices are made on VALIDATION; test is only reported.
@@ -25,6 +25,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 from collections import Counter, defaultdict
 
 import cv2
@@ -54,14 +55,26 @@ def ground_truth(stem: str, split: str, names: list[str], w: int, h: int) -> lis
     return out
 
 
-def predict() -> None:
+def cache(key: str, source: str):
+    return OUT / f"preds_{key}_{source}.json"
+
+
+def installed_source() -> str:
+    return json.loads(MODEL.with_suffix(".json").read_text(encoding="utf-8"))["source"]
+
+
+def load(key: str, source: str) -> dict:
+    return json.loads(cache(key, source).read_text(encoding="utf-8"))["images"]
+
+
+def predict(model=MODEL) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    ca = ComponentAnalyzer(MODEL)
+    ca = ComponentAnalyzer(model)
     assert ca.available
     ca.max_det = 3000                                      # low threshold: keep everything for the analysis
     names = names_from_yaml()
     for key, split in SPLITS.items():
-        f = OUT / f"preds_{key}.json"
+        f = cache(key, ca.meta["source"])
         done = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"model": ca.meta.get("source"), "images": {}}
         assert done["model"] == ca.meta.get("source"), "cache made with another model"
         imgs = sorted((DATA / "images" / split).glob("*.jpg"))
@@ -255,10 +268,10 @@ def bootstrap_ci(images: dict, counter, n: int = 2000, seed: int = 0) -> list[fl
     return [round(float(np.quantile(vals, 0.025)), 4), round(float(np.quantile(vals, 0.975)), 4)]
 
 
-def step_a() -> dict:
-    out = {}
+def step_a(source: str) -> dict:
+    out = {"model": source}
     for key, split in SPLITS.items():
-        ims = json.loads((OUT / f"preds_{key}.json").read_text(encoding="utf-8"))["images"]
+        ims = load(key, source)
         keep = distinct_boards(ims, split)
         dedup = {k: ims[k] for k in keep}
         fixed = {k: dict(v, gt=fix_rn(v["gt"])) for k, v in dedup.items()}
@@ -278,21 +291,81 @@ def step_a() -> dict:
     return out
 
 
+# ---------------------------------------------------------------- comparing models on the clean evaluation set
+def clean_set(key: str, source: str) -> dict:
+    ims = load(key, source)
+    return {k: dict(ims[k], gt=fix_rn(ims[k]["gt"])) for k in distinct_boards(ims, SPLITS[key])}
+
+
+def per_image_terms(images: dict, thr) -> np.ndarray:
+    rows = []
+    for k in sorted(images):
+        im = images[k]
+        p, g = Counter(x["class"] for x in at(im, thr)), Counter(x["class"] for x in im["gt"])
+        rows.append((sum(abs(p.get(c, 0) - g.get(c, 0)) for c in set(p) | set(g)), sum(g.values())))
+    return np.array(rows, float)
+
+
+def global_thr(images: dict) -> float:
+    grid = np.round(np.arange(0.10, 0.71, 0.05), 2)
+    return float(grid[int(np.argmin([per_image_terms(images, t)[:, 0].sum() for t in grid]))])
+
+
+def evaluate(source: str) -> dict:
+    """Thresholds chosen on the clean validation set, test read with them. Global threshold and per-type (step D)."""
+    val, test = clean_set("val", source), clean_set("test", source)
+    g = global_thr(val)
+    pc = choose_per_class_thr(val)
+    pcd = {**{c: g for c in {x["class"] for im in val.values() for x in im["gt"]}}, **pc}
+    res = {"model": source, "global_threshold_val": g, "per_type_thresholds_val": pc}
+    for name, thr in (("global", g), ("per_type", pcd)):
+        for key, ims in (("val", val), ("test", test)):
+            T = per_image_terms(ims, thr)
+            res[f"{key}_{name}"] = round(float(T[:, 0].sum() / T[:, 1].sum()), 4)
+    return res
+
+
+def paired_difference(a: str, b: str, n: int = 4000, seed: int = 0) -> dict:
+    """Test error of model b minus model a on the SAME boards, each with its own validation-chosen global threshold;
+    95 % interval by resampling boards (the two models see the same resampled boards)."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for key in ("val", "test"):
+        A = per_image_terms(clean_set(key, a), global_thr(clean_set("val", a)))
+        B = per_image_terms(clean_set(key, b), global_thr(clean_set("val", b)))
+        d = []
+        for _ in range(n):
+            i = rng.integers(0, len(A), len(A))
+            d.append(B[i, 0].sum() / B[i, 1].sum() - A[i, 0].sum() / A[i, 1].sum())
+        out[key] = {"difference": round(float(B[:, 0].sum() / B[:, 1].sum() - A[:, 0].sum() / A[:, 1].sum()), 4),
+                    "ci95": [round(float(np.quantile(d, 0.025)), 4), round(float(np.quantile(d, 0.975)), 4)]}
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--predict", action="store_true")
     ap.add_argument("--step-a", action="store_true", help="clean evaluation set: distinct boards, corrected names")
+    ap.add_argument("--model", default=str(MODEL), help="ONNX to cache predictions for (--predict)")
+    ap.add_argument("--compare", nargs="+", help="model sources (cached): clean evaluation + step D, paired difference vs the first")
     a = ap.parse_args()
     if a.predict:
-        predict()
+        predict(Path(a.model))
+        return
+    if a.compare:
+        r = {"models": {s: evaluate(s) for s in a.compare}}
+        r["paired_vs_" + a.compare[0]] = {s: paired_difference(a.compare[0], s) for s in a.compare[1:]}
+        (OUT / "compare.json").write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(json.dumps(r, indent=1, ensure_ascii=False))
         return
     if a.step_a:
-        r = step_a()
+        r = step_a(installed_source())
         (OUT / "step_a_clean_eval.json").write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")
         print(json.dumps(r, indent=1, ensure_ascii=False))
         return
-    val = json.loads((OUT / "preds_val.json").read_text(encoding="utf-8"))
-    test = json.loads((OUT / "preds_test.json").read_text(encoding="utf-8"))
+    src = installed_source()
+    val = {"model": src, "images": load("val", src)}
+    test = {"model": src, "images": load("test", src)}
     thr = 0.2
     pct = choose_per_class_thr(val["images"])
     res = {"model": val["model"], "deployed_threshold": thr, "per_class_thresholds_chosen_on_val": pct,

@@ -137,3 +137,27 @@ def test_learned_orientation_180():
     M = reorient(up, (1080, 720), 180.0)
     assert np.allclose(M @ [750, 500, 1], [539, 359], atol=1.5)
     assert np.allclose(M[:, :2], 0.72 * np.eye(2))
+
+
+def test_components_per_type_threshold():
+    """A per-type counting threshold (component_detector.json "conf_per_class") filters each type with its own value;
+    an explicit conf= overrides them all."""
+    from pcbdet.service.components import MODEL, ComponentAnalyzer
+    if not MODEL.exists():
+        pytest.skip("component model absent")
+    ca = ComponentAnalyzer(MODEL)
+    names = ca.names
+    r, c = names.index("resistor"), names.index("capacitor")
+    seen = {}
+
+    def fake_backend(tiles, conf):
+        seen["conf"] = conf
+        b = np.array([[10, 10, 20, 20], [30, 30, 40, 40], [50, 50, 60, 60]], float)
+        return [(b, np.array([0.12, 0.30, 0.12]), np.array([r, r, c]))]
+    ca._backend = fake_backend
+    ca.conf, ca.conf_per_class = 0.2, {"resistor": 0.10}
+    img = np.zeros((100, 100, 3), np.uint8)
+    out = ca(img)
+    assert seen["conf"] == pytest.approx(0.10)                     # the backend runs at the lowest threshold
+    assert out["counts"] == {"resistor": 2}                         # capacitor 0.12 < 0.20 (default) is dropped
+    assert ca(img, conf=0.2)["counts"] == {"resistor": 1}           # explicit threshold: one value for all types

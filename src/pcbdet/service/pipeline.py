@@ -161,6 +161,8 @@ class Platform:
         counts = dict(comp["counts"])
         res = bom_mod.verify(parsed, counts, supported=set(self.components.names))
         res.update(status="ok", expected=parsed["expected"], count_threshold=conf)
+        if getattr(self.components, "conf_per_class", None):   # step D: per-type thresholds (types not listed keep count_threshold)
+            res["count_threshold_per_type"] = dict(self.components.conf_per_class)
         err = self.components.meta.get("metrics", {}).get("test_counting", {}).get("total_rel_error")
         if err is not None:  # the measured reliability of the counts, shown next to every BOM result
             res["caveat"] = (res.get("caveat", "") + f" Fiabilité mesurée du comptage : erreur relative ≈ {err:.0%} "

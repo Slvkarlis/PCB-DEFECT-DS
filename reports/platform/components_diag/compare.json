@@ -1,0 +1,54 @@
+{
+ "models": {
+  "C02_y11s_1280_merged": {
+   "model": "C02_y11s_1280_merged",
+   "global_threshold_val": 0.2,
+   "per_type_thresholds_val": {
+    "resistor": 0.15,
+    "capacitor": 0.225,
+    "ic": 0.675,
+    "transistor": 0.35,
+    "connector": 0.325,
+    "pads": 0.05
+   },
+   "val_global": 0.4989,
+   "test_global": 0.555,
+   "val_per_type": 0.4459,
+   "test_per_type": 0.5321
+  },
+  "C04_y11m_1280_merged": {
+   "model": "C04_y11m_1280_merged",
+   "global_threshold_val": 0.2,
+   "per_type_thresholds_val": {
+    "resistor": 0.15,
+    "capacitor": 0.225,
+    "ic": 0.3,
+    "transistor": 0.075,
+    "connector": 0.475,
+    "pads": 0.075
+   },
+   "val_global": 0.4797,
+   "test_global": 0.5527,
+   "val_per_type": 0.4119,
+   "test_per_type": 0.516
+  }
+ },
+ "paired_vs_C02_y11s_1280_merged": {
+  "C04_y11m_1280_merged": {
+   "val": {
+    "difference": -0.0192,
+    "ci95": [
+     -0.1027,
+     0.0415
+    ]
+   },
+   "test": {
+    "difference": -0.0023,
+    "ci95": [
+     -0.1292,
+     0.0922
+    ]
+   }
+  }
+ }
+}
