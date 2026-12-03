@@ -1,0 +1,58 @@
+{
+ "val": {
+  "images": 42,
+  "distinct_boards": 21,
+  "boards_with_resistors_named_network": [
+   "validation_00009",
+   "validation_00011"
+  ],
+  "count_error_as_published": 0.5067,
+  "count_error_distinct_boards": 0.5297,
+  "count_error_distinct_boards_fixed_names": 0.4797,
+  "ci95_fixed": [
+   0.4059,
+   0.5619
+  ],
+  "per_type_published": {
+   "resistor": 0.596,
+   "resistor_network": 1.035,
+   "capacitor": 0.382,
+   "ic": 0.405
+  },
+  "per_type_fixed": {
+   "resistor": 0.533,
+   "resistor_network": 1.941,
+   "capacitor": 0.382,
+   "ic": 0.405
+  }
+ },
+ "test": {
+  "images": 76,
+  "distinct_boards": 38,
+  "boards_with_resistors_named_network": [
+   "test_00039",
+   "test_00043",
+   "test_00053",
+   "test_00060"
+  ],
+  "count_error_as_published": 0.5477,
+  "count_error_distinct_boards": 0.5595,
+  "count_error_distinct_boards_fixed_names": 0.5527,
+  "ci95_fixed": [
+   0.4829,
+   0.6184
+  ],
+  "per_type_published": {
+   "resistor": 0.675,
+   "resistor_network": 0.84,
+   "capacitor": 0.42,
+   "ic": 0.377
+  },
+  "per_type_fixed": {
+   "resistor": 0.643,
+   "resistor_network": 4.806,
+   "capacitor": 0.42,
+   "ic": 0.377
+  }
+ }
+}

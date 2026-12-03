@@ -1,0 +1,300 @@
+{
+ "model": "C04_y11m_1280_merged",
+ "deployed_threshold": 0.2,
+ "per_class_thresholds_chosen_on_val": {
+  "resistor": 0.15,
+  "capacitor": 0.225,
+  "ic": 0.35,
+  "transistor": 0.075,
+  "connector": 0.475,
+  "pads": 0.075,
+  "test_point": 0.25,
+  "led": 0.45,
+  "resistor_network": 0.1,
+  "pins": 0.3
+ },
+ "validation": {
+  "count_error": 0.5067499721075532,
+  "count_error_type_blind": 0.3592547138234966,
+  "annotated_parts": {
+   "missed": 5256,
+   "found_right_type": 3100,
+   "found_wrong_type": 607
+  },
+  "detections": {
+   "unmatched": 3496,
+   "correct": 3100,
+   "wrong_type": 607
+  },
+  "miss_rate_by_side_px": {
+   "0-4": {
+    "n": 911,
+    "missed": 0.955
+   },
+   "4-6": {
+    "n": 2710,
+    "missed": 0.734
+   },
+   "6-8": {
+    "n": 1845,
+    "missed": 0.518
+   },
+   "8-12": {
+    "n": 1509,
+    "missed": 0.524
+   },
+   "12-20": {
+    "n": 924,
+    "missed": 0.432
+   },
+   "20-40": {
+    "n": 642,
+    "missed": 0.251
+   },
+   ">40": {
+    "n": 422,
+    "missed": 0.218
+   }
+  },
+  "confusion_annotated_to_detected": {
+   "capacitor": {
+    "capacitor": 1349,
+    "resistor": 80,
+    "ic": 4,
+    "resistor_network": 3
+   },
+   "resistor": {
+    "resistor": 1011,
+    "capacitor": 206,
+    "resistor_network": 9,
+    "diode": 6
+   },
+   "ic": {
+    "ic": 366,
+    "transistor": 11,
+    "connector": 7,
+    "diode": 2
+   },
+   "connector": {
+    "connector": 145,
+    "capacitor": 4,
+    "ic": 4
+   },
+   "resistor_network": {
+    "resistor": 115,
+    "capacitor": 12,
+    "resistor_network": 10,
+    "diode": 7
+   },
+   "transistor": {
+    "transistor": 61,
+    "ic": 35
+   },
+   "pads": {
+    "pads": 21,
+    "capacitor": 15,
+    "led": 6,
+    "resistor": 2
+   },
+   "test_point": {
+    "test_point": 27,
+    "connector": 5
+   },
+   "led": {
+    "led": 20,
+    "capacitor": 10,
+    "test_point": 2
+   },
+   "pins": {
+    "pins": 32
+   },
+   "button": {
+    "button": 16,
+    "connector": 4
+   },
+   "diode": {
+    "diode": 16
+   },
+   "inductor": {
+    "inductor": 7,
+    "resistor": 5,
+    "electrolytic_capacitor": 2,
+    "ic": 1
+   },
+   "switch": {
+    "switch": 8,
+    "connector": 2
+   },
+   "ferrite_bead": {
+    "capacitor": 4,
+    "resistor": 3,
+    "ferrite_bead": 1
+   },
+   "clock": {
+    "clock": 6
+   },
+   "jumper": {
+    "diode": 2,
+    "connector": 2
+   },
+   "em": {
+    "em": 4
+   },
+   "electrolytic_capacitor": {
+    "capacitor": 2
+   }
+  },
+  "whatif_perfect_type": 0.4444940310164008,
+  "whatif_R_plus_C": 0.4462791476068281,
+  "per_class_thr": 0.44683699654133663
+ },
+ "test": {
+  "count_error": 0.547713717693837,
+  "count_error_type_blind": 0.3368676827921361,
+  "annotated_parts": {
+   "missed": 9249,
+   "found_right_type": 7077,
+   "found_wrong_type": 1782
+  },
+  "detections": {
+   "correct": 7077,
+   "unmatched": 7731,
+   "wrong_type": 1782
+  },
+  "miss_rate_by_side_px": {
+   "0-4": {
+    "n": 1830,
+    "missed": 0.918
+   },
+   "4-6": {
+    "n": 6035,
+    "missed": 0.619
+   },
+   "6-8": {
+    "n": 3236,
+    "missed": 0.457
+   },
+   "8-12": {
+    "n": 2794,
+    "missed": 0.392
+   },
+   "12-20": {
+    "n": 1655,
+    "missed": 0.341
+   },
+   "20-40": {
+    "n": 1692,
+    "missed": 0.283
+   },
+   ">40": {
+    "n": 866,
+    "missed": 0.251
+   }
+  },
+  "confusion_annotated_to_detected": {
+   "capacitor": {
+    "capacitor": 3266,
+    "resistor": 463,
+    "electrolytic_capacitor": 13,
+    "ic": 6
+   },
+   "resistor": {
+    "resistor": 1935,
+    "capacitor": 721,
+    "resistor_network": 80,
+    "ic": 9
+   },
+   "ic": {
+    "ic": 736,
+    "transistor": 21,
+    "connector": 10,
+    "clock": 7
+   },
+   "connector": {
+    "connector": 389,
+    "capacitor": 14,
+    "resistor_network": 4,
+    "ic": 4
+   },
+   "resistor_network": {
+    "resistor": 161,
+    "resistor_network": 81,
+    "capacitor": 16,
+    "ic": 2
+   },
+   "transistor": {
+    "transistor": 169,
+    "ic": 56,
+    "diode": 2,
+    "capacitor": 2
+   },
+   "electrolytic_capacitor": {
+    "electrolytic_capacitor": 151,
+    "ic": 7
+   },
+   "led": {
+    "led": 77,
+    "capacitor": 24,
+    "pads": 2
+   },
+   "pins": {
+    "pins": 64,
+    "connector": 2,
+    "capacitor": 2
+   },
+   "pads": {
+    "pads": 47,
+    "resistor": 4,
+    "connector": 2,
+    "diode": 2
+   },
+   "button": {
+    "button": 34,
+    "connector": 6,
+    "electrolytic_capacitor": 2,
+    "clock": 1
+   },
+   "switch": {
+    "switch": 37,
+    "diode": 2,
+    "ic": 2,
+    "connector": 1
+   },
+   "inductor": {
+    "capacitor": 12,
+    "resistor": 9,
+    "ic": 6,
+    "electrolytic_capacitor": 4
+   },
+   "em": {
+    "em": 27,
+    "capacitor": 6,
+    "ic": 2
+   },
+   "jumper": {
+    "jumper": 25,
+    "connector": 9
+   },
+   "test_point": {
+    "test_point": 23,
+    "connector": 7,
+    "capacitor": 2
+   },
+   "diode": {
+    "ic": 8,
+    "diode": 6,
+    "connector": 4,
+    "transistor": 2
+   },
+   "clock": {
+    "clock": 6
+   },
+   "ferrite_bead": {
+    "capacitor": 2
+   }
+  },
+  "whatif_perfect_type": 0.4617848464766954,
+  "whatif_R_plus_C": 0.42290700242986523,
+  "per_class_thr": 0.5142478462557986
+ }
+}

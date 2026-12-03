@@ -294,6 +294,30 @@ Données reconstruites sur Colab, **identiques** à l'audit du PC (SHA-256 des f
 * Figure : `reports/platform/components_example_test.jpg` (annotations à gauche, détections à droite).
 * **Correctif trouvé pendant l'intégration** : la BOM ne comptait que les détections ≥ 0,5 alors que le seuil choisi sur la validation est 0,2 (0 résistance comptée sur l'image de test au lieu de 29) ; elle utilise désormais le même comptage que le module composants (D-P17).
 
+### 9.7b D'où vient l'erreur de comptage ? (diagnostic de C04, 03/12, CPU ; `scripts/plat_33_components_diagnosis.py`, `reports/platform/components_diag/`)
+But : chercher les **causes** avant de corriger (seuils, modèle plus gros…). C04 passé une fois sur la validation et le
+test (seuil 0,01, prédictions gardées), puis analysé ; appariement boîte à boîte IoU ≥ 0,5, seuil déployé 0,20.
+
+| Cause | Mesure (validation) |
+|---|---|
+| **Annotations incomplètes** | 49 % des détections n'ont aucune annotation ; les plus sûres sont **visiblement de vrais composants** (CI, condensateurs, connecteurs : planche `unmatched_val.jpg`) ; un tirage au hasard montre surtout de petits passifs réels (jugé à l'œil) |
+| **Limite d'information** (image source 640 px) | composants < 4 px : 96 % manqués ; 4–6 px : 73 % ; > 40 px : 22 %. Les composants < 6 px font 40 % de la validation et 43 % du test, mais 26 % du train (cartes plus grandes réduites dans 640 px) |
+| **Mauvais nom de type dans RF100** | sur certaines images, **toutes** les résistances sont nommées « Resistor Network » (boîtes de 4–9 px, comme les résistances ; les vrais réseaux font 13–20 px). 86 % des « réseaux » du train (3 095 boîtes, 51 images), 95 % de la validation, 91 % du test |
+| **Confusion résistance ↔ condensateur** | ≈ 12 % des R/C appariés ; avec des types parfaits l'erreur passerait de 50,7 % à 44,4 % ; sans distinguer les types : 35,9 % |
+| **Doublons** | chaque image de validation et de test est présente **deux fois** (21 et 38 cartes distinctes). Seule différence entre les deux copies : 307 (val) et 444 (test) boîtes nommées « résistance » dans l'une et « réseau » dans l'autre. Ce n'était pas détecté par l'audit (§ 9.5, qui cherchait seulement les doublons du train) |
+
+**Étape A — jeu d'évaluation propre (sans nouveau modèle)** : une copie par carte, noms corrigés (image avec ≥ 20 « réseaux » plus nombreux que ses résistances → résistances).
+
+| | Validation | Test |
+|---|---|---|
+| Erreur de comptage publiée (images en double) | 50,7 % | 54,8 % |
+| Cartes distinctes | 53,0 % | 56,0 % |
+| Cartes distinctes, noms corrigés | **48,0 %** (IC 95 % : 40,6–56,2) | **55,3 %** (48,3–61,8) |
+
+* **Ce que peut dire la validation** : avec 21 cartes, l'intervalle fait ± 8 points ; l'écart C02 → C04 en validation (2,6 points) est **dans le bruit**. Le gain de C04 est surtout en détection (mAP50 test + 6,4).
+* **Le modèle a appris l'erreur** : après correction, C04 continue d'appeler « réseau » des résistances (erreur « réseau » 1,9 en val) : il faut corriger le **train**, pas seulement l'évaluation.
+* Seuils par type choisis sur la validation (essai) : test 54,8 % → 51,4 %. Gain réel mais petit, à faire **en dernier** (après correction du modèle), sur la validation propre.
+
 ### 9.8 Anomalies de cartes assemblées (Colab NB11 ; `reports/platform/pcba/`)
 Moitié B du test VisA (jamais utilisée pour régler), 4 produits ; seuil choisi sur la moitié A (≈ 5 % de fausses alarmes
 sur les cartes normales de A). I-AUROC : 1 = parfait, 0,5 = hasard.
