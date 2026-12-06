@@ -2,7 +2,7 @@
 near-identical training view (pHash Hamming <= 4: same board region captured again) and the others.
 The grouped split (by capture timestamp) keeps boards apart but not board DESIGNS, so the "near" part
 measures a known product, the "far" part comes closer to an unseen one. CPU, Ultralytics val.
-Output: reports/partie2/E111_test_near_far.csv
+Output: results/partie2/E111_test_near_far.csv
 """
 from __future__ import annotations
 

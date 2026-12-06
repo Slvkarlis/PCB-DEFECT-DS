@@ -22,7 +22,7 @@ from pcbdet.eval.detection import average_precision, build_table
 from pcbdet.eval.runner import image_evals, load_split, predict_records
 from pcbdet.viz.sheets import grid, imread_cached
 
-OUT = ensure_dir(ROOT / "cours" / "figures")
+OUT = ensure_dir(ROOT / "docs" / "cours" / "figures")
 
 
 def pr_curve(ims, t_index=1):

@@ -1,6 +1,6 @@
 """Evaluation driver: run a predictor on the ORIGINAL images of a split, cache predictions, score them.
 
-Predictions are cached as JSONL (one line per image) in experiments/<exp>/preds/<tag>.jsonl so that
+Predictions are cached as JSONL (one line per image) in results/experiments/<exp>/preds/<tag>.jsonl so that
 thresholds / matching rules can be changed later without re-running the network.
 """
 from __future__ import annotations

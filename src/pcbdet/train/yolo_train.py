@@ -43,7 +43,7 @@ def pretrained_path(name: str) -> str:
     """Local path of a pretrained checkpoint, downloaded into models/pretrained/ if needed."""
     from ultralytics.utils.downloads import attempt_download_asset
 
-    if (ROOT / name).exists():  # a project checkpoint (e.g. fine-tuning from experiments/E004_.../best.pt)
+    if (ROOT / name).exists():  # a project checkpoint (e.g. fine-tuning from results/experiments/E004_.../best.pt)
         return str(ROOT / name)
     ensure_dir(PRETRAINED_DIR)
     local = PRETRAINED_DIR / name

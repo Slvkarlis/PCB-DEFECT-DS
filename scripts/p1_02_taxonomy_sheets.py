@@ -1,7 +1,7 @@
 """Step 2a (Part 1): visual verification of the class correspondence table.
 
 For every unified class, one montage with one row per source (8 random crops each, context x3).
-Output: reports/audit/taxonomy/<unified_class>.jpg
+Output: results/audit/taxonomy/<unified_class>.jpg
 """
 from __future__ import annotations
 

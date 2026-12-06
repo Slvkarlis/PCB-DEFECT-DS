@@ -1,6 +1,6 @@
 """Part 2: E112 (solder-joint classification) on its TEST split, with and without the crops that are
 exact pixel copies of a training crop (found by p2_14_leakage_check.py). CPU inference.
-Output: reports/partie2/E112_test_dedup.csv
+Output: results/partie2/E112_test_dedup.csv
 """
 from __future__ import annotations
 

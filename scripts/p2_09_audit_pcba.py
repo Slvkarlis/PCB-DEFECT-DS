@@ -2,7 +2,7 @@
 
 VisA: image sizes, normal/anomalous counts per split, anomaly types, defect area fraction, number of
 connected regions per anomalous image, region size in px. Solder sets: box/crop sizes, classes.
-Output: reports/partie2/audit_pcba.json + figures (examples of every anomaly type).
+Output: results/partie2/audit_pcba.json + figures (examples of every anomaly type).
 """
 from __future__ import annotations
 

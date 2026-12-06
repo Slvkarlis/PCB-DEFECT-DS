@@ -4,7 +4,7 @@ Question: are there test/val images that are (near-)copies of a training image? 
 validation scores (E111 mAP50 0.99, E112 top-1 0.996) may be inflated.
 Method: exact copies (MD5 of the pixels) and perceptual-hash near-duplicates (Hamming <= 4 and == 0)
 between splits. Over-sampled training copies are counted once.
-Output: reports/partie2/leakage_solder.json
+Output: results/partie2/leakage_solder.json
 """
 from __future__ import annotations
 

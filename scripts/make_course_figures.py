@@ -1,4 +1,4 @@
-"""Figures for the course (cours/figures/), built from OUR data. Re-runnable at any time.
+"""Figures for the course (docs/cours/figures/), built from OUR data. Re-runnable at any time.
 
 fig01_image_pixels.png      an image is an array of numbers (DsPCBSD+ defect, pixel values)
 fig02_convolution.png       a 3x3 edge filter slid over a PCB crop
@@ -20,7 +20,7 @@ from pcbdet.common.paths import INTERIM, ROOT, ensure_dir
 from pcbdet.data.records import load_records
 from pcbdet.data.tiling import resize, tile_starts
 
-OUT = ensure_dir(ROOT / "cours" / "figures")
+OUT = ensure_dir(ROOT / "docs" / "cours" / "figures")
 
 
 def rgb(img):

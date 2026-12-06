@@ -1,7 +1,10 @@
 .venv/
-data/
-experiments/**/weights/
-experiments/**/*.pt
+# données : seul data/README.md est versionné (motif ancré à la racine,
+# pour ne pas ignorer le module src/pcbdet/data/)
+/data/*
+!/data/README.md
+results/experiments/**/weights/
+results/experiments/**/*.pt
 *.onnx
 __pycache__/
 *.pyc
@@ -11,10 +14,10 @@ runs/
 *.pt
 *.npz
 *.zip
-colab/*.zip
-experiments/**/preds/
-experiments/**/eval_tmp/
-experiments/**/*.cache
+notebooks/colab/*.zip
+results/experiments/**/preds/
+results/experiments/**/eval_tmp/
+results/experiments/**/*.cache
 data/processed/**/*.cache
 # keep the final CPU model
 !models/final/pcb_detector.onnx

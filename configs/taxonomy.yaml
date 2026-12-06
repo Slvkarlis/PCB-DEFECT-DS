@@ -1,6 +1,6 @@
 # Unified bare-PCB defect taxonomy (Part 1).
 # The ORDER of `classes` defines the YOLO class ids. Mapping verified visually with
-# reports/audit/taxonomy/*.jpg (one montage per unified class, one row per source).
+# results/audit/taxonomy/*.jpg (one montage per unified class, one row per source).
 classes:
   - open                       # 0  conductor interrupted (trace cut)                          copper deficiency
   - short                      # 1  copper bridge between two conductors                       copper residue

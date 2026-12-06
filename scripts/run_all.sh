@@ -9,16 +9,16 @@ step "E001 baseline"
 $PY scripts/train.py configs/experiments/E001_baseline_yolo11s.yaml
 
 step "resolution study"
-[ -f reports/resolution_study.json ] || $PY scripts/p1_06_resolution_study.py > logs/p1_06_resolution.log 2>&1
+[ -f results/resolution_study.json ] || $PY scripts/p1_06_resolution_study.py > logs/p1_06_resolution.log 2>&1
 
 step "E001 eval val"
 $PY scripts/p1_11_compare.py --only E001 > logs/eval_E001.log 2>&1
 $PY scripts/p1_07_error_analysis.py --exp E001 --split val > logs/errors_E001.log 2>&1
 
 step "anomaly E100 pcb4"
-[ -f experiments/E100_patchcore_wrn50_256/pcb4_outputs.npz ] || $PY scripts/p2_10_anomaly.py --method E100 --cats pcb4 > logs/p2_E100_pcb4.log 2>&1
+[ -f results/experiments/E100_patchcore_wrn50_256/pcb4_outputs.npz ] || $PY scripts/p2_10_anomaly.py --method E100 --cats pcb4 > logs/p2_E100_pcb4.log 2>&1
 step "anomaly E102"
-[ -f experiments/E102_dinov2s_knn_448/pcb4_outputs.npz ] || $PY scripts/p2_10_anomaly.py --method E102 > logs/p2_E102.log 2>&1
+[ -f results/experiments/E102_dinov2s_knn_448/pcb4_outputs.npz ] || $PY scripts/p2_10_anomaly.py --method E102 > logs/p2_E102.log 2>&1
 
 step "training queue"
 $PY scripts/train.py \
@@ -40,9 +40,9 @@ $PY scripts/train.py \
   configs/experiments/E009_rtdetr_l.yaml
 
 step "E110 eval"
-[ -f experiments/E110_visa_seg_yolo11s/summary_eval.json ] || $PY scripts/p2_11_supervised_visa_eval.py > logs/p2_E110_eval.log 2>&1
+[ -f results/experiments/E110_visa_seg_yolo11s/summary_eval.json ] || $PY scripts/p2_11_supervised_visa_eval.py > logs/p2_E110_eval.log 2>&1
 step "compare all"
 $PY scripts/p1_11_compare.py > logs/compare_all.log 2>&1
 step "anomaly E101 (512 px)"
-[ -f experiments/E101_patchcore_wrn50_512/pcb4_outputs.npz ] || $PY scripts/p2_10_anomaly.py --method E101 > logs/p2_E101.log 2>&1
+[ -f results/experiments/E101_patchcore_wrn50_512/pcb4_outputs.npz ] || $PY scripts/p2_10_anomaly.py --method E101 > logs/p2_E101.log 2>&1
 step "ALL DONE"

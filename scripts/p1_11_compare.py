@@ -4,7 +4,7 @@ the training scale factors) and gather one comparison table (ablations are chose
 Columns per experiment and source: mAP50 / mAP50-95 over annotated classes, class-agnostic AP50 / AP10,
 recall at conf 0.25 (IoU 0.5 and 0.1), FP per image, recall of small defects (< 32 px apparent),
 clean-board false-alarm rate. The baseline seeds (E001, E010, E011) give the run-to-run spread.
-Output: reports/partie1/ablations_val.csv (+ _long.csv). Since 2026-11-12 with the corrected merge (D016).
+Output: results/partie1/ablations_val.csv (+ _long.csv). Since 2026-11-12 with the corrected merge (D016).
 Run   : ./.venv/Scripts/python.exe -I scripts/p1_11_compare.py [--split val] [--only E001,E002]
 """
 from __future__ import annotations

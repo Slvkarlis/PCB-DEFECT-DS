@@ -5,7 +5,7 @@ Inputs : data/interim/records_audit_<source>.jsonl (from p1_01_audit.py), config
          configs/taxonomy.yaml
 Outputs: data/interim/records_final_<source>.jsonl   (cleaned, mapped, split, with scale factor)
          data/processed/<name>/{images,labels,lists}/, manifest.csv, dataset_stats.json
-         reports/audit/split_*.csv, leakage.json
+         results/audit/split_*.csv, leakage.json
 Run    : ./.venv/Scripts/python.exe -I scripts/p1_03_prepare_dataset.py
 """
 from __future__ import annotations

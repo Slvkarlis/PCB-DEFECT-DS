@@ -4,7 +4,7 @@
 anomaly map = |aligned test - template| (Lab colour distance), blurred
 boxes       = connected components of (map > t_low) ; score = max of the map inside the component
 The threshold for the operating point is chosen on the VALIDATION split for a target recall.
-Outputs: experiments/E050_reference_bare/{eval_*.csv, preds_*.jsonl, examples.jpg}
+Outputs: results/experiments/E050_reference_bare/{eval_*.csv, preds_*.jsonl, examples.jpg}
 """
 from __future__ import annotations
 

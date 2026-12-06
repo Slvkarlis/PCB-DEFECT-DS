@@ -3,8 +3,8 @@
 Left: E004 without adaptation. Right: E031 (adapted with 53 annotated images of the new station).
 Green = ground truth, red = predictions above the operating threshold (0.25). Cached predictions only.
 Also: the learning curve (defects found vs number of annotated images) from
-reports/partie1/adaptation_pcbdefect_shared.csv.
-Outputs: cours/figures/fig24_adaptation_avant_apres.jpg, cours/figures/fig25_adaptation_courbe.png
+results/partie1/adaptation_pcbdefect_shared.csv.
+Outputs: docs/cours/figures/fig24_adaptation_avant_apres.jpg, docs/cours/figures/fig25_adaptation_courbe.png
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from pcbdet.common.paths import EXPERIMENTS, PROCESSED, REPORTS, ROOT, ensure_di
 from pcbdet.eval.runner import load_split, predict_records
 
 CONF = 0.25
-OUT = ensure_dir(ROOT / "cours" / "figures")
+OUT = ensure_dir(ROOT / "docs" / "cours" / "figures")
 
 
 def draw(img, gt, pred, title):

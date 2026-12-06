@@ -13,7 +13,7 @@ FP causes (each prediction above threshold not matched to a GT of its class at I
   poor_box     : 0.1 <= IoU < 0.5 with a GT
   background   : no GT around -> sheet of the most confident ones for visual review
                  (true pattern confusion vs. real defect missing from the labels)
-Outputs: experiments/<exp>/errors/<tag>_{fn,fp}.csv, *_summary.csv, sheets fn_*.jpg / fp_bg_*.jpg
+Outputs: results/experiments/<exp>/errors/<tag>_{fn,fp}.csv, *_summary.csv, sheets fn_*.jpg / fp_bg_*.jpg
 """
 from __future__ import annotations
 

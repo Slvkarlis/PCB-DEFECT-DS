@@ -6,7 +6,7 @@
 - near-duplicate analysis with perceptual hashes (leakage risk of the original splits)
 - DsPCBSD+ COCO vs YOLO label consistency, PKU XML size consistency
 
-Outputs: reports/audit/*.csv|*.png|audit_summary.json   (the French report is written from these)
+Outputs: results/audit/*.csv|*.png|audit_summary.json   (the French report is written from these)
 Run:     ./.venv/Scripts/python.exe -I scripts/p1_01_audit.py
 """
 from __future__ import annotations

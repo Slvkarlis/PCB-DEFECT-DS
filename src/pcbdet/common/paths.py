@@ -18,8 +18,9 @@ RAW = DATA / "raw"
 INTERIM = DATA / "interim"
 PROCESSED = DATA / "processed"
 CONFIGS = ROOT / "configs"
-EXPERIMENTS = ROOT / "experiments"
-REPORTS = ROOT / "reports"
+RESULTS = ROOT / "results"
+EXPERIMENTS = RESULTS / "experiments"
+REPORTS = RESULTS  # rapports, audit et figures (ancien dossier reports/)
 FIGURES = REPORTS / "figures"
 
 

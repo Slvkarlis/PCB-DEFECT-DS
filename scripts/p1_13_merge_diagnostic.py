@@ -9,7 +9,7 @@ Method: run the tiled predictor ONCE with merging disabled (raw tile boxes, cach
 merge rule offline and score with the same evaluator.
 Usage: p1_13_merge_diagnostic.py --exp E004 --split test --sources pcbdefect --factor calibrated
        p1_13_merge_diagnostic.py --exp E004 --split val  --sources dspcbsd,pku,deeppcb
-Output: reports/partie1/merge_diagnostic/<exp>_<split>_<sources>_<factor>.csv
+Output: results/partie1/merge_diagnostic/<exp>_<split>_<sources>_<factor>.csv
 """
 from __future__ import annotations
 

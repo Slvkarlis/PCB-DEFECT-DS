@@ -4,7 +4,7 @@
 cd "/c/Users/user/Desktop/pcb-detection"
 PY="./.venv/Scripts/python.exe -I"
 C=configs/experiments
-ex() { ls -d experiments/$1_* 2>/dev/null | head -1; }
+ex() { ls -d results/experiments/$1_* 2>/dev/null | head -1; }
 ev_pcb() {  # PCB-Defect, 161 images des layouts de test, stratégie calibrée
   [ -f "$(ex $1)/eval/pcbdefect_headline_mr0.8_test_images.csv" ] || $PY scripts/p1_10_test_pcbdefect.py --exp $1 --strategies calibrated --subset test_images
 }

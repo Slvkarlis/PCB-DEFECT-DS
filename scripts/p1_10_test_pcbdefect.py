@@ -11,7 +11,7 @@ problem. Scale strategies compared (how the image is rescaled before tiling):
   oracle      factor that brings the median GT defect size to ~30 px (uses labels: reference only)
 Metrics: 5 shared classes (class-wise), class-agnostic incl. the UNSEEN class missing_pad, recall of
 missing_pad alone, per-layout breakdown.
-Output: experiments/<exp>/eval/pcbdefect_<strategy>.csv + summary json
+Output: results/experiments/<exp>/eval/pcbdefect_<strategy>.csv + summary json
 """
 from __future__ import annotations
 

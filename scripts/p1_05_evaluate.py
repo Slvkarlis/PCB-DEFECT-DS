@@ -5,7 +5,7 @@ Examples
   ./.venv/Scripts/python.exe -I scripts/p1_05_evaluate.py --exp E001 --split val
   # first-attempt style: whole image letterboxed to imgsz
   ./.venv/Scripts/python.exe -I scripts/p1_05_evaluate.py --exp E000 --split test --sources pku --mode whole --imgsz 640
-Outputs: experiments/<exp>/eval/<tag>.csv  (+ headline printed), cached predictions in preds/.
+Outputs: results/experiments/<exp>/eval/<tag>.csv  (+ headline printed), cached predictions in preds/.
 """
 from __future__ import annotations
 

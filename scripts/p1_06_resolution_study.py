@@ -9,7 +9,7 @@ Studies
      (the whole-image pipeline rescales every crop to 640, so the defect's apparent size changes
       with the crop size; the tiled pipeline keeps it constant)
   C. recall per defect-size bucket (false negatives) for the best setting of each pipeline
-Outputs: reports/figures/p1_resolution_*.png, reports/resolution_study.json
+Outputs: results/figures/p1_resolution_*.png, results/resolution_study.json
 (2026-11-12: rerun with the corrected tile merge, D016; old results kept as *_oldmerge.*)
 """
 from __future__ import annotations

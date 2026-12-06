@@ -1,6 +1,6 @@
 """Build everything needed to run ALL the remaining GPU work on Google Colab.
 
-Output folder colab/ :
+Output folder notebooks/colab/ :
   pcb_code.zip        code + configs + VisA records (small)
   data_p1_tiles.zip   Part 1 tiles (data/processed/p1_tiles_v1)
   data_p2.zip         Part 2 sets (p2_visa_seg, p2_spots, p2_solder_cls)
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from pcbdet.common.paths import ROOT
 
-OUT = ROOT / "colab"
+OUT = ROOT / "notebooks" / "colab"
 DRIVE = "/content/drive/MyDrive/pcb-detection"
 
 NOTEBOOKS = [
@@ -47,7 +47,7 @@ def setup_cells(data_zips: list[str]) -> list[dict]:
     return [
         md("## 1. Vérifier le GPU\nMenu **Exécution → Modifier le type d'exécution → GPU (T4)**, puis exécutez la cellule. Elle doit afficher une carte NVIDIA."),
         code("!nvidia-smi"),
-        md("## 2. Connecter Google Drive\nLes archives `pcb_code.zip`, `data_p1_tiles.zip`, `data_p2.zip` doivent être dans **Mon Drive / pcb-detection/**. Les résultats y sont écrits au fur et à mesure (dossier `experiments/`)."),
+        md("## 2. Connecter Google Drive\nLes archives `pcb_code.zip`, `data_p1_tiles.zip`, `data_p2.zip` doivent être dans **Mon Drive / pcb-detection/**. Les résultats y sont écrits au fur et à mesure (dossier `experiments/` du Drive)."),
         code(f"from google.colab import drive\ndrive.mount('/content/drive')\nDRIVE = '{DRIVE}'\nimport os\nassert os.path.exists(DRIVE + '/pcb_code.zip'), 'pcb_code.zip introuvable dans ' + DRIVE"),
         md("## 3. Installer le projet (≈ 2–4 min)\nLe code et les données sont copiés sur le disque local de Colab (rapide), les résultats restent sur Drive."),
         code(
@@ -60,9 +60,10 @@ def setup_cells(data_zips: list[str]) -> list[dict]:
             "        zipfile.ZipFile(DRIVE + '/' + z).extractall(P)\n"
             "        open(flag, 'w').close()\n"
             "os.makedirs(DRIVE + '/experiments', exist_ok=True)\n"
-            "if not os.path.islink(P + '/experiments'):\n"
-            "    if os.path.isdir(P + '/experiments'):\n        os.rename(P + '/experiments', P + '/experiments_local')\n"
-            "    os.symlink(DRIVE + '/experiments', P + '/experiments')\n"
+            "os.makedirs(P + '/results', exist_ok=True)\n"
+            "if not os.path.islink(P + '/results/experiments'):\n"
+            "    if os.path.isdir(P + '/results/experiments'):\n        os.rename(P + '/results/experiments', P + '/results/experiments_local')\n"
+            "    os.symlink(DRIVE + '/experiments', P + '/results/experiments')\n"
             "print('prêt :', os.listdir(P))"),
         code("!pip -q install ultralytics==8.4.208 albumentations==2.0.8 ImageHash==4.3.2 timm==1.0.31 pycocotools onnx onnxslim\n"
              "!pip -q install -e /content/pcb --no-deps"),
@@ -120,12 +121,12 @@ def anomaly_notebook() -> dict:
              "print(os.listdir(V))"),
         md("## 4b. Lancer les méthodes"),
         code("%cd /content/pcb\n"
-             "!test -f experiments/E100_patchcore_wrn50_256/pcb4_outputs.npz || python -u scripts/p2_10_anomaly.py --method E100 --cats pcb4\n"
-             "!test -f experiments/E102_dinov2s_knn_448/pcb4_outputs.npz || python -u scripts/p2_10_anomaly.py --method E102\n"
-             "!test -f experiments/E101_patchcore_wrn50_512/pcb4_outputs.npz || python -u scripts/p2_10_anomaly.py --method E101"),
+             "!test -f results/experiments/E100_patchcore_wrn50_256/pcb4_outputs.npz || python -u scripts/p2_10_anomaly.py --method E100 --cats pcb4\n"
+             "!test -f results/experiments/E102_dinov2s_knn_448/pcb4_outputs.npz || python -u scripts/p2_10_anomaly.py --method E102\n"
+             "!test -f results/experiments/E101_patchcore_wrn50_512/pcb4_outputs.npz || python -u scripts/p2_10_anomaly.py --method E101"),
         md("## 4c. (Si NB06 est fini) évaluer le modèle supervisé E110 sur les moitiés A et B de VisA"),
         code("import os\n%cd /content/pcb\n"
-             "if os.path.exists('experiments/E110_visa_seg_yolo11s/train/weights/best.pt'):\n"
+             "if os.path.exists('results/experiments/E110_visa_seg_yolo11s/train/weights/best.pt'):\n"
              "    import subprocess\n"
              "    subprocess.run(['python', '-u', 'scripts/p2_11_supervised_visa_eval.py'], check=True)\n"
              "else:\n    print('E110 pas encore entraîné : lancez NB06 puis revenez à cette cellule')"),

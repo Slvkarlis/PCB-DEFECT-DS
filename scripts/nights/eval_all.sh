@@ -4,7 +4,7 @@ cd "/c/Users/user/Desktop/pcb-detection"
 PY="./.venv/Scripts/python.exe -I"
 set -x
 # Part 2: supervised segmentation scored like the unsupervised methods (needed by the fusion)
-[ -f experiments/E110_visa_seg_yolo11s/pcb4_outputs.npz ] || $PY scripts/p2_11_supervised_visa_eval.py
+[ -f results/experiments/E110_visa_seg_yolo11s/pcb4_outputs.npz ] || $PY scripts/p2_11_supervised_visa_eval.py
 # Part 1: in-domain TEST (boards never seen), final model candidate E004 + baseline E001
 $PY scripts/p1_05_evaluate.py --exp E004 --split test
 $PY scripts/p1_05_evaluate.py --exp E001 --split test

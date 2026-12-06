@@ -1,5 +1,5 @@
 # Component regions of interest on the golden images (coordinates in the 1024-px golden image,
-# experiments/E120_reference_visa/<cat>_golden.jpg). In production these come from the CAD
+# results/experiments/E120_reference_visa/<cat>_golden.jpg). In production these come from the CAD
 # pick-and-place file; here they were drawn by hand once per board type (automatic segmentation of
 # components from colour was not reliable on VisA, see JOURNAL E120).
 pcb4:

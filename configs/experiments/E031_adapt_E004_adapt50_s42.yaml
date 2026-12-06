@@ -6,7 +6,7 @@ description: 'Few-shot adaptation (protocol D015): fine-tune E004 on 53 annotate
   budget rule for every K.'
 seed: 42
 model:
-  arch: experiments/E004_arch_yolo26s/train/weights/best.pt
+  arch: results/experiments/E004_arch_yolo26s/train/weights/best.pt
 data:
   dataset: p1_adapt_pcbdefect
   train_list: adapt50
